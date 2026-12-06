@@ -1,0 +1,20 @@
+{
+  "name": "tinkerbench",
+  "version": "0.1.0",
+  "description": "A Wokwi-style Arduino Uno simulator that runs entirely in the browser",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --minify --format=iife --target=es2019 --outfile=docs/app.js",
+    "examples": "node tools/build-examples.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:ui": "node tests/ui/e2e.mjs"
+  },
+  "dependencies": {
+    "avr8js": "^0.21.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "puppeteer-core": "^26.0.0"
+  }
+}

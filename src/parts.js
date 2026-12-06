@@ -1,0 +1,68 @@
+// Part catalog: pins (local coordinates), default props, and electrical models.
+import { VF } from './circuit.js';
+
+const rot = (x, y, r) => {
+  switch (((r % 360) + 360) % 360) {
+    case 90: return [-y, x];
+    case 180: return [-x, -y];
+    case 270: return [y, -x];
+    default: return [x, y];
+  }
+};
+
+// ---- Uno pin layout (local coords, board is 270 x 180, origin top-left) ----
+const unoPins = [];
+{
+  const top = ['AREF', 'GND.1', 'D13', 'D12', 'D11', 'D10', 'D9', 'D8', null, 'D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'D1', 'D0'];
+  top.forEach((n, i) => { if (n) unoPins.push({ n, x: 22 + i * 14, y: 10, label: n.replace('.1', ''), side: 'top' }); });
+  const bot = ['RESET', '3V3', '5V', 'GND.2', 'GND.3', 'VIN', null, 'A0', 'A1', 'A2', 'A3', 'A4', 'A5'];
+  bot.forEach((n, i) => { if (n) unoPins.push({ n, x: 62 + i * 14, y: 170, label: n.replace(/\.\d/, ''), side: 'bottom' }); });
+}
+
+export const PART_TYPES = {
+  uno: { name: 'Arduino Uno', w: 270, h: 180, ox: 0, oy: 0, pins: unoPins, fixed: true, defaults: {} },
+  led: { name: 'LED', pins: [{ n: 'A', x: 6, y: 34, label: 'A' }, { n: 'C', x: -6, y: 34, label: 'C' }], defaults: { color: 'red' }, colors: ['red', 'green', 'blue', 'yellow', 'white'] },
+  rgb: { name: 'RGB LED', pins: [{ n: 'R', x: -15, y: 34, label: 'R' }, { n: 'COM', x: -5, y: 34, label: '-' }, { n: 'G', x: 5, y: 34, label: 'G' }, { n: 'B', x: 15, y: 34, label: 'B' }], defaults: {} },
+  resistor: { name: 'Resistor', pins: [{ n: '1', x: -32, y: 0 }, { n: '2', x: 32, y: 0 }], defaults: { ohms: 220 } },
+  button: { name: 'Pushbutton', pins: [{ n: '1', x: -28, y: 0 }, { n: '2', x: 28, y: 0 }], defaults: {} },
+  switch: { name: 'Slide switch', pins: [{ n: '1', x: -12, y: 24 }, { n: '2', x: 0, y: 24 }, { n: '3', x: 12, y: 24 }], defaults: { on: false } },
+  pot: { name: 'Potentiometer', pins: [{ n: 'GND', x: -14, y: 36, label: 'GND' }, { n: 'SIG', x: 0, y: 36, label: 'SIG' }, { n: 'VCC', x: 14, y: 36, label: 'VCC' }], defaults: { ohms: 10000, pos: 0.5 } },
+  buzzer: { name: 'Buzzer', pins: [{ n: '1', x: -8, y: 32, label: '+' }, { n: '2', x: 8, y: 32, label: '-' }], defaults: {} },
+  servo: { name: 'Servo', pins: [{ n: 'GND', x: -10, y: 26, label: 'GND' }, { n: 'V+', x: 0, y: 26, label: 'V+' }, { n: 'PWM', x: 10, y: 26, label: 'PWM' }], defaults: {} },
+  seg7: { name: '7-segment', pins: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp', 'COM'].map((n, i) => ({ n, x: -48 + i * 12, y: 52, label: n })), defaults: {} },
+  gnd: { name: 'GND', pins: [{ n: 'P', x: 0, y: 0 }], defaults: {} },
+  vcc: { name: '5V', pins: [{ n: 'P', x: 0, y: 0 }], defaults: {} },
+};
+
+export function pinLocal(type, pinName) {
+  return PART_TYPES[type].pins.find((p) => p.n === pinName);
+}
+export function pinAbs(part, pinName) {
+  const p = pinLocal(part.type, pinName);
+  if (!p) return null;
+  if (part.type === 'uno') return [part.x + p.x, part.y + p.y];
+  const [rx, ry] = rot(p.x, p.y, part.rot || 0);
+  return [part.x + rx, part.y + ry];
+}
+
+const SW_ON = 0.01, SW_OFF = 1e9;
+export const MODELS = {
+  uno: {},
+  gnd: { ties: () => [['P', 'GND']] },
+  vcc: { ties: () => [['P', 'VCC5']] },
+  resistor: { elements: (p) => [{ k: 'r', a: '1', b: '2', ohms: +p.props.ohms || 1 }] },
+  led: { elements: (p) => [{ k: 'd', a: 'A', c: 'C', vf: VF[p.props.color] || 2, name: 'L' }] },
+  rgb: { elements: () => [
+    { k: 'd', a: 'R', c: 'COM', vf: VF.red, name: 'R' },
+    { k: 'd', a: 'G', c: 'COM', vf: VF.green, name: 'G' },
+    { k: 'd', a: 'B', c: 'COM', vf: VF.blue, name: 'B' }] },
+  button: { elements: (p) => [{ k: 'r', a: '1', b: '2', ohms: p.state && p.state.pressed ? SW_ON : SW_OFF }] },
+  switch: { elements: (p) => [{ k: 'r', a: '2', b: p.props.on ? '3' : '1', ohms: SW_ON }, { k: 'r', a: '2', b: p.props.on ? '1' : '3', ohms: SW_OFF }] },
+  pot: { elements: (p) => {
+    const R = +p.props.ohms || 10000, pos = Math.min(1, Math.max(0, +p.props.pos));
+    return [{ k: 'r', a: 'GND', b: 'SIG', ohms: Math.max(R * pos, 1) }, { k: 'r', a: 'SIG', b: 'VCC', ohms: Math.max(R * (1 - pos), 1) }];
+  } },
+  buzzer: { elements: () => [{ k: 'r', a: '1', b: '2', ohms: 1000 }] },
+  servo: { elements: () => [{ k: 'r', a: 'V+', b: 'GND', ohms: 100 }] },
+  seg7: { elements: () => ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'].map((s) => ({ k: 'd', a: s, c: 'COM', vf: VF.red, name: s })) },
+};
