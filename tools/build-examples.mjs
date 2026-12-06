@@ -23,6 +23,12 @@ const meta = [
   ['neopixel', 'NeoPixel rainbow', 'Adafruit NeoPixel library driving an 8 pixel WS2812 strip.'],
   ['sonar', 'HC-SR04 distance', 'pulseIn on the echo pin. Change the distance with the slider.'],
   ['dht', 'DHT22 weather', 'DHT library reading temperature and humidity.'],
+  ['oled', 'OLED SSD1306 (I2C)', 'Adafruit_SSD1306 over I2C: text, shapes and a moving ball on a 128x64 OLED.'],
+  ['shiftreg', '74HC595 LED sweep', 'shiftOut into a shift register drives 8 LEDs.'],
+  ['keypad', 'Keypad 4x4', 'Scan a matrix keypad with INPUT_PULLUP. Click and hold keys.'],
+  ['stepper', 'Stepper motor', '28BYJ-48 with the Stepper library: half a turn forward, one turn back.'],
+  ['dht11', 'DHT11 weather', 'DHT library with the cheaper DHT11 sensor (whole numbers).'],
+  ['nano', 'Arduino Nano (A6)', 'Nano board: analogRead on the analog-only pin A6.'],
   ['servo', 'Servo sweep', 'The Servo library sweeping 0 to 180 degrees.'],
 ];
 const out = [];

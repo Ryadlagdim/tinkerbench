@@ -1,77 +1,106 @@
-(()=>{var J0=class{constructor(){this.reset()}reset(){this.mode=new Array(20).fill(0),this.duty=new Array(20).fill(0),this.freq=new Array(20).fill(0),this.pulseUs=new Array(20).fill(0),this.level=new Array(20).fill(0),this.dirty=!0}writeLevel(t,n,r){n=n?1:0,this.level[t]!==n&&(this.level[t]=n,this.onEdge&&this.onEdge(t,n,r))}setMode(t,n){this.mode[t]!==n&&(this.mode[t]=n,this.dirty=!0)}setDuty(t,n){this.duty[t]!==n&&(this.duty[t]=n,this.dirty=!0)}};var t9=(e,t,n)=>{switch((n%360+360)%360){case 90:return[-t,e];case 180:return[-e,-t];case 270:return[t,-e];default:return[e,t]}},u1=[];["AREF","GND.1","D13","D12","D11","D10","D9","D8",null,"D7","D6","D5","D4","D3","D2","D1","D0"].forEach((n,r)=>{n&&u1.push({n,x:22+r*14,y:10,label:n.replace(".1",""),side:"top"})}),["RESET","3V3","5V","GND.2","GND.3","VIN",null,"A0","A1","A2","A3","A4","A5"].forEach((n,r)=>{n&&u1.push({n,x:62+r*14,y:170,label:n.replace(/\.\d/,""),side:"bottom"})});var st=12,k0={a:-48,b:-36,c:-24,d:-12,e:0,f:24,g:36,h:48,i:60,j:72},v0={"T+":-84,"T-":-72,"B+":96,"B-":108},x1=[];for(let e=1;e<=30;e++)for(let t in k0)x1.push({n:t+e,x:(e-15.5)*st,y:k0[t]});for(let e in v0)for(let t=1;t<=25;t++)x1.push({n:e+t,x:(t-13)*st,y:v0[e]});var I={uno:{name:"Arduino Uno",w:270,h:180,ox:0,oy:0,pins:u1,fixed:!0,defaults:{}},led:{name:"LED",pins:[{n:"A",x:6,y:34,label:"A"},{n:"C",x:-6,y:34,label:"C"}],defaults:{color:"red"},colors:["red","green","blue","yellow","white"]},rgb:{name:"RGB LED",pins:[{n:"R",x:-18,y:34,label:"R"},{n:"COM",x:-6,y:34,label:"-"},{n:"G",x:6,y:34,label:"G"},{n:"B",x:18,y:34,label:"B"}],defaults:{}},resistor:{name:"Resistor",pins:[{n:"1",x:-36,y:0},{n:"2",x:36,y:0}],defaults:{ohms:220}},button:{name:"Pushbutton",pins:[{n:"1",x:-36,y:0},{n:"2",x:36,y:0}],defaults:{}},switch:{name:"Slide switch",pins:[{n:"1",x:-12,y:24},{n:"2",x:0,y:24},{n:"3",x:12,y:24}],defaults:{on:!1}},pot:{name:"Potentiometer",pins:[{n:"GND",x:-12,y:36,label:"GND"},{n:"SIG",x:0,y:36,label:"SIG"},{n:"VCC",x:12,y:36,label:"VCC"}],defaults:{ohms:1e4,pos:.5}},buzzer:{name:"Buzzer",pins:[{n:"1",x:-6,y:32,label:"+"},{n:"2",x:6,y:32,label:"-"}],defaults:{}},servo:{name:"Servo",pins:[{n:"GND",x:-12,y:26,label:"GND"},{n:"V+",x:0,y:26,label:"V+"},{n:"PWM",x:12,y:26,label:"PWM"}],defaults:{}},seg7:{name:"7-segment",pins:["a","b","c","d","e","f","g","dp","COM"].map((e,t)=>({n:e,x:-48+t*12,y:52,label:e})),defaults:{}},lcd1602:{name:"LCD 1602",w:200,pins:["VSS","VDD","RS","RW","E","D4","D5","D6","D7"].map((e,t)=>({n:e,x:-48+t*12,y:44,label:e})),defaults:{}},ldr:{name:"Photoresistor (LDR)",pins:[{n:"1",x:-6,y:34,label:"1"},{n:"2",x:6,y:34,label:"2"}],defaults:{lux:100}},bb:{name:"Breadboard",pins:x1,defaults:{}},neo:{name:"NeoPixel strip",pins:[{n:"GND",x:-12,y:30,label:"GND"},{n:"VCC",x:0,y:30,label:"5V"},{n:"DIN",x:12,y:30,label:"DIN"}],defaults:{n:8}},hcsr04:{name:"HC-SR04 ultrasonic",pins:[{n:"VCC",x:-18,y:34,label:"VCC"},{n:"TRIG",x:-6,y:34,label:"TRIG"},{n:"ECHO",x:6,y:34,label:"ECHO"},{n:"GND",x:18,y:34,label:"GND"}],defaults:{cm:100}},dht22:{name:"DHT22",pins:[{n:"VCC",x:-18,y:34,label:"VCC"},{n:"DATA",x:-6,y:34,label:"DATA"},{n:"NC",x:6,y:34,label:"NC"},{n:"GND",x:18,y:34,label:"GND"}],defaults:{temp:24,hum:40}},gnd:{name:"GND",pins:[{n:"P",x:0,y:0}],defaults:{}},vcc:{name:"5V",pins:[{n:"P",x:0,y:0}],defaults:{}}},nt=new Map;function e9(e,t){let n=nt.get(e);return n||(n=new Map(I[e].pins.map(r=>[r.n,r])),nt.set(e,n)),n.get(t)}function Z0(e){let t=e.filter(F=>F.type==="bb");if(!t.length)return[];let n=new Map;for(let F of t)for(let s of I.bb.pins){let[i,o]=e0(F,s.n);n.set(Math.round(i)+","+Math.round(o),F.id+"."+s.n)}let r=[];for(let F of e)if(!(F.type==="bb"||F.type==="uno"))for(let s of I[F.type].pins){let[i,o]=e0(F,s.n),E=n.get(Math.round(i)+","+Math.round(o));E&&r.push([F.id+"."+s.n,E])}return r}function e0(e,t){let n=e9(e.type,t);if(!n)return null;if(e.type==="uno")return[e.x+n.x,e.y+n.y];let[r,F]=t9(n.x,n.y,e.rot||0);return[e.x+r,e.y+F]}var n9=e=>Math.min(2e6,Math.max(100,1e4*Math.pow(100/Math.max(+e||.1,.1),.8))),rt=.01,Ft=1e9,g1={uno:{},bb:{elements:()=>[],ties:e=>{let t=[];for(let n=1;n<=30;n++)for(let r in k0)t.push([r+n,e.id+"#"+n+(r<"f"?"t":"b")]);for(let n in v0)for(let r=1;r<=25;r++)t.push([n+r,e.id+"#"+n]);return t}},neo:{elements:()=>[{k:"r",a:"VCC",b:"GND",ohms:400}]},hcsr04:{elements:()=>[{k:"r",a:"VCC",b:"GND",ohms:1e3}]},dht22:{elements:()=>[{k:"r",a:"VCC",b:"GND",ohms:5e3},{k:"r",a:"VCC",b:"DATA",ohms:1e4}]},gnd:{ties:()=>[["P","GND"]]},vcc:{ties:()=>[["P","VCC5"]]},resistor:{elements:e=>[{k:"r",a:"1",b:"2",ohms:+e.props.ohms||1}]},led:{elements:e=>[{k:"d",a:"A",c:"C",vf:h0[e.props.color]||2,name:"L"}]},rgb:{elements:()=>[{k:"d",a:"R",c:"COM",vf:h0.red,name:"R"},{k:"d",a:"G",c:"COM",vf:h0.green,name:"G"},{k:"d",a:"B",c:"COM",vf:h0.blue,name:"B"}]},button:{elements:e=>[{k:"r",a:"1",b:"2",ohms:e.state&&e.state.pressed?rt:Ft}]},switch:{elements:e=>[{k:"r",a:"2",b:e.props.on?"3":"1",ohms:rt},{k:"r",a:"2",b:e.props.on?"1":"3",ohms:Ft}]},pot:{elements:e=>{let t=+e.props.ohms||1e4,n=Math.min(1,Math.max(0,+e.props.pos));return[{k:"r",a:"GND",b:"SIG",ohms:Math.max(t*n,1)},{k:"r",a:"SIG",b:"VCC",ohms:Math.max(t*(1-n),1)}]}},ldr:{elements:e=>[{k:"r",a:"1",b:"2",ohms:n9(e.props.lux)}]},lcd1602:{elements:()=>[]},buzzer:{elements:()=>[{k:"r",a:"1",b:"2",ohms:1e3}]},servo:{elements:()=>[{k:"r",a:"V+",b:"GND",ohms:100}]},seg7:{elements:()=>["a","b","c","d","e","f","g","dp"].map(e=>({k:"d",a:e,c:"COM",vf:h0.red,name:e}))}};var y1=class{constructor(){this.p=new Map}find(t){this.p.has(t)||this.p.set(t,t);let n=t;for(;this.p.get(n)!==n;)n=this.p.get(n);for(;this.p.get(t)!==n;){let r=this.p.get(t);this.p.set(t,n),t=r}return n}union(t,n){let r=this.find(t),F=this.find(n);r!==F&&this.p.set(r,F)}},h0={red:1.8,yellow:2,green:2.1,blue:3,white:3,orange:1.9},r9=25,F9=35e3,s9=1e-9;function i9(e,t){let n=t.length;for(let F=0;F<n;F++){let s=F;for(let i=F+1;i<n;i++)Math.abs(e[i][F])>Math.abs(e[s][F])&&(s=i);if(!(Math.abs(e[s][F])<1e-30)){[e[F],e[s]]=[e[s],e[F]],[t[F],t[s]]=[t[s],t[F]];for(let i=F+1;i<n;i++){let o=e[i][F]/e[F][F];if(o!==0){for(let E=F;E<n;E++)e[i][E]-=o*e[F][E];t[i]-=o*t[F]}}}}let r=new Array(n).fill(0);for(let F=n-1;F>=0;F--){let s=t[F];for(let i=F+1;i<n;i++)s-=e[F][i]*r[i];r[F]=Math.abs(e[F][F])<1e-30?0:s/e[F][F]}return r}var Q0=class{constructor(){this.parts=[],this.wires=[],this.result=null}load(t,n){this.parts=t,this.wires=n,this.result=null,this.uf=null}buildNets(){let t=new y1;for(let n of["uno.GND.1","uno.GND.2","uno.GND.3"])t.union(n,"GND");t.union("uno.5V","VCC5");for(let n of this.wires)t.union(n.a,n.b);for(let[n,r]of Z0(this.parts))t.union(n,r);for(let n of this.parts){let r=g1[n.type];if(r&&r.ties)for(let[F,s]of r.ties(n))t.union(n.id+"."+F,s)}return this.uf=t,t}netOf(t){return this.uf?this.uf.find(t):t}unoPinsOn(t){this.uf||this.buildNets();let n=this.uf.find(t),r=[];for(let F=0;F<20;F++){let s="uno."+(F<14?"D"+F:"A"+(F-14));this.uf.find(s)===n&&r.push(F)}return r}solve(t){this.buildNets();let n=[];for(let r=0;r<20;r++)t.mode[r]===1&&t.duty[r]>0&&t.duty[r]<1&&n.push(r);if(n.length===0||n.length>4)this.result=this.solveState(t,t.duty);else{let r=[];for(let s=0;s<1<<n.length;s++){let i=t.duty.slice(),o=1;n.forEach((E,C)=>{let c=s>>C&1;i[E]=c,o*=c?t.duty[E]:1-t.duty[E]}),o>0&&r.push([o,this.solveState(t,i)])}let F={};for(let[s,i]of r)for(let o in i.current)F[o]=(F[o]||0)+s*i.current[o];this.result={current:F,volt:s=>r.reduce((i,[o,E])=>i+o*E.volt(s),0)}}return t.dirty=!1,this.result}solveState(t,n){let r=this.uf,F=r.find("GND"),s=new Map,i=A=>{let x=r.find(A);return x===F?-1:(s.has(x)||s.set(x,s.size),s.get(x))},o=[],E=[],C=[],c=(A,x,T)=>o.push([i(A),i(x),1/Math.max(T,.001)]);C.push([i("uno.5V"),5,100]),C.push([i("uno.3V3"),3.3,100]);for(let A=0;A<20;A++){let x="uno."+(A<14?"D"+A:"A"+(A-14)),T=t.mode[A];T===1?C.push([i(x),5*n[A],1/r9]):T===2?C.push([i(x),5,1/F9]):i(x)}for(let A of this.parts)A.type==="hcsr04"&&A.state&&A.state.echo&&C.push([i(A.id+".ECHO"),5,100]),A.type==="dht22"&&A.state&&A.state.line&&C.push([i(A.id+".DATA"),0,100]);c("uno.D13","uno.L",1e3),E.push({a:i("uno.L"),c:-1,vf:h0.orange,id:"uno:L"});for(let A of this.parts){let x=g1[A.type];if(!(!x||!x.elements))for(let T of x.elements(A)){let t0=Y0=>A.id+"."+Y0;T.k==="r"?c(t0(T.a),t0(T.b),T.ohms):T.k==="d"&&E.push({a:i(t0(T.a)),c:i(t0(T.c)),vf:T.vf,id:A.id+":"+(T.name||"")})}}let a=s.size,l=new Array(E.length).fill(!1),D=2,g=new Array(a).fill(0),O={};for(let A=0;A<40;A++){let x=Array.from({length:a},()=>new Array(a).fill(0)),T=new Array(a).fill(0);for(let u=0;u<a;u++)x[u][u]+=s9;let t0=(u,U,$)=>{u>=0&&(x[u][u]+=$),U>=0&&(x[U][U]+=$),u>=0&&U>=0&&(x[u][U]-=$,x[U][u]-=$)};for(let[u,U,$]of o)t0(u,U,$);for(let[u,U,$]of C)u>=0&&(x[u][u]+=$,T[u]+=$*U);E.forEach((u,U)=>{if(!l[U])return;let $=1/D;t0(u.a,u.c,$),u.a>=0&&(T[u.a]+=$*u.vf),u.c>=0&&(T[u.c]-=$*u.vf)}),g=a?i9(x,T):[];let Y0=!1;if(E.forEach((u,U)=>{let $=u.a>=0?g[u.a]:0,tt=u.c>=0?g[u.c]:0,et=l[U]?$-tt>u.vf-1e-6:$-tt>u.vf+1e-6;et!==l[U]&&(l[U]=et,Y0=!0)}),!Y0)break}return E.forEach((A,x)=>{let T=A.a>=0?g[A.a]:0,t0=A.c>=0?g[A.c]:0;O[A.id]=l[x]?Math.max(0,(T-t0-A.vf)/D):0}),{volt:A=>{let x=i(A);return x<0?0:g[x]||0},current:O}}voltage(t,n){return(!this.result||t.dirty)&&this.solve(t),this.result.volt(n)}};var r0=class extends Error{constructor(t,n){super(t),this.line=n}},t1=new Set(["void","int","long","short","byte","bool","boolean","char","float","double","String","unsigned","signed","uint8_t","uint16_t","uint32_t","int8_t","int16_t","int32_t","size_t","Servo","LiquidCrystal","Adafruit_NeoPixel","DHT","word"]),I0={LiquidCrystal:"LiquidCrystal needs 6 pins: LiquidCrystal(rs, en, d4, d5, d6, d7)",Adafruit_NeoPixel:"Adafruit_NeoPixel(count, pin, flags) needs at least a count and a pin",DHT:"DHT(pin, type) needs a pin and a type (DHT22 or DHT11)"},m1=new Set(["const","static","volatile","extern","register"]);function it(e){var i,o;let t=[],n=0,r=1,F=e.length,s=(E,C,c)=>t.push({t:E,v:C,line:r,...c});for(;n<F;){let E=e[n];if(E===`
-`){r++,n++;continue}if(/\s/.test(E)){n++;continue}if(E==="/"&&e[n+1]==="/"){for(;n<F&&e[n]!==`
-`;)n++;continue}if(E==="/"&&e[n+1]==="*"){for(n+=2;n<F&&!(e[n]==="*"&&e[n+1]==="/");)e[n]===`
-`&&r++,n++;n+=2;continue}if(E==="#"){let a=n;for(;a<F&&e[a]!==`
-`;)a++;let l=e.slice(n,a),D=/^#\s*define\s+([A-Za-z_]\w*)(\(?)\s*(.*)$/.exec(l);if(D){if(D[2]==="(")throw new r0("Function-like #define macros are not supported",r);s("define",D[1],{body:D[3]})}else if(!/^#\s*(include|ifndef|ifdef|endif|pragma|if|else|undef)\b/.test(l))throw new r0("Unsupported preprocessor line: "+l.trim(),r);n=a;continue}if(/[0-9]/.test(E)||E==="."&&/[0-9]/.test(e[n+1]||"")){let a=n,l=!1,D;if(E==="0"&&/[xX]/.test(e[n+1])){for(a=n+2;/[0-9a-fA-F]/.test(e[a]||"");)a++;D=parseInt(e.slice(n+2,a),16)}else if(E==="0"&&/[bB]/.test(e[n+1])){for(a=n+2;/[01]/.test(e[a]||"");)a++;D=parseInt(e.slice(n+2,a),2)}else{for(;/[0-9]/.test(e[a]||"");)a++;if(e[a]===".")for(l=!0,a++;/[0-9]/.test(e[a]||"");)a++;if(/[eE]/.test(e[a]||"")&&/[-+0-9]/.test(e[a+1]||""))for(l=!0,a+=2;/[0-9]/.test(e[a]||"");)a++;D=parseFloat(e.slice(n,a))}let g="";for(;/[uUlLfF]/.test(e[a]||"");)g+=e[a].toLowerCase(),a++;g.includes("f")&&(l=!0),s("num",D,{float:l,ulong:g.includes("u")&&g.includes("l"),long:g.includes("l"),unsigned:g.includes("u")}),n=a;continue}if(/[A-Za-z_]/.test(E)){let a=n;for(;/\w/.test(e[a]||"");)a++;s("id",e.slice(n,a)),n=a;continue}if(E==='"'){let a=n+1,l="";for(;a<F&&e[a]!=='"';)e[a]==="\\"?(a++,l+=(i={n:`
-`,t:"	",r:"\r",0:"\0","\\":"\\",'"':'"',"'":"'"}[e[a]])!=null?i:e[a]):l+=e[a],a++;s("str",l),n=a+1;continue}if(E==="'"){let a=n+1,l;if(e[a]==="\\"?(a++,l=(o={n:`
-`,t:"	",r:"\r",0:"\0","\\":"\\","'":"'"}[e[a]])!=null?o:e[a]):l=e[a],a++,e[a]!=="'")throw new r0("Bad character literal",r);s("chr",l.charCodeAt(0)),n=a+1;continue}let C=e.substr(n,3),c=e.substr(n,2);if(C==="<<="||C===">>="){s("op",C),n+=3;continue}if(["==","!=","<=",">=","&&","||","++","--","+=","-=","*=","/=","%=","&=","|=","^=","<<",">>","->"].includes(c)){s("op",c),n+=2;continue}if("+-*/%=<>!&|^~?:;,.(){}[]".includes(E)){s("op",E),n++;continue}throw new r0("Unexpected character "+JSON.stringify(E),r)}return s("eof",""),t}function o9(e){let t=new Map,n=[];for(let F of e)F.t==="define"&&t.set(F.v,it(F.body).slice(0,-1).map(s=>({...s,line:F.line})));let r=(F,s)=>{if(F.t==="id"&&t.has(F.v)&&s<6)for(let i of t.get(F.v))r({...i,line:F.line},s+1);else n.push(F)};for(let F of e)F.t!=="define"&&r(F,0);return n}var E9=new Set(["int","uint","long","ulong","byte","char","bool"]),ot=e=>E9.has(e),e1={int:2,uint:2,long:4,ulong:4,byte:1,char:1,bool:1,float:4};function z(e,t){switch(e){case"int":return`((${t})<<16>>16)`;case"uint":return`((${t})&65535)`;case"long":return`((${t})|0)`;case"ulong":return`((${t})>>>0)`;case"byte":return`((${t})&255)`;case"char":return`((${t})<<24>>24)`;case"bool":return`((${t})?1:0)`;default:return t}}function C0(e,t,n){return n===t?e:n==="String"?t==="cstr"?e:`rt.str(${e},'${t}')`:ot(n)?t==="float"?z(n,`Math.trunc(${e})`):n==="bool"?`((${e})?1:0)`:t==="String"||t==="cstr"?e:z(n,e):e}function P0(e,t){return e==="ulong"||t==="ulong"?"ulong":e==="long"||t==="long"?"long":e==="uint"||t==="uint"?"uint":"int"}var M0={HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,LED_BUILTIN:13,true:1,false:0,A0:14,A1:15,A2:16,A3:17,A4:18,A5:19,PI:Math.PI,HEX:16,DEC:10,BIN:2,OCT:8,MSBFIRST:1,LSBFIRST:0,SDA:18,SCL:19,NEO_GRB:82,NEO_RGB:6,NEO_RGBW:27,NEO_GRBW:82,NEO_KHZ800:0,NEO_KHZ400:256,DHT11:11,DHT21:21,DHT22:22,NAN:NaN};for(let e=0;e<20;e++)M0["PIN_"+e]=e;var a9=new Set(["PI"]),C9={pinMode:["void",e=>`rt.pinMode(${e})`],digitalWrite:["void",e=>`rt.digitalWrite(${e})`],digitalRead:["int",e=>`rt.digitalRead(${e})`],analogRead:["int",e=>`rt.analogRead(${e})`],analogWrite:["void",e=>`rt.analogWrite(${e})`],analogReference:["void",()=>"0"],delay:["void",e=>`(await rt.delay(${e}))`],delayMicroseconds:["void",e=>`(await rt.delay((${e})/1000))`],millis:["ulong",()=>"rt.millis()"],micros:["ulong",()=>"rt.micros()"],pulseIn:["ulong",e=>`(await rt.pulseIn(${e}))`],pulseInLong:["ulong",e=>`(await rt.pulseIn(${e}))`],isnan:["bool",e=>`(Number.isNaN(${e})?1:0)`],tone:["void",e=>`rt.tone(${e})`],noTone:["void",e=>`rt.noTone(${e})`],randomSeed:["void",e=>`rt.randomSeed(${e})`],random:["long",e=>`rt.random(${e})`],map:["long",e=>`Math.trunc(rt.map(${e}))`],sqrt:["float",e=>`Math.sqrt(${e})`],pow:["float",e=>`Math.pow(${e})`],sin:["float",e=>`Math.sin(${e})`],cos:["float",e=>`Math.cos(${e})`],tan:["float",e=>`Math.tan(${e})`],log:["float",e=>`Math.log(${e})`],exp:["float",e=>`Math.exp(${e})`],floor:["float",e=>`Math.floor(${e})`],ceil:["float",e=>`Math.ceil(${e})`],round:["long",e=>`Math.round(${e})`],sq:["same",e=>`((${e})*(${e}))`],abs:["same",e=>`Math.abs(${e})`],min:["same2",e=>`Math.min(${e})`],max:["same2",e=>`Math.max(${e})`],constrain:["same3",e=>`rt.constrain(${e})`],bitRead:["int",e=>`rt.bitRead(${e})`],lowByte:["byte",e=>`((${e})&255)`],highByte:["byte",e=>`(((${e})>>8)&255)`],digitalPinToInterrupt:["int",e=>`(${e})`]},b1=class{constructor(t){this.toks=o9(it(t)),this.p=0,this.scopes=[new Map],this.funcs=new Map,this.tempCount=0,this.out=[],this.curFn=null}get tok(){return this.toks[this.p]}peek(t=1){return this.toks[Math.min(this.p+t,this.toks.length-1)]}err(t,n=this.tok){throw new r0(t,n.line)}isOp(t){return this.tok.t==="op"&&this.tok.v===t}eat(t){return this.isOp(t)?(this.p++,!0):!1}expect(t){this.eat(t)||this.err(`Expected '${t}' but found '${this.tok.v||"end of file"}'`)}ident(){return this.tok.t!=="id"&&this.err("Expected a name"),this.toks[this.p++].v}declare(t,n){this.scopes[this.scopes.length-1].set(t,n)}lookup(t){for(let n=this.scopes.length-1;n>=0;n--)if(this.scopes[n].has(t))return this.scopes[n].get(t)}temp(){let t="__t"+this.tempCount++;return this.temps.push(t),t}atType(){let t=0;for(;this.peek(t).t==="id"&&m1.has(this.peek(t).v);)t++;let n=this.peek(t);return n.t==="id"&&t1.has(n.v)}parseType(){for(;this.tok.t==="id"&&m1.has(this.tok.v);)this.p++;let t=!1,n=[];for(;this.tok.t==="id"&&t1.has(this.tok.v);){let s=this.toks[this.p++].v;if(s==="unsigned"?t=!0:s==="signed"||n.push(s),n.length&&!["long","short","int"].includes(s)&&s!=="unsigned")break}let r=n.filter(s=>s!=="int").pop()||(n.length,"int");n.length===0&&!t&&this.err("Expected a type");let F;switch(r){case"void":F="void";break;case"int":case"short":case"int16_t":F=t?"uint":"int";break;case"word":case"uint16_t":F="uint";break;case"long":case"int32_t":F=t?"ulong":"long";break;case"uint32_t":case"size_t":F="ulong";break;case"byte":case"uint8_t":F="byte";break;case"char":case"int8_t":F=t?"byte":"char";break;case"bool":case"boolean":F="bool";break;case"float":case"double":F="float";break;case"String":F="String";break;case"Servo":F="Servo";break;case"LiquidCrystal":case"Adafruit_NeoPixel":case"DHT":F=r;break;default:F="int"}return this.isOp("*")&&(this.p++,F!=="char"&&this.err("Pointers are not supported (only char* strings)"),F="String"),F}prescan(){let t=this.p,n=0;for(this.p=0;this.tok.t!=="eof";){let r=this.tok;if(r.t==="op"&&r.v==="{"&&n++,r.t==="op"&&r.v==="}"&&n--,n===0&&this.atType()){let F=this.p;try{let s=this.parseType();if(this.tok.t==="id"&&this.peek().t==="op"&&this.peek().v==="("){let i=this.ident();this.funcs.set(i,{ret:s,name:i})}}catch{}this.p=Math.max(F+1,this.p);continue}this.p++}this.p=t}compile(){this.prescan(),this.temps=[];let t=[];for(;this.tok.t!=="eof";)t.push(this.topLevel());if(!this.funcs.has("setup"))throw new r0("The sketch needs a 'void setup()' function",1);if(!this.funcs.has("loop"))throw new r0("The sketch needs a 'void loop()' function",1);return`${this.temps.length?`var ${this.temps.join(",")};
-`:""}${t.join(`
+(()=>{var F1=class{constructor(){this.reset()}reset(){this.mode=new Array(22).fill(0),this.duty=new Array(22).fill(0),this.freq=new Array(22).fill(0),this.pulseUs=new Array(22).fill(0),this.level=new Array(22).fill(0),this.dirty=!0}writeLevel(F,n,e){n=n?1:0,this.level[F]!==n&&(this.level[F]=n,this.onEdge&&this.onEdge(F,n,e))}setMode(F,n){this.mode[F]!==n&&(this.mode[F]=n,this.dirty=!0)}setDuty(F,n){this.duty[F]!==n&&(this.duty[F]=n,this.dirty=!0)}};var aF=(t,F,n)=>{switch((n%360+360)%360){case 90:return[-F,t];case 180:return[-t,-F];case 270:return[F,-t];default:return[t,F]}},T1=[];["AREF","GND.1","D13","D12","D11","D10","D9","D8",null,"D7","D6","D5","D4","D3","D2","D1","D0"].forEach((n,e)=>{n&&T1.push({n,x:22+e*14,y:10,label:n.replace(".1",""),side:"top"})}),["RESET","3V3","5V","GND.2","GND.3","VIN",null,"A0","A1","A2","A3","A4","A5"].forEach((n,e)=>{n&&T1.push({n,x:62+e*14,y:170,label:n.replace(/\.\d/,""),side:"bottom"})});var R1=[];["D13","3V3","AREF","A0","A1","A2","A3","A4","A5","A6","A7","5V","RESET","GND.2","VIN"].forEach((n,e)=>R1.push({n,x:24+e*14,y:10,label:n.replace(/\.\d/,""),side:"top"})),["D12","D11","D10","D9","D8","D7","D6","D5","D4","D3","D2","GND.1","D0","D1"].forEach((n,e)=>R1.push({n,x:24+e*14,y:66,label:n.replace(/\.\d/,""),side:"bottom"}));var _=t=>t.type==="uno"||t.type==="nano",A9=12,P0={a:-48,b:-36,c:-24,d:-12,e:0,f:24,g:36,h:48,i:60,j:72},M0={"T+":-84,"T-":-72,"B+":96,"B-":108},k1=[];for(let t=1;t<=30;t++)for(let F in P0)k1.push({n:F+t,x:(t-15.5)*A9,y:P0[F]});for(let t in M0)for(let F=1;F<=25;F++)k1.push({n:t+F,x:(F-13)*A9,y:M0[t]});var k={uno:{name:"Arduino Uno",w:270,h:180,ox:0,oy:0,pins:T1,fixed:!0,defaults:{}},nano:{name:"Arduino Nano",w:230,h:76,ox:0,oy:0,pins:R1,fixed:!0,defaults:{}},led:{name:"LED",pins:[{n:"A",x:6,y:34,label:"A"},{n:"C",x:-6,y:34,label:"C"}],defaults:{color:"red"},colors:["red","green","blue","yellow","white"]},rgb:{name:"RGB LED",pins:[{n:"R",x:-18,y:34,label:"R"},{n:"COM",x:-6,y:34,label:"-"},{n:"G",x:6,y:34,label:"G"},{n:"B",x:18,y:34,label:"B"}],defaults:{}},resistor:{name:"Resistor",pins:[{n:"1",x:-36,y:0},{n:"2",x:36,y:0}],defaults:{ohms:220}},button:{name:"Pushbutton",pins:[{n:"1",x:-36,y:0},{n:"2",x:36,y:0}],defaults:{}},switch:{name:"Slide switch",pins:[{n:"1",x:-12,y:24},{n:"2",x:0,y:24},{n:"3",x:12,y:24}],defaults:{on:!1}},pot:{name:"Potentiometer",pins:[{n:"GND",x:-12,y:36,label:"GND"},{n:"SIG",x:0,y:36,label:"SIG"},{n:"VCC",x:12,y:36,label:"VCC"}],defaults:{ohms:1e4,pos:.5}},buzzer:{name:"Buzzer",pins:[{n:"1",x:-6,y:32,label:"+"},{n:"2",x:6,y:32,label:"-"}],defaults:{}},servo:{name:"Servo",pins:[{n:"GND",x:-12,y:26,label:"GND"},{n:"V+",x:0,y:26,label:"V+"},{n:"PWM",x:12,y:26,label:"PWM"}],defaults:{}},seg7:{name:"7-segment",pins:["a","b","c","d","e","f","g","dp","COM"].map((t,F)=>({n:t,x:-48+F*12,y:52,label:t})),defaults:{}},lcd1602:{name:"LCD 1602",w:200,pins:["VSS","VDD","RS","RW","E","D4","D5","D6","D7"].map((t,F)=>({n:t,x:-48+F*12,y:44,label:t})),defaults:{}},ldr:{name:"Photoresistor (LDR)",pins:[{n:"1",x:-6,y:34,label:"1"},{n:"2",x:6,y:34,label:"2"}],defaults:{lux:100}},bb:{name:"Breadboard",pins:k1,defaults:{}},neo:{name:"NeoPixel strip",pins:[{n:"GND",x:-12,y:30,label:"GND"},{n:"VCC",x:0,y:30,label:"5V"},{n:"DIN",x:12,y:30,label:"DIN"}],defaults:{n:8}},hcsr04:{name:"HC-SR04 ultrasonic",pins:[{n:"VCC",x:-18,y:34,label:"VCC"},{n:"TRIG",x:-6,y:34,label:"TRIG"},{n:"ECHO",x:6,y:34,label:"ECHO"},{n:"GND",x:18,y:34,label:"GND"}],defaults:{cm:100}},dht22:{name:"DHT22",pins:[{n:"VCC",x:-18,y:34,label:"VCC"},{n:"DATA",x:-6,y:34,label:"DATA"},{n:"NC",x:6,y:34,label:"NC"},{n:"GND",x:18,y:34,label:"GND"}],defaults:{temp:24,hum:40}},dht11:{name:"DHT11",pins:[{n:"VCC",x:-18,y:34,label:"VCC"},{n:"DATA",x:-6,y:34,label:"DATA"},{n:"NC",x:6,y:34,label:"NC"},{n:"GND",x:18,y:34,label:"GND"}],defaults:{temp:24,hum:40}},sr595:{name:"74HC595 shift register",pins:[...["VCC","Q0","DS","OE","STCP","SHCP","MR","Q7S"].map((t,F)=>({n:t,x:-42+F*12,y:0,label:t})),...["Q1","Q2","Q3","Q4","Q5","Q6","Q7","GND"].map((t,F)=>({n:t,x:-42+F*12,y:24,label:t}))],defaults:{}},keypad:{name:"Keypad 4x4",pins:[...[1,2,3,4].map(t=>({n:"R"+t,x:-42+(t-1)*12,y:74,label:"R"+t})),...[1,2,3,4].map(t=>({n:"C"+t,x:6+(t-1)*12,y:74,label:"C"+t}))],defaults:{}},stepper:{name:"Stepper 28BYJ-48 + ULN2003",pins:["IN1","IN2","IN3","IN4","GND","VCC"].map((t,F)=>({n:t,x:-30+F*12,y:50,label:t})),defaults:{}},oled:{name:"OLED SSD1306 (I2C)",pins:["GND","VCC","SCL","SDA"].map((t,F)=>({n:t,x:-18+F*12,y:58,label:t})),defaults:{addr:60}},gnd:{name:"GND",pins:[{n:"P",x:0,y:0}],defaults:{}},vcc:{name:"5V",pins:[{n:"P",x:0,y:0}],defaults:{}}},D9=new Map;function BF(t,F){let n=D9.get(t);return n||(n=new Map(k[t].pins.map(e=>[e.n,e])),D9.set(t,n)),n.get(F)}function t1(t){let F=t.filter(r=>r.type==="bb");if(!F.length)return[];let n=new Map;for(let r of F)for(let E of k.bb.pins){let[s,i]=r0(r,E.n);n.set(Math.round(s)+","+Math.round(i),r.id+"."+E.n)}let e=[];for(let r of t)if(!(r.type==="bb"||_(r)))for(let E of k[r.type].pins){let[s,i]=r0(r,E.n),C=n.get(Math.round(s)+","+Math.round(i));C&&e.push([r.id+"."+E.n,C])}return e}function r0(t,F){let n=BF(t.type,F);if(!n)return null;if(_(t))return[t.x+n.x,t.y+n.y];let[e,r]=aF(n.x,n.y,t.rot||0);return[t.x+e,t.y+r]}var DF=t=>Math.min(2e6,Math.max(100,1e4*Math.pow(100/Math.max(+t||.1,.1),.8))),w1=.01,S1=1e9,v1={uno:{},bb:{elements:()=>[],ties:t=>{let F=[];for(let n=1;n<=30;n++)for(let e in P0)F.push([e+n,t.id+"#"+n+(e<"f"?"t":"b")]);for(let n in M0)for(let e=1;e<=25;e++)F.push([n+e,t.id+"#"+n]);return F}},neo:{elements:()=>[{k:"r",a:"VCC",b:"GND",ohms:400}]},hcsr04:{elements:()=>[{k:"r",a:"VCC",b:"GND",ohms:1e3}]},dht22:{elements:()=>[{k:"r",a:"VCC",b:"GND",ohms:5e3},{k:"r",a:"VCC",b:"DATA",ohms:1e4}]},dht11:{elements:()=>[{k:"r",a:"VCC",b:"GND",ohms:5e3},{k:"r",a:"VCC",b:"DATA",ohms:1e4}]},sr595:{elements:()=>[{k:"r",a:"VCC",b:"GND",ohms:2e4}]},stepper:{elements:()=>[{k:"r",a:"VCC",b:"GND",ohms:2e3}]},oled:{elements:()=>[{k:"r",a:"VCC",b:"GND",ohms:3e3}]},keypad:{elements:t=>{let F=[];for(let n=1;n<=4;n++)for(let e=1;e<=4;e++)F.push({k:"r",a:"R"+n,b:"C"+e,ohms:t.state&&t.state.keys&&t.state.keys[n+""+e]?w1:S1});return F}},nano:{},gnd:{ties:()=>[["P","GND"]]},vcc:{ties:()=>[["P","VCC5"]]},resistor:{elements:t=>[{k:"r",a:"1",b:"2",ohms:+t.props.ohms||1}]},led:{elements:t=>[{k:"d",a:"A",c:"C",vf:l0[t.props.color]||2,name:"L"}]},rgb:{elements:()=>[{k:"d",a:"R",c:"COM",vf:l0.red,name:"R"},{k:"d",a:"G",c:"COM",vf:l0.green,name:"G"},{k:"d",a:"B",c:"COM",vf:l0.blue,name:"B"}]},button:{elements:t=>[{k:"r",a:"1",b:"2",ohms:t.state&&t.state.pressed?w1:S1}]},switch:{elements:t=>[{k:"r",a:"2",b:t.props.on?"3":"1",ohms:w1},{k:"r",a:"2",b:t.props.on?"1":"3",ohms:S1}]},pot:{elements:t=>{let F=+t.props.ohms||1e4,n=Math.min(1,Math.max(0,+t.props.pos));return[{k:"r",a:"GND",b:"SIG",ohms:Math.max(F*n,1)},{k:"r",a:"SIG",b:"VCC",ohms:Math.max(F*(1-n),1)}]}},ldr:{elements:t=>[{k:"r",a:"1",b:"2",ohms:DF(t.props.lux)}]},lcd1602:{elements:()=>[]},buzzer:{elements:()=>[{k:"r",a:"1",b:"2",ohms:1e3}]},servo:{elements:()=>[{k:"r",a:"V+",b:"GND",ohms:100}]},seg7:{elements:()=>["a","b","c","d","e","f","g","dp"].map(t=>({k:"d",a:t,c:"COM",vf:l0.red,name:t}))}};var I1=class{constructor(){this.p=new Map}find(F){this.p.has(F)||this.p.set(F,F);let n=F;for(;this.p.get(n)!==n;)n=this.p.get(n);for(;this.p.get(F)!==n;){let e=this.p.get(F);this.p.set(F,n),F=e}return n}union(F,n){let e=this.find(F),r=this.find(n);e!==r&&this.p.set(e,r)}},l0={red:1.8,yellow:2,green:2.1,blue:3,white:3,orange:1.9},AF=25,lF=35e3,cF=1e-9;function hF(t,F){let n=F.length;for(let r=0;r<n;r++){let E=r;for(let s=r+1;s<n;s++)Math.abs(t[s][r])>Math.abs(t[E][r])&&(E=s);if(!(Math.abs(t[E][r])<1e-30)){[t[r],t[E]]=[t[E],t[r]],[F[r],F[E]]=[F[E],F[r]];for(let s=r+1;s<n;s++){let i=t[s][r]/t[r][r];if(i!==0){for(let C=r;C<n;C++)t[s][C]-=i*t[r][C];F[s]-=i*F[r]}}}}let e=new Array(n).fill(0);for(let r=n-1;r>=0;r--){let E=F[r];for(let s=r+1;s<n;s++)E-=t[r][s]*e[s];e[r]=Math.abs(t[r][r])<1e-30?0:E/t[r][r]}return e}var n1=class{constructor(){this.parts=[],this.wires=[],this.result=null}load(F,n){this.parts=F,this.wires=n,this.result=null,this.uf=null}buildNets(){let F=new I1;for(let n of["uno.GND.1","uno.GND.2","uno.GND.3"])F.union(n,"GND");F.union("uno.5V","VCC5");for(let n of this.wires)F.union(n.a,n.b);for(let[n,e]of t1(this.parts))F.union(n,e);for(let n of this.parts){let e=v1[n.type];if(e&&e.ties)for(let[r,E]of e.ties(n))F.union(n.id+"."+r,E)}return this.uf=F,F}netOf(F){return this.uf?this.uf.find(F):F}unoPinsOn(F){this.uf||this.buildNets();let n=this.uf.find(F),e=[];for(let r=0;r<22;r++){let E="uno."+(r<14?"D"+r:"A"+(r-14));this.uf.find(E)===n&&e.push(r)}return e}srDriven(F,n,e){let r=this.uf,E=s=>r.find(F.id+"."+s);if(E("GND")!==r.find("GND")||E("VCC")!==r.find("VCC5")&&E("VCC")!==r.find("uno.3V3")||E("OE")===r.find("VCC5"))return!1;for(let s of this.unoPinsOn(F.id+".OE"))if(n.mode[s]===1&&e[s]>.5)return!1;return!0}solve(F){this.buildNets();let n=[];for(let e=0;e<22;e++)F.mode[e]===1&&F.duty[e]>0&&F.duty[e]<1&&n.push(e);if(n.length===0||n.length>4)this.result=this.solveState(F,F.duty);else{let e=[];for(let E=0;E<1<<n.length;E++){let s=F.duty.slice(),i=1;n.forEach((C,o)=>{let B=E>>o&1;s[C]=B,i*=B?F.duty[C]:1-F.duty[C]}),i>0&&e.push([i,this.solveState(F,s)])}let r={};for(let[E,s]of e)for(let i in s.current)r[i]=(r[i]||0)+E*s.current[i];this.result={current:r,volt:E=>e.reduce((s,[i,C])=>s+i*C.volt(E),0)}}return F.dirty=!1,this.result}solveState(F,n){let e=this.uf,r=e.find("GND"),E=new Map,s=h=>{let u=e.find(h);return u===r?-1:(E.has(u)||E.set(u,E.size),E.get(u))},i=[],C=[],o=[],B=(h,u,v)=>i.push([s(h),s(u),1/Math.max(v,.001)]);o.push([s("uno.5V"),5,100]),o.push([s("uno.3V3"),3.3,100]);for(let h=0;h<22;h++){let u="uno."+(h<14?"D"+h:"A"+(h-14)),v=F.mode[h];v===1?o.push([s(u),5*n[h],1/AF]):v===2?o.push([s(u),5,1/lF]):s(u)}for(let h of this.parts)if(h.type==="hcsr04"&&h.state&&h.state.echo&&o.push([s(h.id+".ECHO"),5,100]),(h.type==="dht22"||h.type==="dht11")&&h.state&&h.state.line&&o.push([s(h.id+".DATA"),0,100]),h.type==="sr595"&&this.srDriven(h,F,n)){let u=h.state||{},v=u.q||0;for(let L=0;L<8;L++)o.push([s(h.id+".Q"+L),v>>L&1?5:0,1/60]);o.push([s(h.id+".Q7S"),u.q7s|0?5:0,1/60])}B("uno.D13","uno.L",1e3),C.push({a:s("uno.L"),c:-1,vf:l0.orange,id:"uno:L"});for(let h of this.parts){let u=v1[h.type];if(!(!u||!u.elements))for(let v of u.elements(h)){let L=Z0=>h.id+"."+Z0;v.k==="r"?B(L(v.a),L(v.b),v.ohms):v.k==="d"&&C.push({a:s(L(v.a)),c:s(L(v.c)),vf:v.vf,id:h.id+":"+(v.name||"")})}}let a=E.size,D=new Array(C.length).fill(!1),c=2,p=new Array(a).fill(0),T={};for(let h=0;h<40;h++){let u=Array.from({length:a},()=>new Array(a).fill(0)),v=new Array(a).fill(0);for(let g=0;g<a;g++)u[g][g]+=cF;let L=(g,$,O)=>{g>=0&&(u[g][g]+=O),$>=0&&(u[$][$]+=O),g>=0&&$>=0&&(u[g][$]-=O,u[$][g]-=O)};for(let[g,$,O]of i)L(g,$,O);for(let[g,$,O]of o)g>=0&&(u[g][g]+=O,v[g]+=O*$);C.forEach((g,$)=>{if(!D[$])return;let O=1/c;L(g.a,g.c,O),g.a>=0&&(v[g.a]+=O*g.vf),g.c>=0&&(v[g.c]-=O*g.vf)}),p=a?hF(u,v):[];let Z0=!1;if(C.forEach((g,$)=>{let O=g.a>=0?p[g.a]:0,a9=g.c>=0?p[g.c]:0,B9=D[$]?O-a9>g.vf-1e-6:O-a9>g.vf+1e-6;B9!==D[$]&&(D[$]=B9,Z0=!0)}),!Z0)break}return C.forEach((h,u)=>{let v=h.a>=0?p[h.a]:0,L=h.c>=0?p[h.c]:0;T[h.id]=D[u]?Math.max(0,(v-L-h.vf)/c):0}),{volt:h=>{let u=s(h);return u<0?0:p[u]||0},current:T}}voltage(F,n){return(!this.result||F.dirty)&&this.solve(F),this.result.volt(n)}};var l9=new Uint8Array([0,0,0,0,0,62,91,79,91,62,62,107,79,107,62,28,62,124,62,28,24,60,126,60,24,28,87,125,87,28,28,94,127,94,28,0,24,60,24,0,255,231,195,231,255,0,24,36,24,0,255,231,219,231,255,48,72,58,6,14,38,41,121,41,38,64,127,5,5,7,64,127,5,37,63,90,60,231,60,90,127,62,28,28,8,8,28,28,62,127,20,34,127,34,20,95,95,0,95,95,6,9,127,1,127,0,102,137,149,106,96,96,96,96,96,148,162,255,162,148,8,4,126,4,8,16,32,126,32,16,8,8,42,28,8,8,28,42,8,8,30,16,16,16,16,12,30,12,30,12,48,56,62,56,48,6,14,62,14,6,0,0,0,0,0,0,0,95,0,0,0,7,0,7,0,20,127,20,127,20,36,42,127,42,18,35,19,8,100,98,54,73,86,32,80,0,8,7,3,0,0,28,34,65,0,0,65,34,28,0,42,28,127,28,42,8,8,62,8,8,0,128,112,48,0,8,8,8,8,8,0,0,96,96,0,32,16,8,4,2,62,81,73,69,62,0,66,127,64,0,114,73,73,73,70,33,65,73,77,51,24,20,18,127,16,39,69,69,69,57,60,74,73,73,49,65,33,17,9,7,54,73,73,73,54,70,73,73,41,30,0,0,20,0,0,0,64,52,0,0,0,8,20,34,65,20,20,20,20,20,0,65,34,20,8,2,1,89,9,6,62,65,93,89,78,124,18,17,18,124,127,73,73,73,54,62,65,65,65,34,127,65,65,65,62,127,73,73,73,65,127,9,9,9,1,62,65,65,81,115,127,8,8,8,127,0,65,127,65,0,32,64,65,63,1,127,8,20,34,65,127,64,64,64,64,127,2,28,2,127,127,4,8,16,127,62,65,65,65,62,127,9,9,9,6,62,65,81,33,94,127,9,25,41,70,38,73,73,73,50,3,1,127,1,3,63,64,64,64,63,31,32,64,32,31,63,64,56,64,63,99,20,8,20,99,3,4,120,4,3,97,89,73,77,67,0,127,65,65,65,2,4,8,16,32,0,65,65,65,127,4,2,1,2,4,64,64,64,64,64,0,3,7,8,0,32,84,84,120,64,127,40,68,68,56,56,68,68,68,40,56,68,68,40,127,56,84,84,84,24,0,8,126,9,2,24,164,164,156,120,127,8,4,4,120,0,68,125,64,0,32,64,64,61,0,127,16,40,68,0,0,65,127,64,0,124,4,120,4,120,124,8,4,4,120,56,68,68,68,56,252,24,36,36,24,24,36,36,24,252,124,8,4,4,8,72,84,84,84,36,4,4,63,68,36,60,64,64,32,124,28,32,64,32,28,60,64,48,64,60,68,40,16,40,68,76,144,144,144,124,68,100,84,76,68,0,8,54,65,0,0,0,119,0,0,0,65,54,8,0,2,1,2,4,2,60,38,35,38,60,30,161,161,97,18,58,64,64,32,122,56,84,84,85,89,33,85,85,121,65,34,84,84,120,66,33,85,84,120,64,32,84,85,121,64,12,30,82,114,18,57,85,85,85,89,57,84,84,84,89,57,85,84,84,88,0,0,69,124,65,0,2,69,125,66,0,1,69,124,64,125,18,17,18,125,240,40,37,40,240,124,84,85,69,0,32,84,84,124,84,124,10,9,127,73,50,73,73,73,50,58,68,68,68,58,50,74,72,72,48,58,65,65,33,122,58,66,64,32,120,0,157,160,160,125,61,66,66,66,61,61,64,64,64,61,60,36,255,36,36,72,126,73,67,102,43,47,252,47,43,255,9,41,246,32,192,136,126,9,3,32,84,84,121,65,0,0,68,125,65,48,72,72,74,50,56,64,64,34,122,0,122,10,10,114,125,13,25,49,125,38,41,41,47,40,38,41,41,41,38,48,72,77,64,32,56,8,8,8,8,8,8,8,8,56,47,16,200,172,186,47,16,40,52,250,0,0,123,0,0,8,20,42,20,34,34,20,42,20,8,85,0,85,0,85,170,85,170,85,170,255,85,255,85,255,0,0,0,255,0,16,16,16,255,0,20,20,20,255,0,16,16,255,0,255,16,16,240,16,240,20,20,20,252,0,20,20,247,0,255,0,0,255,0,255,20,20,244,4,252,20,20,23,16,31,16,16,31,16,31,20,20,20,31,0,16,16,16,240,0,0,0,0,31,16,16,16,16,31,16,16,16,16,240,16,0,0,0,255,16,16,16,16,16,16,16,16,16,255,16,0,0,0,255,20,0,0,255,0,255,0,0,31,16,23,0,0,252,4,244,20,20,23,16,23,20,20,244,4,244,0,0,255,0,247,20,20,20,20,20,20,20,247,0,247,20,20,20,23,20,16,16,31,16,31,20,20,20,244,20,16,16,240,16,240,0,0,31,16,31,0,0,0,31,20,0,0,0,252,20,0,0,240,16,240,16,16,255,16,255,20,20,20,255,20,16,16,16,31,0,0,0,0,240,16,255,255,255,255,255,240,240,240,240,240,255,255,255,0,0,0,0,0,255,255,15,15,15,15,15,56,68,68,56,68,252,74,74,74,52,126,2,2,6,6,2,126,2,126,2,99,85,73,65,99,56,68,68,60,4,64,126,32,30,32,6,2,126,2,2,153,165,231,165,153,28,42,73,42,28,76,114,1,114,76,48,74,77,77,48,48,72,120,72,48,188,98,90,70,61,62,73,73,73,0,126,1,1,1,126,42,42,42,42,42,68,68,95,68,68,64,81,74,68,64,64,68,74,81,64,0,0,255,1,3,224,128,255,0,0,8,8,107,107,8,54,18,54,36,54,6,15,9,15,6,0,0,24,24,0,0,0,16,16,0,48,64,255,1,1,0,31,1,1,30,0,25,29,23,18,0,60,60,60,60,0,0,0,0,0]);var E0=class extends Error{constructor(F,n){super(F),this.line=n}},r1=new Set(["void","int","long","short","byte","bool","boolean","char","float","double","String","unsigned","signed","uint8_t","uint16_t","uint32_t","int8_t","int16_t","int32_t","size_t","Servo","LiquidCrystal","Adafruit_NeoPixel","DHT","Stepper","Adafruit_SSD1306","word"]),U0={LiquidCrystal:"LiquidCrystal needs 6 pins: LiquidCrystal(rs, en, d4, d5, d6, d7)",Adafruit_NeoPixel:"Adafruit_NeoPixel(count, pin, flags) needs at least a count and a pin",DHT:"DHT(pin, type) needs a pin and a type (DHT22 or DHT11)",Stepper:"Stepper(steps, pin1, pin2, pin3, pin4) needs the steps per revolution and four pins",Adafruit_SSD1306:"Adafruit_SSD1306(width, height, &Wire, reset) needs a width and a height"},P1=new Set(["const","static","volatile","extern","register"]);function c9(t){var s,i;let F=[],n=0,e=1,r=t.length,E=(C,o,B)=>F.push({t:C,v:o,line:e,...B});for(;n<r;){let C=t[n];if(C===`
+`){e++,n++;continue}if(/\s/.test(C)){n++;continue}if(C==="/"&&t[n+1]==="/"){for(;n<r&&t[n]!==`
+`;)n++;continue}if(C==="/"&&t[n+1]==="*"){for(n+=2;n<r&&!(t[n]==="*"&&t[n+1]==="/");)t[n]===`
+`&&e++,n++;n+=2;continue}if(C==="#"){let a=n;for(;a<r&&t[a]!==`
+`;)a++;let D=t.slice(n,a),c=/^#\s*define\s+([A-Za-z_]\w*)(\(?)\s*(.*)$/.exec(D);if(c){if(c[2]==="(")throw new E0("Function-like #define macros are not supported",e);E("define",c[1],{body:c[3]})}else if(!/^#\s*(include|ifndef|ifdef|endif|pragma|if|else|undef)\b/.test(D))throw new E0("Unsupported preprocessor line: "+D.trim(),e);n=a;continue}if(/[0-9]/.test(C)||C==="."&&/[0-9]/.test(t[n+1]||"")){let a=n,D=!1,c;if(C==="0"&&/[xX]/.test(t[n+1])){for(a=n+2;/[0-9a-fA-F]/.test(t[a]||"");)a++;c=parseInt(t.slice(n+2,a),16)}else if(C==="0"&&/[bB]/.test(t[n+1])){for(a=n+2;/[01]/.test(t[a]||"");)a++;c=parseInt(t.slice(n+2,a),2)}else{for(;/[0-9]/.test(t[a]||"");)a++;if(t[a]===".")for(D=!0,a++;/[0-9]/.test(t[a]||"");)a++;if(/[eE]/.test(t[a]||"")&&/[-+0-9]/.test(t[a+1]||""))for(D=!0,a+=2;/[0-9]/.test(t[a]||"");)a++;c=parseFloat(t.slice(n,a))}let p="";for(;/[uUlLfF]/.test(t[a]||"");)p+=t[a].toLowerCase(),a++;p.includes("f")&&(D=!0),E("num",c,{float:D,ulong:p.includes("u")&&p.includes("l"),long:p.includes("l"),unsigned:p.includes("u")}),n=a;continue}if(/[A-Za-z_]/.test(C)){let a=n;for(;/\w/.test(t[a]||"");)a++;E("id",t.slice(n,a)),n=a;continue}if(C==='"'){let a=n+1,D="";for(;a<r&&t[a]!=='"';)t[a]==="\\"?(a++,D+=(s={n:`
+`,t:"	",r:"\r",0:"\0","\\":"\\",'"':'"',"'":"'"}[t[a]])!=null?s:t[a]):D+=t[a],a++;E("str",D),n=a+1;continue}if(C==="'"){let a=n+1,D;if(t[a]==="\\"?(a++,D=(i={n:`
+`,t:"	",r:"\r",0:"\0","\\":"\\","'":"'"}[t[a]])!=null?i:t[a]):D=t[a],a++,t[a]!=="'")throw new E0("Bad character literal",e);E("chr",D.charCodeAt(0)),n=a+1;continue}let o=t.substr(n,3),B=t.substr(n,2);if(o==="<<="||o===">>="){E("op",o),n+=3;continue}if(["==","!=","<=",">=","&&","||","++","--","+=","-=","*=","/=","%=","&=","|=","^=","<<",">>","->"].includes(B)){E("op",B),n+=2;continue}if("+-*/%=<>!&|^~?:;,.(){}[]".includes(C)){E("op",C),n++;continue}throw new E0("Unexpected character "+JSON.stringify(C),e)}return E("eof",""),F}function dF(t){let F=new Map,n=[];for(let r of t)r.t==="define"&&F.set(r.v,c9(r.body).slice(0,-1).map(E=>({...E,line:r.line})));let e=(r,E)=>{if(r.t==="id"&&F.has(r.v)&&E<6)for(let s of F.get(r.v))e({...s,line:r.line},E+1);else n.push(r)};for(let r of t)r.t!=="define"&&e(r,0);return n}var fF=new Set(["int","uint","long","ulong","byte","char","bool"]),h9=t=>fF.has(t),e1={int:2,uint:2,long:4,ulong:4,byte:1,char:1,bool:1,float:4};function J(t,F){switch(t){case"int":return`((${F})<<16>>16)`;case"uint":return`((${F})&65535)`;case"long":return`((${F})|0)`;case"ulong":return`((${F})>>>0)`;case"byte":return`((${F})&255)`;case"char":return`((${F})<<24>>24)`;case"bool":return`((${F})?1:0)`;default:return F}}function B0(t,F,n){return n===F?t:n==="String"?F==="cstr"?t:`rt.str(${t},'${F}')`:h9(n)?F==="float"?J(n,`Math.trunc(${t})`):n==="bool"?`((${t})?1:0)`:F==="String"||F==="cstr"?t:J(n,t):t}function $0(t,F){return t==="ulong"||F==="ulong"?"ulong":t==="long"||F==="long"?"long":t==="uint"||F==="uint"?"uint":"int"}var O0={HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,LED_BUILTIN:13,true:1,false:0,A0:14,A1:15,A2:16,A3:17,A4:18,A5:19,A6:20,A7:21,PI:Math.PI,HEX:16,DEC:10,BIN:2,OCT:8,MSBFIRST:1,LSBFIRST:0,SDA:18,SCL:19,NEO_GRB:82,NEO_RGB:6,NEO_RGBW:27,NEO_GRBW:82,NEO_KHZ800:0,NEO_KHZ400:256,DHT11:11,DHT21:21,DHT22:22,NAN:NaN,SSD1306_BLACK:0,SSD1306_WHITE:1,SSD1306_INVERSE:2,BLACK:0,WHITE:1,INVERSE:2,SSD1306_SWITCHCAPVCC:2,SSD1306_EXTERNALVCC:1};for(let t=0;t<20;t++)O0["PIN_"+t]=t;var pF=new Set(["PI"]),uF={pinMode:["void",t=>`rt.pinMode(${t})`],digitalWrite:["void",t=>`rt.digitalWrite(${t})`],digitalRead:["int",t=>`rt.digitalRead(${t})`],analogRead:["int",t=>`rt.analogRead(${t})`],analogWrite:["void",t=>`rt.analogWrite(${t})`],analogReference:["void",()=>"0"],delay:["void",t=>`(await rt.delay(${t}))`],delayMicroseconds:["void",t=>`(await rt.delay((${t})/1000))`],millis:["ulong",()=>"rt.millis()"],micros:["ulong",()=>"rt.micros()"],pulseIn:["ulong",t=>`(await rt.pulseIn(${t}))`],pulseInLong:["ulong",t=>`(await rt.pulseIn(${t}))`],isnan:["bool",t=>`(Number.isNaN(${t})?1:0)`],shiftOut:["void",t=>`rt.shiftOut(${t})`],shiftIn:["byte",t=>`rt.shiftIn(${t})`],tone:["void",t=>`rt.tone(${t})`],noTone:["void",t=>`rt.noTone(${t})`],randomSeed:["void",t=>`rt.randomSeed(${t})`],random:["long",t=>`rt.random(${t})`],map:["long",t=>`Math.trunc(rt.map(${t}))`],sqrt:["float",t=>`Math.sqrt(${t})`],pow:["float",t=>`Math.pow(${t})`],sin:["float",t=>`Math.sin(${t})`],cos:["float",t=>`Math.cos(${t})`],tan:["float",t=>`Math.tan(${t})`],log:["float",t=>`Math.log(${t})`],exp:["float",t=>`Math.exp(${t})`],floor:["float",t=>`Math.floor(${t})`],ceil:["float",t=>`Math.ceil(${t})`],round:["long",t=>`Math.round(${t})`],sq:["same",t=>`((${t})*(${t}))`],abs:["same",t=>`Math.abs(${t})`],min:["same2",t=>`Math.min(${t})`],max:["same2",t=>`Math.max(${t})`],constrain:["same3",t=>`rt.constrain(${t})`],bitRead:["int",t=>`rt.bitRead(${t})`],lowByte:["byte",t=>`((${t})&255)`],highByte:["byte",t=>`(((${t})>>8)&255)`],digitalPinToInterrupt:["int",t=>`(${t})`]},M1=class{constructor(F){this.toks=dF(c9(F)),this.toks=this.toks.flatMap((n,e,r)=>n.t==="op"&&n.v==="&"&&r[e+1]&&r[e+1].t==="id"&&r[e+1].v==="Wire"?[{...n,t:"num",v:0}]:n.t==="id"&&n.v==="Wire"&&e&&r[e-1].t==="op"&&r[e-1].v==="&"?[]:[n]),this.p=0,this.scopes=[new Map],this.funcs=new Map,this.tempCount=0,this.out=[],this.curFn=null}get tok(){return this.toks[this.p]}peek(F=1){return this.toks[Math.min(this.p+F,this.toks.length-1)]}err(F,n=this.tok){throw new E0(F,n.line)}isOp(F){return this.tok.t==="op"&&this.tok.v===F}eat(F){return this.isOp(F)?(this.p++,!0):!1}expect(F){this.eat(F)||this.err(`Expected '${F}' but found '${this.tok.v||"end of file"}'`)}ident(){return this.tok.t!=="id"&&this.err("Expected a name"),this.toks[this.p++].v}declare(F,n){this.scopes[this.scopes.length-1].set(F,n)}lookup(F){for(let n=this.scopes.length-1;n>=0;n--)if(this.scopes[n].has(F))return this.scopes[n].get(F)}temp(){let F="__t"+this.tempCount++;return this.temps.push(F),F}atType(){let F=0;for(;this.peek(F).t==="id"&&P1.has(this.peek(F).v);)F++;let n=this.peek(F);return n.t==="id"&&r1.has(n.v)}parseType(){for(;this.tok.t==="id"&&P1.has(this.tok.v);)this.p++;let F=!1,n=[];for(;this.tok.t==="id"&&r1.has(this.tok.v);){let E=this.toks[this.p++].v;if(E==="unsigned"?F=!0:E==="signed"||n.push(E),n.length&&!["long","short","int"].includes(E)&&E!=="unsigned")break}let e=n.filter(E=>E!=="int").pop()||(n.length,"int");n.length===0&&!F&&this.err("Expected a type");let r;switch(e){case"void":r="void";break;case"int":case"short":case"int16_t":r=F?"uint":"int";break;case"word":case"uint16_t":r="uint";break;case"long":case"int32_t":r=F?"ulong":"long";break;case"uint32_t":case"size_t":r="ulong";break;case"byte":case"uint8_t":r="byte";break;case"char":case"int8_t":r=F?"byte":"char";break;case"bool":case"boolean":r="bool";break;case"float":case"double":r="float";break;case"String":r="String";break;case"Servo":r="Servo";break;case"LiquidCrystal":case"Adafruit_NeoPixel":case"DHT":case"Stepper":case"Adafruit_SSD1306":r=e;break;default:r="int"}return this.isOp("*")&&(this.p++,r!=="char"&&this.err("Pointers are not supported (only char* strings)"),r="String"),r}prescan(){let F=this.p,n=0;for(this.p=0;this.tok.t!=="eof";){let e=this.tok;if(e.t==="op"&&e.v==="{"&&n++,e.t==="op"&&e.v==="}"&&n--,n===0&&this.atType()){let r=this.p;try{let E=this.parseType();if(this.tok.t==="id"&&this.peek().t==="op"&&this.peek().v==="("){let s=this.ident();this.funcs.set(s,{ret:E,name:s})}}catch{}this.p=Math.max(r+1,this.p);continue}this.p++}this.p=F}compile(){this.prescan(),this.temps=[];let F=[];for(;this.tok.t!=="eof";)F.push(this.topLevel());if(!this.funcs.has("setup"))throw new E0("The sketch needs a 'void setup()' function",1);if(!this.funcs.has("loop"))throw new E0("The sketch needs a 'void loop()' function",1);return`${this.temps.length?`var ${this.temps.join(",")};
+`:""}${F.join(`
 `)}
-return { setup: u_setup, loop: u_loop };`}topLevel(){if(this.eat(";"))return"";this.atType()||this.err(`Unexpected '${this.tok.v}' at top level`);let t=this.tok,n=this.parseType(),r=this.ident();return this.isOp("(")&&!I0[n]?this.funcDef(n,r):(this.p-=1,this.varDecl(n,!0,t))}funcDef(t,n){this.expect("(");let r=[];if(!this.isOp(")"))if(this.tok.t==="id"&&this.tok.v==="void"&&this.peek().v===")")this.p++;else do{let C=this.parseType(),c=this.ident();this.isOp("[")&&this.err("Array parameters are not supported"),r.push([c,C])}while(this.eat(","));this.expect(")");let F=this.funcs.get(n)||{ret:t,name:n};if(F.params=r.map(C=>C[1]),this.funcs.set(n,F),this.eat(";"))return"";this.scopes.push(new Map),r.forEach(([C,c])=>this.declare(C,c));let s=this.curFn;this.curFn={ret:t,name:n};let i=this.temps,o=this.block(!0);this.curFn=s,this.scopes.pop();let E=r.map(([C])=>"v_"+C).join(",");return`async function u_${n}(${E}){${o}}`}block(t=!1){this.expect("{"),t||this.scopes.push(new Map);let n=[];for(;!this.isOp("}");)this.tok.t==="eof"&&this.err("Missing '}'"),n.push(this.statement());return this.p++,t||this.scopes.pop(),n.join("")}varDecl(t,n,r){let F=[];do{let s=this.ident(),i=null,o=!1;this.eat("[")&&(o=!0,this.isOp("]")||(i=this.expr().code),this.expect("]"),this.isOp("[")&&this.err("Multi-dimensional arrays are not supported"));let E=null,C=null;if(I0[t]&&this.isOp("=")&&this.peek().t==="id"&&this.peek().v===t&&this.peek(2).v==="("){this.p+=3;let a=[];if(!this.isOp(")"))do a.push(this.assign().code);while(this.eat(","));this.expect(")"),(t==="LiquidCrystal"?a.length!==6:a.length<2)&&this.err(I0[t]),E=`new rt.${t}(${a.join(",")})`}else if(this.eat("="))if(o){this.expect("{");let a=[];if(!this.isOp("}"))do{if(this.isOp("}"))break;let l=this.assign();a.push(C0(l.code,l.type,t))}while(this.eat(","));this.expect("}"),E=`[${a.join(",")}]`,i===null&&(i=String(a.length)),a.length&&(E=`rt.arr(${i},${z(t,"0")},[${a.join(",")}])`)}else{let a=this.assign();E=t==="String"?a.type==="String"||a.type==="cstr"?a.code:`rt.str(${a.code},'${a.type}')`:C0(a.code,a.type,t),C=a.type}else if(I0[t]&&this.eat("(")){let a=[];if(!this.isOp(")"))do a.push(this.assign().code);while(this.eat(","));this.expect(")"),(t==="LiquidCrystal"?a.length!==6:a.length<2)&&this.err(I0[t]),E=`new rt.${t}(${a.join(",")})`}else t==="Servo"&&this.isOp("(")&&this.err("Unexpected (");let c=t==="String"?"''":t==="Servo"?"new rt.Servo()":"0";o?(i===null&&this.err("Array size missing"),this.declare(s,{arr:t,len:i}),F.push(`${n?"var":"let"} v_${s}=${E||`rt.arr(${i},${c},[])`};`)):(this.declare(s,t),F.push(`${n?"var":"let"} v_${s}=${E!=null?E:c};`))}while(this.eat(","));return this.expect(";"),F.join("")}chk(){return"if(++rt.ops>1000){rt.ops=0;await rt.busy();}"}statement(){let t=this.tok;if(t.t==="op"){if(t.v==="{")return`{${this.block()}}`;if(t.v===";")return this.p++,""}if(t.t==="id"){switch(t.v){case"if":{this.p++,this.expect("(");let r=this.expr();this.expect(")");let F=this.scoped(()=>this.statement()),s=`if(${r.code}){${F}}`;if(this.tok.t==="id"&&this.tok.v==="else"){this.p++;let i=this.scoped(()=>this.statement());s+=`else{${i}}`}return s}case"while":{this.p++,this.expect("(");let r=this.expr();this.expect(")");let F=this.scoped(()=>this.statement());return`while(${r.code}){${this.chk()}${F}}`}case"do":{this.p++;let r=this.scoped(()=>this.statement());this.tok.t==="id"&&this.tok.v==="while"||this.err("Expected 'while' after do-block"),this.p++,this.expect("(");let F=this.expr();return this.expect(")"),this.expect(";"),`do{${this.chk()}${r}}while(${F.code});`}case"for":{this.p++,this.expect("("),this.scopes.push(new Map);let r="";if(this.atType()){let o=this.parseType();r=this.varDecl(o,!1).replace(/;$/,""),r=r.replace(/;let /g,",").replace(/;$/,"")}else this.isOp(";")||(r=this.expr().code),this.expect(";");let F="true";this.isOp(";")||(F=this.expr().code),this.expect(";");let s="";if(!this.isOp(")"))for(s=this.expr().code;this.eat(",");)s+=","+this.expr().code;this.expect(")");let i=this.scoped(()=>this.statement());return this.scopes.pop(),`for(${r};${F};${s}){${this.chk()}${i}}`}case"return":{if(this.p++,this.eat(";"))return"return;";let r=this.expr();this.expect(";");let F=this.curFn?this.curFn.ret:"int";return`return ${C0(r.code,r.type,F)};`}case"break":return this.p++,this.expect(";"),"break;";case"continue":return this.p++,this.expect(";"),"continue;";case"switch":{this.p++,this.expect("(");let r=this.expr();this.expect(")"),this.expect("{"),this.scopes.push(new Map);let F=`switch(${r.code}){`;for(;!this.isOp("}");)if(this.tok.t==="id"&&this.tok.v==="case"){this.p++;let s=this.ternary();this.expect(":"),F+=`case ${s.code}:`}else this.tok.t==="id"&&this.tok.v==="default"?(this.p++,this.expect(":"),F+="default:"):F+=this.statement();return this.p++,this.scopes.pop(),F+"}"}case"goto":this.err("goto is not supported")}if(this.atType()){let r=this.parseType();return this.varDecl(r,!1)}}let n=this.expr();return this.expect(";"),n.code+";"}scoped(t){this.scopes.push(new Map);let n=t();return this.scopes.pop(),n}expr(){let t=this.assign();for(;this.isOp(",")&&this._commaOk;){this.p++;let n=this.assign();t={code:`(${t.code},${n.code})`,type:n.type}}return t}lvalueInfo(t){return t.lv||null}assign(){let t=this.ternary();if(this.tok.t==="op"&&["=","+=","-=","*=","/=","%=","&=","|=","^=","<<=",">>="].includes(this.tok.v)){let n=this.toks[this.p++].v;t.lv||this.err("Left side of assignment is not a variable");let r=this.assign(),F=t.type;if(n==="=")return F==="String"?{code:`(${t.code}=${r.type==="String"||r.type==="cstr"?r.code:`rt.str(${r.code},'${r.type}')`})`,type:F}:{code:`(${t.code}=${C0(r.code,r.type,F)})`,type:F};let s=this.binop(n.slice(0,-1),t,r);return F==="String"?{code:`(${t.code}=${s.code})`,type:F}:{code:`(${t.code}=${C0(s.code,s.type,F)})`,type:F}}return t}ternary(){let t=this.binary(0);if(this.eat("?")){let n=this.assign();this.expect(":");let r=this.assign(),F=n.type==="float"||r.type==="float"?"float":n.type;return{code:`(${t.code}?${n.code}:${r.code})`,type:F}}return t}binary(t){let n={"||":1,"&&":2,"|":3,"^":4,"&":5,"==":6,"!=":6,"<":7,">":7,"<=":7,">=":7,"<<":8,">>":8,"+":9,"-":9,"*":10,"/":10,"%":10},r=this.unary();for(;;){let F=this.tok;if(F.t!=="op"||!(F.v in n)||n[F.v]<t)break;let s=n[F.v];this.p++;let i=this.binary(s+1);r=this.binop(F.v,r,i)}return r}binop(t,n,r){let F=o=>o.type==="String"||o.type==="cstr";if(t==="&&")return{code:`((${n.code})&&(${r.code})?1:0)`,type:"bool"};if(t==="||")return{code:`((${n.code})||(${r.code})?1:0)`,type:"bool"};if(["==","!=","<",">","<=",">="].includes(t)){let o=t==="=="?"===":t==="!="?"!==":t;return{code:`((${n.code})${o}(${r.code})?1:0)`,type:"bool"}}if(t==="+"&&(F(n)||F(r))){let o=E=>F(E)?E.code:`rt.str(${E.code},'${E.type}')`;return{code:`(${o(n)}+${o(r)})`,type:"String"}}if((F(n)||F(r))&&this.err(`Operator ${t} cannot be used on strings`),n.type==="float"||r.type==="float")return["%","&","|","^","<<",">>"].includes(t)&&this.err(`Operator ${t} needs integer operands`),{code:`(${n.code}${t}${r.code})`,type:"float"};let i=P0(n.type,r.type);switch(t){case"/":return{code:`rt.idiv(${n.code},${r.code})`,type:i};case"%":return{code:`rt.imod(${n.code},${r.code})`,type:i};case"*":return{code:z(i,`rt.mul(${n.code},${r.code})`),type:i};case"+":case"-":return{code:z(i,`(${n.code}${t}${r.code})`),type:i};case"<<":return{code:z(n.type==="byte"||n.type==="char"||n.type==="bool"?"int":n.type,`(${n.code}<<${r.code})`),type:n.type==="byte"||n.type==="char"||n.type==="bool"?"int":n.type};case">>":return{code:`(${n.code}>>${r.code})`,type:n.type};default:return{code:z(i,`(${n.code}${t}${r.code})`),type:i}}}unary(){let t=this.tok;if(t.t==="op"){if(t.v==="!")return this.p++,{code:`(${this.unary().code}?0:1)`,type:"bool"};if(t.v==="-"){this.p++;let n=this.unary();return{code:`(-${n.code})`,type:n.type==="byte"||n.type==="bool"||n.type==="char"?"int":n.type}}if(t.v==="+")return this.p++,this.unary();if(t.v==="~"){this.p++;let n=this.unary(),r=P0(n.type,"int");return{code:z(r,`(~${n.code})`),type:r}}if(t.v==="++"||t.v==="--"){this.p++;let n=this.unary();return n.lv||this.err("++/-- needs a variable"),{code:`(${n.code}=${z(n.type,`${n.code}${t.v[0]}1`)})`,type:n.type}}if(t.v==="("&&this.castAhead()){this.p++;let n=this.parseType();this.expect(")");let r=this.unary();return{code:C0(r.code,r.type,n),type:n}}}return this.postfix()}castAhead(){let t=1;for(;this.peek(t).t==="id"&&m1.has(this.peek(t).v);)t++;let n=this.peek(t);if(!(n.t==="id"&&t1.has(n.v)))return!1;for(;this.peek(t).t==="id"&&t1.has(this.peek(t).v);)t++;return this.peek(t).t==="op"&&this.peek(t).v==="*"&&t++,this.peek(t).t==="op"&&this.peek(t).v===")"}postfix(){let t=this.primary();for(;;)if(this.isOp("[")){this.p++;let n=this.expr();this.expect("]"),t.arrOf||this.err("Only arrays can be indexed"),t={code:`${t.code}[rt.idx(${n.code},${t.len})]`,type:t.arrOf,lv:!0}}else if(this.isOp("++")||this.isOp("--")){let n=this.toks[this.p++].v;t.lv||this.err("++/-- needs a variable");let r=this.temp();t={code:`(${r}=${t.code},${t.code}=${z(t.type,`${r}${n[0]}1`)},${r})`,type:t.type}}else if(this.isOp(".")){this.p++;let n=this.ident();t=this.method(t,n)}else break;return t}args(){this.expect("(");let t=[];if(!this.isOp(")"))do t.push(this.assign());while(this.eat(","));return this.expect(")"),t}method(t,n){if(t.serial){let r=this.args(),F=(s,i="void")=>({code:`rt.${s}`,type:i});switch(n){case"begin":case"end":case"flush":case"setTimeout":return{code:"0",type:"void"};case"print":case"println":{let s=n==="println";if(r.length===0)return F(`serialPrint('',0,${s})`);let i=r[0],o=ot(i.type)?i.type==="char"?"c":"i":i.type==="float"?"f":"s",E=r[1]?r[1].code:o==="f"?2:10;return F(`serialPrint(${i.code},'${o}',${s},${E})`)}case"write":return F(`serialPrint(${r[0].code},'c',false,10)`);case"available":return F("serialAvailable()","int");case"read":return F("serialRead()","int");case"peek":return F("serialPeek()","int");case"parseInt":return F("serialParseInt()","long");case"parseFloat":return F("serialParseFloat()","float");case"readString":return F("serialReadString()","String");case"readStringUntil":return F(`serialReadUntil(${r[0].code})`,"String");default:this.err(`Serial.${n}() is not supported`)}}if(t.type==="LiquidCrystal"){let r=this.args();return["begin","clear","home","setCursor","print","println","write","display","noDisplay","cursor","noCursor","blink","noBlink","scrollDisplayLeft","scrollDisplayRight","createChar","leftToRight","rightToLeft"].includes(n)||this.err(`lcd.${n}() is not supported`),n==="print"||n==="println"?{code:`${t.code}.print(${r.length?`rt.str(${r[0].code},'${r[0].type}')`:"''"})`,type:"void"}:{code:`${t.code}.${n}(${r.map(s=>s.code).join(",")})`,type:"void"}}if(t.type==="Adafruit_NeoPixel"){let r=this.args();["begin","show","clear","setPixelColor","setBrightness","fill","numPixels","Color","getPixelColor","updateLength","setPin","canShow","rainbow","ColorHSV","gamma32","getBrightness"].includes(n)||this.err(`strip.${n}() is not supported`);let s=["numPixels","Color","getPixelColor","ColorHSV","gamma32","getBrightness"].includes(n)?"ulong":n==="canShow"?"bool":"void";return{code:`${t.code}.${n}(${r.map(i=>i.code).join(",")})`,type:s}}if(t.type==="DHT"){let r=this.args();return["begin","readTemperature","readHumidity","computeHeatIndex","convertCtoF","convertFtoC"].includes(n)||this.err(`dht.${n}() is not supported`),{code:`${t.code}.${n}(${r.map(s=>s.code).join(",")})`,type:n==="begin"?"void":"float"}}if(t.type==="Servo"){let r=this.args();return["attach","detach","write","writeMicroseconds","read","attached"].includes(n)||this.err(`Servo.${n}() is not supported`),{code:`${t.code}.${n}(${r.map(s=>s.code).join(",")})`,type:n==="read"?"int":n==="attached"?"bool":"void"}}if(t.type==="String"||t.type==="cstr"){let r=this.args(),F=t.code,s=r.map(i=>i.code).join(",");switch(n){case"length":return{code:`${F}.length`,type:"int"};case"charAt":return{code:`rt.charAt(${F},${s})`,type:"char"};case"substring":return{code:`${F}.substring(${s})`,type:"String"};case"indexOf":return{code:`${F}.indexOf(${r[0].type==="char"?`String.fromCharCode(${r[0].code})`:r[0].code})`,type:"int"};case"toInt":return{code:`(parseInt(${F})||0)`,type:"long"};case"toFloat":return{code:`(parseFloat(${F})||0)`,type:"float"};case"equals":return{code:`(${F}===${s}?1:0)`,type:"bool"};case"startsWith":return{code:`(${F}.startsWith(${s})?1:0)`,type:"bool"};case"endsWith":return{code:`(${F}.endsWith(${s})?1:0)`,type:"bool"};case"trim":if(t.lv)return{code:`(${F}=${F}.trim())`,type:"void"};break;case"toUpperCase":if(t.lv)return{code:`(${F}=${F}.toUpperCase())`,type:"void"};break;case"toLowerCase":if(t.lv)return{code:`(${F}=${F}.toLowerCase())`,type:"void"};break;case"concat":if(t.lv)return{code:`(${F}+=rt.str(${s},'${r[0].type}'))`,type:"void"};break;case"isEmpty":return{code:`(${F}.length===0?1:0)`,type:"bool"}}this.err(`String.${n}() is not supported`)}this.err(`Unknown method .${n}()`)}primary(){let t=this.tok;if(t.t==="num"){if(this.p++,t.float)return{code:String(t.v),type:"float"};let n=t.ulong?"ulong":t.long||t.v>32767?t.unsigned||t.v>2147483647?"ulong":"long":t.unsigned?"uint":"int";return{code:String(t.v),type:n}}if(t.t==="chr")return this.p++,{code:String(t.v),type:"char"};if(t.t==="str")return this.p++,{code:JSON.stringify(t.v),type:"cstr"};if(t.t==="op"&&t.v==="("){this.p++;let n=this._commaOk;this._commaOk=!0;let r=this.expr();return this._commaOk=n,this.expect(")"),{code:`(${r.code})`,type:r.type,lv:!1}}if(t.t==="id"){let n=t.v;if(n==="Serial")return this.p++,{code:"rt",type:"Serial",serial:!0};if(n==="sizeof"){this.p++,this.expect("(");let F;if(this.atType()){let s=this.parseType();F=e1[s]||2}else{let s=this.ident(),i=this.lookup(s);this.eat("[")?(this.expr(),this.expect("]"),F=e1[i&&i.arr]||2):i&&i.arr?F=`(${i.len})*${e1[i.arr]||2}`:F=e1[i]||2}return this.expect(")"),{code:`(${F})`,type:"uint"}}if(this.atType()&&this.peek().t==="op"&&this.peek().v==="("){let F=this.parseType(),s=this.args();return{code:C0(s[0].code,s[0].type,F),type:F}}let r=this.lookup(n);if(r!==void 0)return this.p++,r&&r.arr?{code:"v_"+n,type:"ptr",arrOf:r.arr,len:r.len,lv:!1}:{code:"v_"+n,type:r,lv:!0};if(this.peek().t==="op"&&this.peek().v==="("){this.p++;let F=this.args();if(this.funcs.has(n)){let E=this.funcs.get(n),C=F.map((c,a)=>{let l=E.params&&E.params[a];return l==="String"&&c.type!=="String"&&c.type!=="cstr"?`rt.str(${c.code},'${c.type}')`:l?C0(c.code,c.type,l):c.code});return{code:`(await u_${n}(${C.join(",")}))`,type:E.ret}}let s=C9[n];s||this.err(`Unknown function '${n}'. It may not be supported by the simulator's sketch mode.`,t);let i=s[0],o=F.map(E=>E.type);return i==="same"?i=o[0]==="float"?"float":P0(o[0],"int"):(i==="same2"||i==="same3")&&(i=o.includes("float")?"float":P0(o[0],o[1])),{code:s[1](F.map(E=>E.code).join(",")),type:i}}if(n in M0)return this.p++,{code:String(M0[n]),type:a9.has(n)?"float":n==="true"||n==="false"?"bool":"int"};this.err(`'${n}' was not declared in this scope`,t)}this.err(`Unexpected '${t.v||"end of file"}'`)}};M0.true=1;M0.false=0;function Et(e){return new b1(e).compile()}var n1=class{constructor(t,n){this.io=t,this.onSerial=n||(()=>{}),this.now=0,this.sleepers=[],this.inbuf=[],this.ops=0,this.seed=12345,this.running=!1;let r=this;this.LiquidCrystal=class{constructor(F,s,i,o,E,C){this.p=[F,s,i,o,E,C],this.cols=16,this.rows=2,this.col=0,this.row=0,this.ctl=4,this.mode=2,this.ready=!1}_w(F,s){r.io.pinMode(F,1),r.io.digitalWrite(F,s)}_nib(F,s){let[i,o,E,C,c,a]=this.p;this._w(i,F),this._w(E,s&1),this._w(C,s>>1&1),this._w(c,s>>2&1),this._w(a,s>>3&1),this._w(o,1),this._w(o,0)}_send(F,s){this._nib(F,s>>4),this._nib(F,s&15)}begin(F,s){this.cols=F,this.rows=s,this._nib(0,3),this._nib(0,3),this._nib(0,3),this._nib(0,2),this._send(0,32|(s>1?8:0)),this.ctl=4,this._send(0,8|this.ctl),this.mode=2,this._send(0,4|this.mode),this.clear(),this.ready=!0}clear(){this._send(0,1),this.col=0,this.row=0}home(){this._send(0,2),this.col=0,this.row=0}setCursor(F,s){this.col=F,this.row=s,this._send(0,128|(s?64:0)+F)}print(F){for(let s of String(F))this._send(1,s.charCodeAt(0)&255)}write(F){this._send(1,F&255)}display(){this.ctl|=4,this._send(0,8|this.ctl)}noDisplay(){this.ctl&=-5,this._send(0,8|this.ctl)}cursor(){this.ctl|=2,this._send(0,8|this.ctl)}noCursor(){this.ctl&=-3,this._send(0,8|this.ctl)}blink(){this.ctl|=1,this._send(0,8|this.ctl)}noBlink(){this.ctl&=-2,this._send(0,8|this.ctl)}scrollDisplayLeft(){this._send(0,24)}scrollDisplayRight(){this._send(0,28)}leftToRight(){this.mode|=2,this._send(0,4|this.mode)}rightToLeft(){this.mode&=-3,this._send(0,4|this.mode)}createChar(F,s){this._send(0,64|(F&7)<<3);for(let i=0;i<8;i++)this._send(1,s[i]||0);this._send(0,128)}},this.Adafruit_NeoPixel=class{constructor(F,s){this.n=F|0,this.pin=s,this.px=new Array(this.n).fill(0),this.br=255}begin(){r.io.pinMode(this.pin,1)}Color(F,s,i){return((F&255)<<16|(s&255)<<8|i&255)>>>0}ColorHSV(F,s=255,i=255){F=(F&65535)/65536*6;let o=Math.floor(F),E=F-o,C=s/255,c=i/255,a=c*(1-C),l=c*(1-C*E),D=c*(1-C*(1-E)),[g,O,k]=[[c,D,a],[l,c,a],[a,c,D],[a,l,c],[D,a,c],[c,a,l]][o%6];return this.Color(Math.round(g*255),Math.round(O*255),Math.round(k*255))}gamma32(F){let s=i=>Math.round(255*Math.pow(i/255,2.6));return this.Color(s(F>>16&255),s(F>>8&255),s(F&255))}setPixelColor(F,s,i,o){F<0||F>=this.n||(this.px[F]=i===void 0?s>>>0&16777215:this.Color(s,i,o))}getPixelColor(F){return F>=0&&F<this.n?this.px[F]:0}fill(F=0,s=0,i=0){let o=i?Math.min(this.n,s+i):this.n;for(let E=Math.max(0,s);E<o;E++)this.px[E]=F>>>0}rainbow(F=0,s=1,i=255,o=255){for(let E=0;E<this.n;E++)this.px[E]=this.ColorHSV(F+Math.round(65536*s*E/this.n),i,o)}clear(){this.px.fill(0)}setBrightness(F){this.br=F&255}getBrightness(){return this.br}updateLength(F){this.n=F|0,this.px=new Array(this.n).fill(0)}setPin(F){this.pin=F,r.io.pinMode(F,1)}canShow(){return 1}numPixels(){return this.n}show(){let F=s=>this.br===255?s:s*(this.br+1)>>8;r.io.neoShow(this.pin,this.px.map(s=>[F(s>>16&255),F(s>>8&255),F(s&255)]))}},this.DHT=class{constructor(F){this.pin=F}begin(){r.io.pinMode(this.pin,2)}_r(){return r.io.dhtRead(this.pin)}readTemperature(F){let s=this._r();return s?F?s.temp*1.8+32:s.temp:NaN}readHumidity(){let F=this._r();return F?F.hum:NaN}convertCtoF(F){return F*1.8+32}convertFtoC(F){return(F-32)*.55555}computeHeatIndex(F,s,i){i||(F=this.convertCtoF(F));let o=.5*(F+61+(F-68)*1.2+s*.094);return o>79&&(o=-42.379+2.04901523*F+10.14333127*s-.22475541*F*s-.00683783*F*F-.05481717*s*s+.00122874*F*F*s+85282e-8*F*s*s-199e-8*F*F*s*s),i?o:this.convertFtoC(o)}},this.Servo=class{constructor(){this.pin=-1,this.angle=90}attach(F){this.pin=F,r.io.servoPulse(F,this.us())}detach(){r.io.servoPulse(this.pin,0),this.pin=-1}write(F){this.angle=Math.min(180,Math.max(0,F)),this.pin>=0&&r.io.servoPulse(this.pin,this.us())}writeMicroseconds(F){this.angle=Math.min(180,Math.max(0,(F-544)*180/1856)),this.pin>=0&&r.io.servoPulse(this.pin,F)}read(){return Math.round(this.angle)}attached(){return this.pin>=0?1:0}us(){return Math.round(544+1856*this.angle/180)}}}millis(){return Math.floor(this.now)>>>0}async pulseIn(t,n,r=1e6){return await this.io.pulseIn(t,n?1:0,r)||0}micros(){return Math.floor(this.now*1e3)>>>0}delay(t){return t=Math.max(0,+t||0),new Promise(n=>{this.sleepers.push({at:this.now+t,res:n})})}busy(){return this.delay(2)}schedule(t,n){this.sleepers.push({at:this.now+t,res:n,cb:!0})}async advance(t){await n0();let n=this.now+t;for(;;){let r=-1;for(let s=0;s<this.sleepers.length;s++)this.sleepers[s].at<=n&&(r<0||this.sleepers[s].at<this.sleepers[r].at)&&(r=s);if(r<0)break;let F=this.sleepers.splice(r,1)[0];this.now=Math.max(this.now,F.at),this.onTime&&this.onTime(this.now),F.res(),F.cb||await n0()}this.now=n,this.onTime&&this.onTime(this.now)}pinMode(t,n){this.io.pinMode(t,n)}digitalWrite(t,n){this.io.digitalWrite(t,n?1:0)}digitalRead(t){return this.io.digitalRead(t)?1:0}analogRead(t){return this.io.analogRead(t>=14?t:t+14)}analogWrite(t,n){this.io.analogWrite(t,Math.min(255,Math.max(0,n)))}tone(t,n,r){if(this.io.tone(t,n),r){let F=this.toneTok=(this.toneTok||0)+1;this.schedule(r,()=>{this.toneTok===F&&this.io.noTone(t)})}}noTone(t){this.toneTok=(this.toneTok||0)+1,this.io.noTone(t)}idiv(t,n){return n===0?0:Math.trunc(t/n)}imod(t,n){return n===0?0:t%n}mul(t,n){let r=t*n;return Math.abs(r)<2**52?r:Math.imul(t,n)}map(t,n,r,F,s){return r===n?F:(t-n)*(s-F)/(r-n)+F}constrain(t,n,r){return t<n?n:t>r?r:t}bitRead(t,n){return t>>n&1}randomSeed(t){this.seed=t>>>0||1}rand(){return this.seed=Math.imul(this.seed,1664525)+1013904223>>>0,this.seed/4294967296}random(t,n){return n===void 0&&(n=t,t=0),n<=t?t:t+Math.floor(this.rand()*(n-t))}idx(t,n){if(t<0||t>=n)throw new Error(`Array index ${t} is out of range (size ${n})`);return t}arr(t,n,r){let F=new Array(t).fill(n);return r.forEach((s,i)=>{F[i]=s}),F}charAt(t,n){return n>=0&&n<t.length?t.charCodeAt(n):0}str(t,n){return typeof t=="string"?t:n==="char"?String.fromCharCode(t):n==="float"?Number(t).toFixed(2):String(t)}serialPrint(t,n,r,F){let s;n==="c"?s=typeof t=="string"?t:String.fromCharCode(t):n==="f"?s=Number(t).toFixed(F):n==="i"?(s=F===10?String(t):(t>>>0).toString(F).toUpperCase(),F!==10&&t<0&&(s=(t>>>0).toString(F).toUpperCase())):s=String(t),this.onSerial(s+(r?`\r
-`:""))}pushSerialIn(t){for(let n of t)this.inbuf.push(n.charCodeAt(0))}serialAvailable(){return this.inbuf.length}serialRead(){return this.inbuf.length?this.inbuf.shift():-1}serialPeek(){return this.inbuf.length?this.inbuf[0]:-1}serialParseInt(){for(;this.inbuf.length&&!/[-0-9]/.test(String.fromCharCode(this.inbuf[0]));)this.inbuf.shift();let t="";for(;this.inbuf.length&&/[-0-9]/.test(String.fromCharCode(this.inbuf[0]));)t+=String.fromCharCode(this.inbuf.shift());return parseInt(t,10)||0}serialParseFloat(){for(;this.inbuf.length&&!/[-0-9.]/.test(String.fromCharCode(this.inbuf[0]));)this.inbuf.shift();let t="";for(;this.inbuf.length&&/[-0-9.]/.test(String.fromCharCode(this.inbuf[0]));)t+=String.fromCharCode(this.inbuf.shift());return parseFloat(t)||0}serialReadString(){let t="";for(;this.inbuf.length;)t+=String.fromCharCode(this.inbuf.shift());return t}serialReadUntil(t){let n="";for(;this.inbuf.length;){let r=this.inbuf.shift();if(r===t)break;n+=String.fromCharCode(r)}return n}load(t){let n=Object.getPrototypeOf(async function(){}).constructor;return this.program=new n("rt",t)(this),this.program}async start(){this.running=!0,this.error=null;try{let t=await this.program;for(await t.setup();this.running;){let n=this.now;await t.loop(),this.now===n&&await this.delay(.1)}}catch(t){if(t&&t.stopped)return;this.error=t,this.running=!1,this.onSerial(`\r
-[runtime error] ${t&&t.message?t.message:t}\r
-`)}}stop(){this.running=!1,this.sleepers=[]}};function n0(){return typeof setImmediate!="undefined"?new Promise(e=>setImmediate(e)):typeof MessageChannel!="undefined"?new Promise(e=>{n0.ch||(n0.ch=new MessageChannel,n0.q=[],n0.ch.port1.onmessage=()=>{let t=n0.q.shift();t&&t()}),n0.q.push(e),n0.ch.port2.postMessage(0)}):new Promise(e=>typeof setImmediate!="undefined"?setImmediate(e):setTimeout(e,0))}function w1(e,t){let n=e.dataView.getUint16(93,!0);e.data[n]=e.pc&255,e.data[n-1]=e.pc>>8&255,e.pc22Bits&&(e.data[n-2]=e.pc>>16&255),e.dataView.setUint16(93,n-(e.pc22Bits?3:2),!0),e.data[95]&=127,e.cycles+=2,e.pc=t}var c9=256,l9=128,U0=class{constructor(t,n=8192){this.progMem=t,this.sramBytes=n,this.data=new Uint8Array(this.sramBytes+c9),this.data16=new Uint16Array(this.data.buffer),this.dataView=new DataView(this.data.buffer),this.progBytes=new Uint8Array(this.progMem.buffer),this.readHooks=[],this.writeHooks=[],this.pendingInterrupts=new Array(l9),this.nextClockEvent=null,this.clockEventPool=[],this.pc22Bits=this.progBytes.length>131072,this.gpioPorts=new Set,this.gpioByPort=[],this.onWatchdogReset=()=>{},this.pc=0,this.cycles=0,this.nextInterrupt=-1,this.maxInterrupt=0,this.reset()}reset(){this.SP=this.data.length-1,this.pc=0,this.pendingInterrupts.fill(null),this.nextInterrupt=-1,this.nextClockEvent=null}readData(t){return t>=32&&this.readHooks[t]?this.readHooks[t](t):this.data[t]}writeData(t,n,r=255){let F=this.writeHooks[t];F&&F(n,this.data[t],t,r)||(this.data[t]=n)}get SP(){return this.dataView.getUint16(93,!0)}set SP(t){this.dataView.setUint16(93,t,!0)}get SREG(){return this.data[95]}get interruptsEnabled(){return!!(this.SREG&128)}setInterruptFlag(t){let{flagRegister:n,flagMask:r,enableRegister:F,enableMask:s}=t;t.inverseFlag?this.data[n]&=~r:this.data[n]|=r,this.data[F]&s&&this.queueInterrupt(t)}updateInterruptEnable(t,n){let{enableMask:r,flagRegister:F,flagMask:s,inverseFlag:i}=t;if(n&r){let o=this.data[F]&s;(i?!o:o)&&this.queueInterrupt(t)}else this.clearInterrupt(t,!1)}queueInterrupt(t){let{address:n}=t;this.pendingInterrupts[n]=t,(this.nextInterrupt===-1||this.nextInterrupt>n)&&(this.nextInterrupt=n),n>this.maxInterrupt&&(this.maxInterrupt=n)}clearInterrupt({address:t,flagRegister:n,flagMask:r},F=!0){F&&(this.data[n]&=~r);let{pendingInterrupts:s,maxInterrupt:i}=this;if(s[t]&&(s[t]=null,this.nextInterrupt===t)){this.nextInterrupt=-1;for(let o=t+1;o<=i;o++)if(s[o]){this.nextInterrupt=o;break}}}clearInterruptByFlag(t,n){let{flagRegister:r,flagMask:F}=t;n&F&&(this.data[r]&=~F,this.clearInterrupt(t))}addClockEvent(t,n){let{clockEventPool:r}=this;n=this.cycles+Math.max(1,n);let F=r.pop(),s=F!=null?F:{cycles:n,callback:t,next:null};s.cycles=n,s.callback=t;let{nextClockEvent:i}=this,o=null;for(;i&&i.cycles<n;)o=i,i=i.next;return o?(o.next=s,s.next=i):(this.nextClockEvent=s,s.next=i),t}updateClockEvent(t,n){return this.clearClockEvent(t)?(this.addClockEvent(t,n),!0):!1}clearClockEvent(t){let{nextClockEvent:n}=this;if(!n)return!1;let{clockEventPool:r}=this,F=null;for(;n;){if(n.callback===t)return F?F.next=n.next:this.nextClockEvent=n.next,r.length<10&&r.push(n),!0;F=n,n=n.next}return!1}tick(){let{nextClockEvent:t}=this;t&&t.cycles<=this.cycles&&(t.callback(),this.nextClockEvent=t.next,this.clockEventPool.length<10&&this.clockEventPool.push(t));let{nextInterrupt:n}=this;if(this.interruptsEnabled&&n>=0){let r=this.pendingInterrupts[n];w1(this,r.address),r.constant||this.clearInterrupt(r)}}};function $0(e){return(e&65039)===36864||(e&65039)===37376||(e&65038)===37902||(e&65038)===37900}function S1(e){let t=e.progMem[e.pc];if((t&64512)===7168){let n=e.data[(t&496)>>4],r=e.data[t&15|(t&512)>>5],F=n+r+(e.data[95]&1),s=F&255;e.data[(t&496)>>4]=s;let i=e.data[95]&192;i|=s?0:2,i|=128&s?4:0,i|=(s^r)&(n^s)&128?8:0,i|=i>>2&1^i>>3&1?16:0,i|=F&256?1:0,i|=1&(n&r|r&~s|~s&n)?32:0,e.data[95]=i}else if((t&64512)===3072){let n=e.data[(t&496)>>4],r=e.data[t&15|(t&512)>>5],F=n+r&255;e.data[(t&496)>>4]=F;let s=e.data[95]&192;s|=F?0:2,s|=128&F?4:0,s|=(F^r)&(F^n)&128?8:0,s|=s>>2&1^s>>3&1?16:0,s|=n+r&256?1:0,s|=1&(n&r|r&~F|~F&n)?32:0,e.data[95]=s}else if((t&65280)===38400){let n=2*((t&48)>>4)+24,r=e.dataView.getUint16(n,!0),F=r+(t&15|(t&192)>>2)&65535;e.dataView.setUint16(n,F,!0);let s=e.data[95]&224;s|=F?0:2,s|=32768&F?4:0,s|=~r&F&32768?8:0,s|=s>>2&1^s>>3&1?16:0,s|=~F&r&32768?1:0,e.data[95]=s,e.cycles++}else if((t&64512)===8192){let n=e.data[(t&496)>>4]&e.data[t&15|(t&512)>>5];e.data[(t&496)>>4]=n;let r=e.data[95]&225;r|=n?0:2,r|=128&n?4:0,r|=r>>2&1^r>>3&1?16:0,e.data[95]=r}else if((t&61440)===28672){let n=e.data[((t&240)>>4)+16]&(t&15|(t&3840)>>4);e.data[((t&240)>>4)+16]=n;let r=e.data[95]&225;r|=n?0:2,r|=128&n?4:0,r|=r>>2&1^r>>3&1?16:0,e.data[95]=r}else if((t&65039)===37893){let n=e.data[(t&496)>>4],r=n>>>1|128&n;e.data[(t&496)>>4]=r;let F=e.data[95]&224;F|=r?0:2,F|=128&r?4:0,F|=n&1,F|=F>>2&1^F&1?8:0,F|=F>>2&1^F>>3&1?16:0,e.data[95]=F}else if((t&65423)===38024)e.data[95]&=~(1<<((t&112)>>4));else if((t&65032)===63488){let n=t&7,r=(t&496)>>4;e.data[r]=~(1<<n)&e.data[r]|(e.data[95]>>6&1)<<n}else if((t&64512)===62464)e.data[95]&1<<(t&7)||(e.pc=e.pc+(((t&504)>>3)-(t&512?64:0)),e.cycles++);else if((t&64512)===61440)e.data[95]&1<<(t&7)&&(e.pc=e.pc+(((t&504)>>3)-(t&512?64:0)),e.cycles++);else if((t&65423)===37896)e.data[95]|=1<<((t&112)>>4);else if((t&65032)===64e3){let n=e.data[(t&496)>>4],r=t&7;e.data[95]=e.data[95]&191|(n>>r&1?64:0)}else if((t&65038)===37902){let n=e.progMem[e.pc+1]|(t&1)<<16|(t&496)<<13,r=e.pc+2,F=e.dataView.getUint16(93,!0),{pc22Bits:s}=e;e.data[F]=255&r,e.data[F-1]=r>>8&255,s&&(e.data[F-2]=r>>16&255),e.dataView.setUint16(93,F-(s?3:2),!0),e.pc=n-1,e.cycles+=s?4:3}else if((t&65280)===38912){let n=t&248,r=t&7,F=e.readData((n>>3)+32),s=1<<r;e.writeData((n>>3)+32,F&~s,s)}else if((t&65039)===37888){let n=(t&496)>>4,r=255-e.data[n];e.data[n]=r;let F=e.data[95]&225|1;F|=r?0:2,F|=128&r?4:0,F|=F>>2&1^F>>3&1?16:0,e.data[95]=F}else if((t&64512)===5120){let n=e.data[(t&496)>>4],r=e.data[t&15|(t&512)>>5],F=n-r,s=e.data[95]&192;s|=F?0:2,s|=128&F?4:0,s|=(n^r)&(n^F)&128?8:0,s|=s>>2&1^s>>3&1?16:0,s|=r>n?1:0,s|=1&(~n&r|r&F|F&~n)?32:0,e.data[95]=s}else if((t&64512)===1024){let n=e.data[(t&496)>>4],r=e.data[t&15|(t&512)>>5],F=e.data[95],s=n-r-(F&1);F=F&192|(!s&&F>>1&1?2:0)|(r+(F&1)>n?1:0),F|=128&s?4:0,F|=(n^r)&(n^s)&128?8:0,F|=F>>2&1^F>>3&1?16:0,F|=1&(~n&r|r&s|s&~n)?32:0,e.data[95]=F}else if((t&61440)===12288){let n=e.data[((t&240)>>4)+16],r=t&15|(t&3840)>>4,F=n-r,s=e.data[95]&192;s|=F?0:2,s|=128&F?4:0,s|=(n^r)&(n^F)&128?8:0,s|=s>>2&1^s>>3&1?16:0,s|=r>n?1:0,s|=1&(~n&r|r&F|F&~n)?32:0,e.data[95]=s}else if((t&64512)===4096){if(e.data[(t&496)>>4]===e.data[t&15|(t&512)>>5]){let n=e.progMem[e.pc+1],r=$0(n)?2:1;e.pc+=r,e.cycles+=r}}else if((t&65039)===37898){let n=e.data[(t&496)>>4],r=n-1;e.data[(t&496)>>4]=r;let F=e.data[95]&225;F|=r?0:2,F|=128&r?4:0,F|=n===128?8:0,F|=F>>2&1^F>>3&1?16:0,e.data[95]=F}else if(t===38169){let n=e.pc+1,r=e.dataView.getUint16(93,!0),F=e.data[92];e.data[r]=n&255,e.data[r-1]=n>>8&255,e.data[r-2]=n>>16&255,e.dataView.setUint16(93,r-3,!0),e.pc=(F<<16|e.dataView.getUint16(30,!0))-1,e.cycles+=3}else if(t===37913){let n=e.data[92];e.pc=(n<<16|e.dataView.getUint16(30,!0))-1,e.cycles++}else if(t===38360){let n=e.data[91];e.data[0]=e.progBytes[n<<16|e.dataView.getUint16(30,!0)],e.cycles+=2}else if((t&65039)===36870){let n=e.data[91];e.data[(t&496)>>4]=e.progBytes[n<<16|e.dataView.getUint16(30,!0)],e.cycles+=2}else if((t&65039)===36871){let n=e.data[91],r=e.dataView.getUint16(30,!0);e.data[(t&496)>>4]=e.progBytes[n<<16|r],e.dataView.setUint16(30,r+1,!0),r===65535&&(e.data[91]=(n+1)%(e.progBytes.length>>16)),e.cycles+=2}else if((t&64512)===9216){let n=e.data[(t&496)>>4]^e.data[t&15|(t&512)>>5];e.data[(t&496)>>4]=n;let r=e.data[95]&225;r|=n?0:2,r|=128&n?4:0,r|=r>>2&1^r>>3&1?16:0,e.data[95]=r}else if((t&65416)===776){let n=e.data[((t&112)>>4)+16],r=e.data[(t&7)+16],F=n*r<<1;e.dataView.setUint16(0,F,!0),e.data[95]=e.data[95]&252|(65535&F?0:2)|(n*r&32768?1:0),e.cycles++}else if((t&65416)===896){let n=e.dataView.getInt8(((t&112)>>4)+16),r=e.dataView.getInt8((t&7)+16),F=n*r<<1;e.dataView.setInt16(0,F,!0),e.data[95]=e.data[95]&252|(65535&F?0:2)|(n*r&32768?1:0),e.cycles++}else if((t&65416)===904){let n=e.dataView.getInt8(((t&112)>>4)+16),r=e.data[(t&7)+16],F=n*r<<1;e.dataView.setInt16(0,F,!0),e.data[95]=e.data[95]&252|(65535&F?2:0)|(n*r&32768?1:0),e.cycles++}else if(t===38153){let n=e.pc+1,r=e.dataView.getUint16(93,!0),{pc22Bits:F}=e;e.data[r]=n&255,e.data[r-1]=n>>8&255,F&&(e.data[r-2]=n>>16&255),e.dataView.setUint16(93,r-(F?3:2),!0),e.pc=e.dataView.getUint16(30,!0)-1,e.cycles+=F?3:2}else if(t===37897)e.pc=e.dataView.getUint16(30,!0)-1,e.cycles++;else if((t&63488)===45056){let n=e.readData((t&15|(t&1536)>>5)+32);e.data[(t&496)>>4]=n}else if((t&65039)===37891){let n=e.data[(t&496)>>4],r=n+1&255;e.data[(t&496)>>4]=r;let F=e.data[95]&225;F|=r?0:2,F|=128&r?4:0,F|=n===127?8:0,F|=F>>2&1^F>>3&1?16:0,e.data[95]=F}else if((t&65038)===37900)e.pc=(e.progMem[e.pc+1]|(t&1)<<16|(t&496)<<13)-1,e.cycles+=2;else if((t&65039)===37382){let n=(t&496)>>4,r=e.data[n],F=e.readData(e.dataView.getUint16(30,!0));e.writeData(e.dataView.getUint16(30,!0),F&255-r),e.data[n]=F}else if((t&65039)===37381){let n=(t&496)>>4,r=e.data[n],F=e.readData(e.dataView.getUint16(30,!0));e.writeData(e.dataView.getUint16(30,!0),F|r),e.data[n]=F}else if((t&65039)===37383){let n=e.data[(t&496)>>4],r=e.readData(e.dataView.getUint16(30,!0));e.writeData(e.dataView.getUint16(30,!0),n^r),e.data[(t&496)>>4]=r}else if((t&61440)===57344)e.data[((t&240)>>4)+16]=t&15|(t&3840)>>4;else if((t&65039)===36864){e.cycles++;let n=e.readData(e.progMem[e.pc+1]);e.data[(t&496)>>4]=n,e.pc++}else if((t&65039)===36876)e.cycles++,e.data[(t&496)>>4]=e.readData(e.dataView.getUint16(26,!0));else if((t&65039)===36877){let n=e.dataView.getUint16(26,!0);e.cycles++,e.data[(t&496)>>4]=e.readData(n),e.dataView.setUint16(26,n+1,!0)}else if((t&65039)===36878){let n=e.dataView.getUint16(26,!0)-1;e.dataView.setUint16(26,n,!0),e.cycles++,e.data[(t&496)>>4]=e.readData(n)}else if((t&65039)===32776)e.cycles++,e.data[(t&496)>>4]=e.readData(e.dataView.getUint16(28,!0));else if((t&65039)===36873){let n=e.dataView.getUint16(28,!0);e.cycles++,e.data[(t&496)>>4]=e.readData(n),e.dataView.setUint16(28,n+1,!0)}else if((t&65039)===36874){let n=e.dataView.getUint16(28,!0)-1;e.dataView.setUint16(28,n,!0),e.cycles++,e.data[(t&496)>>4]=e.readData(n)}else if((t&53768)===32776&&t&7|(t&3072)>>7|(t&8192)>>8)e.cycles++,e.data[(t&496)>>4]=e.readData(e.dataView.getUint16(28,!0)+(t&7|(t&3072)>>7|(t&8192)>>8));else if((t&65039)===32768)e.cycles++,e.data[(t&496)>>4]=e.readData(e.dataView.getUint16(30,!0));else if((t&65039)===36865){let n=e.dataView.getUint16(30,!0);e.cycles++,e.data[(t&496)>>4]=e.readData(n),e.dataView.setUint16(30,n+1,!0)}else if((t&65039)===36866){let n=e.dataView.getUint16(30,!0)-1;e.dataView.setUint16(30,n,!0),e.cycles++,e.data[(t&496)>>4]=e.readData(n)}else if((t&53768)===32768&&t&7|(t&3072)>>7|(t&8192)>>8)e.cycles++,e.data[(t&496)>>4]=e.readData(e.dataView.getUint16(30,!0)+(t&7|(t&3072)>>7|(t&8192)>>8));else if(t===38344)e.data[0]=e.progBytes[e.dataView.getUint16(30,!0)],e.cycles+=2;else if((t&65039)===36868)e.data[(t&496)>>4]=e.progBytes[e.dataView.getUint16(30,!0)],e.cycles+=2;else if((t&65039)===36869){let n=e.dataView.getUint16(30,!0);e.data[(t&496)>>4]=e.progBytes[n],e.dataView.setUint16(30,n+1,!0),e.cycles+=2}else if((t&65039)===37894){let n=e.data[(t&496)>>4],r=n>>>1;e.data[(t&496)>>4]=r;let F=e.data[95]&224;F|=r?0:2,F|=n&1,F|=F>>2&1^F&1?8:0,F|=F>>2&1^F>>3&1?16:0,e.data[95]=F}else if((t&64512)===11264)e.data[(t&496)>>4]=e.data[t&15|(t&512)>>5];else if((t&65280)===256){let n=2*(t&15),r=2*((t&240)>>4);e.data[r]=e.data[n],e.data[r+1]=e.data[n+1]}else if((t&64512)===39936){let n=e.data[(t&496)>>4]*e.data[t&15|(t&512)>>5];e.dataView.setUint16(0,n,!0),e.data[95]=e.data[95]&252|(65535&n?0:2)|(32768&n?1:0),e.cycles++}else if((t&65280)===512){let n=e.dataView.getInt8(((t&240)>>4)+16)*e.dataView.getInt8((t&15)+16);e.dataView.setInt16(0,n,!0),e.data[95]=e.data[95]&252|(65535&n?0:2)|(32768&n?1:0),e.cycles++}else if((t&65416)===768){let n=e.dataView.getInt8(((t&112)>>4)+16)*e.data[(t&7)+16];e.dataView.setInt16(0,n,!0),e.data[95]=e.data[95]&252|(65535&n?0:2)|(32768&n?1:0),e.cycles++}else if((t&65039)===37889){let n=(t&496)>>4,r=e.data[n],F=0-r;e.data[n]=F;let s=e.data[95]&192;s|=F?0:2,s|=128&F?4:0,s|=F===128?8:0,s|=s>>2&1^s>>3&1?16:0,s|=F?1:0,s|=1&(F|r)?32:0,e.data[95]=s}else if(t!==0){if((t&64512)===10240){let n=e.data[(t&496)>>4]|e.data[t&15|(t&512)>>5];e.data[(t&496)>>4]=n;let r=e.data[95]&225;r|=n?0:2,r|=128&n?4:0,r|=r>>2&1^r>>3&1?16:0,e.data[95]=r}else if((t&61440)===24576){let n=e.data[((t&240)>>4)+16]|(t&15|(t&3840)>>4);e.data[((t&240)>>4)+16]=n;let r=e.data[95]&225;r|=n?0:2,r|=128&n?4:0,r|=r>>2&1^r>>3&1?16:0,e.data[95]=r}else if((t&63488)===47104)e.writeData((t&15|(t&1536)>>5)+32,e.data[(t&496)>>4]);else if((t&65039)===36879){let n=e.dataView.getUint16(93,!0)+1;e.dataView.setUint16(93,n,!0),e.data[(t&496)>>4]=e.data[n],e.cycles++}else if((t&65039)===37391){let n=e.dataView.getUint16(93,!0);e.data[n]=e.data[(t&496)>>4],e.dataView.setUint16(93,n-1,!0),e.cycles++}else if((t&61440)===53248){let n=(t&2047)-(t&2048?2048:0),r=e.pc+1,F=e.dataView.getUint16(93,!0),{pc22Bits:s}=e;e.data[F]=255&r,e.data[F-1]=r>>8&255,s&&(e.data[F-2]=r>>16&255),e.dataView.setUint16(93,F-(s?3:2),!0),e.pc+=n,e.cycles+=s?3:2}else if(t===38152){let{pc22Bits:n}=e,r=e.dataView.getUint16(93,!0)+(n?3:2);e.dataView.setUint16(93,r,!0),e.pc=(e.data[r-1]<<8)+e.data[r]-1,n&&(e.pc|=e.data[r-2]<<16),e.cycles+=n?4:3}else if(t===38168){let{pc22Bits:n}=e,r=e.dataView.getUint16(93,!0)+(n?3:2);e.dataView.setUint16(93,r,!0),e.pc=(e.data[r-1]<<8)+e.data[r]-1,n&&(e.pc|=e.data[r-2]<<16),e.cycles+=n?4:3,e.data[95]|=128}else if((t&61440)===49152)e.pc=e.pc+((t&2047)-(t&2048?2048:0)),e.cycles++;else if((t&65039)===37895){let n=e.data[(t&496)>>4],r=n>>>1|(e.data[95]&1)<<7;e.data[(t&496)>>4]=r;let F=e.data[95]&224;F|=r?0:2,F|=128&r?4:0,F|=1&n?1:0,F|=F>>2&1^F&1?8:0,F|=F>>2&1^F>>3&1?16:0,e.data[95]=F}else if((t&64512)===2048){let n=e.data[(t&496)>>4],r=e.data[t&15|(t&512)>>5],F=e.data[95],s=n-r-(F&1);e.data[(t&496)>>4]=s,F=F&192|(!s&&F>>1&1?2:0)|(r+(F&1)>n?1:0),F|=128&s?4:0,F|=(n^r)&(n^s)&128?8:0,F|=F>>2&1^F>>3&1?16:0,F|=1&(~n&r|r&s|s&~n)?32:0,e.data[95]=F}else if((t&61440)===16384){let n=e.data[((t&240)>>4)+16],r=t&15|(t&3840)>>4,F=e.data[95],s=n-r-(F&1);e.data[((t&240)>>4)+16]=s,F=F&192|(!s&&F>>1&1?2:0)|(r+(F&1)>n?1:0),F|=128&s?4:0,F|=(n^r)&(n^s)&128?8:0,F|=F>>2&1^F>>3&1?16:0,F|=1&(~n&r|r&s|s&~n)?32:0,e.data[95]=F}else if((t&65280)===39424){let n=((t&248)>>3)+32,r=1<<(t&7);e.writeData(n,e.readData(n)|r,r),e.cycles++}else if((t&65280)===39168){if(!(e.readData(((t&248)>>3)+32)&1<<(t&7))){let r=e.progMem[e.pc+1],F=$0(r)?2:1;e.cycles+=F,e.pc+=F}}else if((t&65280)===39680){if(e.readData(((t&248)>>3)+32)&1<<(t&7)){let r=e.progMem[e.pc+1],F=$0(r)?2:1;e.cycles+=F,e.pc+=F}}else if((t&65280)===38656){let n=2*((t&48)>>4)+24,r=e.dataView.getUint16(n,!0),F=t&15|(t&192)>>2,s=r-F;e.dataView.setUint16(n,s,!0);let i=e.data[95]&192;i|=s?0:2,i|=32768&s?4:0,i|=r&~s&32768?8:0,i|=i>>2&1^i>>3&1?16:0,i|=F>r?1:0,i|=1&(~r&F|F&s|s&~r)?32:0,e.data[95]=i,e.cycles++}else if((t&65032)===64512){if(!(e.data[(t&496)>>4]&1<<(t&7))){let n=e.progMem[e.pc+1],r=$0(n)?2:1;e.cycles+=r,e.pc+=r}}else if((t&65032)===65024){if(e.data[(t&496)>>4]&1<<(t&7)){let n=e.progMem[e.pc+1],r=$0(n)?2:1;e.cycles+=r,e.pc+=r}}else if(t!==38280){if(t!==38376){if(t!==38392){if((t&65039)===37376){let n=e.data[(t&496)>>4],r=e.progMem[e.pc+1];e.writeData(r,n),e.pc++,e.cycles++}else if((t&65039)===37388)e.writeData(e.dataView.getUint16(26,!0),e.data[(t&496)>>4]),e.cycles++;else if((t&65039)===37389){let n=e.dataView.getUint16(26,!0);e.writeData(n,e.data[(t&496)>>4]),e.dataView.setUint16(26,n+1,!0),e.cycles++}else if((t&65039)===37390){let n=e.data[(t&496)>>4],r=e.dataView.getUint16(26,!0)-1;e.dataView.setUint16(26,r,!0),e.writeData(r,n),e.cycles++}else if((t&65039)===33288)e.writeData(e.dataView.getUint16(28,!0),e.data[(t&496)>>4]),e.cycles++;else if((t&65039)===37385){let n=e.data[(t&496)>>4],r=e.dataView.getUint16(28,!0);e.writeData(r,n),e.dataView.setUint16(28,r+1,!0),e.cycles++}else if((t&65039)===37386){let n=e.data[(t&496)>>4],r=e.dataView.getUint16(28,!0)-1;e.dataView.setUint16(28,r,!0),e.writeData(r,n),e.cycles++}else if((t&53768)===33288&&t&7|(t&3072)>>7|(t&8192)>>8)e.writeData(e.dataView.getUint16(28,!0)+(t&7|(t&3072)>>7|(t&8192)>>8),e.data[(t&496)>>4]),e.cycles++;else if((t&65039)===33280)e.writeData(e.dataView.getUint16(30,!0),e.data[(t&496)>>4]),e.cycles++;else if((t&65039)===37377){let n=e.dataView.getUint16(30,!0);e.writeData(n,e.data[(t&496)>>4]),e.dataView.setUint16(30,n+1,!0),e.cycles++}else if((t&65039)===37378){let n=e.data[(t&496)>>4],r=e.dataView.getUint16(30,!0)-1;e.dataView.setUint16(30,r,!0),e.writeData(r,n),e.cycles++}else if((t&53768)===33280&&t&7|(t&3072)>>7|(t&8192)>>8)e.writeData(e.dataView.getUint16(30,!0)+(t&7|(t&3072)>>7|(t&8192)>>8),e.data[(t&496)>>4]),e.cycles++;else if((t&64512)===6144){let n=e.data[(t&496)>>4],r=e.data[t&15|(t&512)>>5],F=n-r;e.data[(t&496)>>4]=F;let s=e.data[95]&192;s|=F?0:2,s|=128&F?4:0,s|=(n^r)&(n^F)&128?8:0,s|=s>>2&1^s>>3&1?16:0,s|=r>n?1:0,s|=1&(~n&r|r&F|F&~n)?32:0,e.data[95]=s}else if((t&61440)===20480){let n=e.data[((t&240)>>4)+16],r=t&15|(t&3840)>>4,F=n-r;e.data[((t&240)>>4)+16]=F;let s=e.data[95]&192;s|=F?0:2,s|=128&F?4:0,s|=(n^r)&(n^F)&128?8:0,s|=s>>2&1^s>>3&1?16:0,s|=r>n?1:0,s|=1&(~n&r|r&F|F&~n)?32:0,e.data[95]=s}else if((t&65039)===37890){let n=(t&496)>>4,r=e.data[n];e.data[n]=(15&r)<<4|(240&r)>>>4}else if(t===38312)e.onWatchdogReset();else if((t&65039)===37380){let n=(t&496)>>4,r=e.data[n],F=e.data[e.dataView.getUint16(30,!0)];e.data[e.dataView.getUint16(30,!0)]=r,e.data[n]=F}}}}}e.pc=(e.pc+1)%e.progMem.length,e.cycles++}var V;(function(e){e[e.AVCC=0]="AVCC",e[e.AREF=1]="AREF",e[e.Internal1V1=2]="Internal1V1",e[e.Internal2V56=3]="Internal2V56",e[e.Reserved=4]="Reserved"})(V||(V={}));var P;(function(e){e[e.SingleEnded=0]="SingleEnded",e[e.Differential=1]="Differential",e[e.Constant=2]="Constant",e[e.Temperature=3]="Temperature"})(P||(P={}));var Ct={0:{type:P.SingleEnded,channel:0},1:{type:P.SingleEnded,channel:1},2:{type:P.SingleEnded,channel:2},3:{type:P.SingleEnded,channel:3},4:{type:P.SingleEnded,channel:4},5:{type:P.SingleEnded,channel:5},6:{type:P.SingleEnded,channel:6},7:{type:P.SingleEnded,channel:7},8:{type:P.Temperature},14:{type:P.Constant,voltage:1.1},15:{type:P.Constant,voltage:0}},h9={type:P.Constant,voltage:0},R1={ADMUX:124,ADCSRA:122,ADCSRB:123,ADCL:120,ADCH:121,DIDR0:126,adcInterrupt:42,numChannels:8,muxInputMask:15,muxChannels:Ct,adcReferences:[V.AREF,V.AVCC,V.Reserved,V.Internal1V1]},B9=7,d9=8,D9=16,at=64,T1=128,A9=31,f9=32,p9=8,u9=8,x9=3,g9=6,O0=class{constructor(t,n){this.cpu=t,this.config=n,this.channelValues=new Array(this.config.numChannels),this.avcc=5,this.aref=5,this.onADCRead=r=>{var F;let s=0;switch(r.type){case P.Constant:s=r.voltage;break;case P.SingleEnded:s=(F=this.channelValues[r.channel])!==null&&F!==void 0?F:0;break;case P.Differential:s=r.gain*((this.channelValues[r.positiveChannel]||0)-(this.channelValues[r.negativeChannel]||0));break;case P.Temperature:s=.378125;break}let i=s/this.referenceVoltage*1024,o=Math.min(Math.max(Math.floor(i),0),1023);this.cpu.addClockEvent(()=>this.completeADCRead(o),this.sampleCycles)},this.converting=!1,this.conversionCycles=25,this.ADC={address:this.config.adcInterrupt,flagRegister:this.config.ADCSRA,flagMask:D9,enableRegister:this.config.ADCSRA,enableMask:d9},t.writeHooks[n.ADCSRA]=(r,F)=>{var s;if(r&T1&&!(F&T1)&&(this.conversionCycles=25),t.data[n.ADCSRA]=r,t.updateInterruptEnable(this.ADC,r),!this.converting&&r&at){if(!(r&T1))return this.cpu.addClockEvent(()=>this.completeADCRead(0),this.sampleCycles),!0;let i=this.cpu.data[this.config.ADMUX]&A9;t.data[n.ADCSRB]&p9&&(i|=32),i&=n.muxInputMask;let o=(s=n.muxChannels[i])!==null&&s!==void 0?s:h9;return this.converting=!0,this.onADCRead(o),!0}}}completeADCRead(t){let{ADCL:n,ADCH:r,ADMUX:F,ADCSRA:s}=this.config;this.converting=!1,this.conversionCycles=13,this.cpu.data[F]&f9?(this.cpu.data[n]=t<<6&255,this.cpu.data[r]=t>>2):(this.cpu.data[n]=t&255,this.cpu.data[r]=t>>8&3),this.cpu.data[s]&=~at,this.cpu.setInterruptFlag(this.ADC)}get prescaler(){let{ADCSRA:t}=this.config;switch(this.cpu.data[t]&B9){case 0:case 1:return 2;case 2:return 4;case 3:return 8;case 4:return 16;case 5:return 32;case 6:return 64;case 7:default:return 128}}get referenceVoltageType(){var t;let{ADMUX:n,adcReferences:r}=this.config,F=this.cpu.data[n]>>g9&x9;return r.length>4&&this.cpu.data[n]&u9&&(F|=4),(t=r[F])!==null&&t!==void 0?t:V.Reserved}get referenceVoltage(){switch(this.referenceVoltageType){case V.AVCC:return this.avcc;case V.AREF:return this.aref;case V.Internal1V1:return 1.1;case V.Internal2V56:return 2.56;default:return this.avcc}}get sampleCycles(){return this.conversionCycles*this.prescaler}};var y9=2,m9=4,b9=8,w9=16,S9=32,ve=y9|m9|b9|w9|S9;var ct={EICR:105,EIMSK:61,EIFR:60,index:0,iscOffset:0,interrupt:2},lt={EICR:105,EIMSK:61,EIFR:60,index:1,iscOffset:2,interrupt:4},ht={PCIE:0,PCICR:104,PCIFR:59,PCMSK:107,pinChangeInterrupt:6,mask:255,offset:0},Bt={PCIE:1,PCICR:104,PCIFR:59,PCMSK:108,pinChangeInterrupt:8,mask:255,offset:0},dt={PCIE:2,PCICR:104,PCIFR:59,PCMSK:109,pinChangeInterrupt:10,mask:255,offset:0};var d0={PIN:35,DDR:36,PORT:37,pinChange:ht,externalInterrupts:[]},k1={PIN:38,DDR:39,PORT:40,pinChange:Bt,externalInterrupts:[]},F0={PIN:41,DDR:42,PORT:43,pinChange:dt,externalInterrupts:[null,null,ct,lt]};var q;(function(e){e[e.Low=0]="Low",e[e.High=1]="High",e[e.Input=2]="Input",e[e.InputPullUp=3]="InputPullUp"})(q||(q={}));var b;(function(e){e[e.None=0]="None",e[e.Enable=1]="Enable",e[e.Set=2]="Set",e[e.Clear=3]="Clear",e[e.Toggle=4]="Toggle"})(b||(b={}));var B0;(function(e){e[e.LowLevel=0]="LowLevel",e[e.Change=1]="Change",e[e.FallingEdge=2]="FallingEdge",e[e.RisingEdge=3]="RisingEdge"})(B0||(B0={}));var _0=class{constructor(t,n){var r,F,s,i;this.cpu=t,this.portConfig=n,this.externalClockListeners=[],this.listeners=[],this.pinValue=0,this.overrideMask=255,this.overrideValue=0,this.lastValue=0,this.lastDdr=0,this.lastPin=0,this.openCollector=0,t.gpioPorts.add(this),t.gpioByPort[n.PORT]=this,t.writeHooks[n.DDR]=l=>{let D=t.data[n.PORT];return t.data[n.DDR]=l,this.writeGpio(D,l),this.updatePinRegister(l),!0},t.writeHooks[n.PORT]=l=>{let D=t.data[n.DDR];return t.data[n.PORT]=l,this.writeGpio(l,D),this.updatePinRegister(D),!0},t.writeHooks[n.PIN]=(l,D,g,O)=>{let k=t.data[n.PORT],A=t.data[n.DDR],x=k^l&O;return t.data[n.PORT]=x,this.writeGpio(x,A),this.updatePinRegister(A),!0};let{externalInterrupts:o}=n;this.externalInts=o.map(l=>l?{address:l.interrupt,flagRegister:l.EIFR,flagMask:1<<l.index,enableRegister:l.EIMSK,enableMask:1<<l.index}:null);let E=new Set(o.map(l=>l==null?void 0:l.EICR));for(let l of E)this.attachInterruptHook(l||0);let C=(F=(r=o.find(l=>l&&l.EIMSK))===null||r===void 0?void 0:r.EIMSK)!==null&&F!==void 0?F:0;this.attachInterruptHook(C,"mask");let c=(i=(s=o.find(l=>l&&l.EIFR))===null||s===void 0?void 0:s.EIFR)!==null&&i!==void 0?i:0;this.attachInterruptHook(c,"flag");let{pinChange:a}=n;if(this.PCINT=a?{address:a.pinChangeInterrupt,flagRegister:a.PCIFR,flagMask:1<<a.PCIE,enableRegister:a.PCICR,enableMask:1<<a.PCIE}:null,a){let{PCIFR:l,PCMSK:D}=a;t.writeHooks[l]=g=>{for(let O of this.cpu.gpioPorts){let{PCINT:k}=O;k&&t.clearInterruptByFlag(k,g)}return!0},t.writeHooks[D]=g=>{t.data[D]=g;for(let O of this.cpu.gpioPorts){let{PCINT:k}=O;k&&t.updateInterruptEnable(k,g)}return!0}}}addListener(t){this.listeners.push(t)}removeListener(t){this.listeners=this.listeners.filter(n=>n!==t)}pinState(t){let n=this.cpu.data[this.portConfig.DDR],r=this.cpu.data[this.portConfig.PORT],F=1<<t,s=r&F?q.InputPullUp:q.Input,i=this.openCollector&F?s:q.High;return n&F?this.lastValue&F?i:q.Low:s}setPin(t,n){let r=1<<t;this.pinValue&=~r,n&&(this.pinValue|=r),this.updatePinRegister(this.cpu.data[this.portConfig.DDR])}timerOverridePin(t,n){let{cpu:r,portConfig:F}=this,s=1<<t;if(n===b.None)this.overrideMask|=s,this.overrideValue&=~s;else switch(this.overrideMask&=~s,n){case b.Enable:this.overrideValue&=~s,this.overrideValue|=r.data[F.PORT]&s;break;case b.Set:this.overrideValue|=s;break;case b.Clear:this.overrideValue&=~s;break;case b.Toggle:this.overrideValue^=s;break}let i=r.data[F.DDR];this.writeGpio(r.data[F.PORT],i),this.updatePinRegister(i)}updatePinRegister(t){var n,r;let F=this.pinValue&~t|this.lastValue&t;if(this.cpu.data[this.portConfig.PIN]=F,this.lastPin!==F){for(let s=0;s<8;s++)if((F&1<<s)!==(this.lastPin&1<<s)){let i=!!(F&1<<s);this.toggleInterrupt(s,i),(r=(n=this.externalClockListeners)[s])===null||r===void 0||r.call(n,i)}this.lastPin=F}}toggleInterrupt(t,n){let{cpu:r,portConfig:F,externalInts:s,PCINT:i}=this,{externalInterrupts:o,pinChange:E}=F,C=o[t],c=s[t];if(c&&C){let{EIMSK:a,index:l,EICR:D,iscOffset:g}=C;if(r.data[a]&1<<l){let O=r.data[D]>>g&3,k=!1;switch(c.constant=!1,O){case B0.LowLevel:k=!n,c.constant=!0;break;case B0.Change:k=!0;break;case B0.FallingEdge:k=!n;break;case B0.RisingEdge:k=n;break}k?r.setInterruptFlag(c):c.constant&&r.clearInterrupt(c,!0)}}if(E&&i&&E.mask&1<<t){let{PCMSK:a}=E;r.data[a]&1<<t+E.offset&&r.setInterruptFlag(i)}}attachInterruptHook(t,n="other"){if(!t)return;let{cpu:r}=this;r.writeHooks[t]=F=>{n!=="flag"&&(r.data[t]=F);for(let s of r.gpioPorts){for(let i of s.externalInts)i&&n==="mask"&&r.updateInterruptEnable(i,F),i&&!i.constant&&n==="flag"&&r.clearInterruptByFlag(i,F);s.checkExternalInterrupts()}return!0}}checkExternalInterrupts(){let{cpu:t}=this,{externalInterrupts:n}=this.portConfig;for(let r=0;r<8;r++){let F=n[r];if(!F)continue;let s=!!(this.lastPin&1<<r),{EIFR:i,EIMSK:o,index:E,EICR:C,iscOffset:c,interrupt:a}=F;if(!(t.data[o]&1<<E)||s)continue;(t.data[C]>>c&3)===B0.LowLevel&&t.queueInterrupt({address:a,flagRegister:i,flagMask:1<<E,enableRegister:o,enableMask:1<<E,constant:!0})}}writeGpio(t,n){let r=(t&this.overrideMask|this.overrideValue)&n|t&~n,F=this.lastValue;if(r!==F||n!==this.lastDdr){this.lastValue=r,this.lastDdr=n;for(let s of this.listeners)s(r,F)}}};var ft={0:0,1:1,2:8,3:64,4:256,5:1024,6:0,7:0},L0;(function(e){e[e.FallingEdge=6]="FallingEdge",e[e.RisingEdge=7]="RisingEdge"})(L0||(L0={}));var I1={TOV:1,OCFA:2,OCFB:4,OCFC:0,TOIE:1,OCIEA:2,OCIEB:4,OCIEC:0},P1=Object.assign({bits:8,captureInterrupt:0,compAInterrupt:28,compBInterrupt:30,compCInterrupt:0,ovfInterrupt:32,TIFR:53,OCRA:71,OCRB:72,OCRC:0,ICR:0,TCNT:70,TCCRA:68,TCCRB:69,TCCRC:0,TIMSK:110,dividers:ft,compPortA:F0.PORT,compPinA:6,compPortB:F0.PORT,compPinB:5,compPortC:0,compPinC:0,externalClockPort:F0.PORT,externalClockPin:4},I1),M1=Object.assign({bits:16,captureInterrupt:20,compAInterrupt:22,compBInterrupt:24,compCInterrupt:0,ovfInterrupt:26,TIFR:54,OCRA:136,OCRB:138,OCRC:0,ICR:134,TCNT:132,TCCRA:128,TCCRB:129,TCCRC:130,TIMSK:111,dividers:ft,compPortA:d0.PORT,compPinA:1,compPortB:d0.PORT,compPinB:2,compPortC:0,compPinC:0,externalClockPort:F0.PORT,externalClockPin:5},I1),U1=Object.assign({bits:8,captureInterrupt:0,compAInterrupt:14,compBInterrupt:16,compCInterrupt:0,ovfInterrupt:18,TIFR:55,OCRA:179,OCRB:180,OCRC:0,ICR:0,TCNT:178,TCCRA:176,TCCRB:177,TCCRC:0,TIMSK:112,dividers:{0:0,1:1,2:8,3:32,4:64,5:128,6:256,7:1024},compPortA:d0.PORT,compPinA:3,compPortB:F0.PORT,compPinB:3,compPortC:0,compPinC:0,externalClockPort:0,externalClockPin:0},I1),y0;(function(e){e[e.Normal=0]="Normal",e[e.PWMPhaseCorrect=1]="PWMPhaseCorrect",e[e.CTC=2]="CTC",e[e.FastPWM=3]="FastPWM",e[e.PWMPhaseFrequencyCorrect=4]="PWMPhaseFrequencyCorrect",e[e.Reserved=5]="Reserved"})(y0||(y0={}));var w;(function(e){e[e.Max=0]="Max",e[e.Top=1]="Top",e[e.Bottom=2]="Bottom"})(w||(w={}));var p;(function(e){e[e.Immediate=0]="Immediate",e[e.Top=1]="Top",e[e.Bottom=2]="Bottom"})(p||(p={}));var s0=1,g0=2,D0=1,{Normal:$1,PWMPhaseCorrect:X,CTC:r1,FastPWM:j,Reserved:v1,PWMPhaseFrequencyCorrect:W0}=y0,T9=[[$1,255,p.Immediate,w.Max,0],[X,255,p.Top,w.Bottom,0],[r1,s0,p.Immediate,w.Max,0],[j,255,p.Bottom,w.Max,0],[v1,255,p.Immediate,w.Max,0],[X,s0,p.Top,w.Bottom,D0],[v1,255,p.Immediate,w.Max,0],[j,s0,p.Bottom,w.Top,D0]],R9=[[$1,65535,p.Immediate,w.Max,0],[X,255,p.Top,w.Bottom,0],[X,511,p.Top,w.Bottom,0],[X,1023,p.Top,w.Bottom,0],[r1,s0,p.Immediate,w.Max,0],[j,255,p.Bottom,w.Top,0],[j,511,p.Bottom,w.Top,0],[j,1023,p.Bottom,w.Top,0],[W0,g0,p.Bottom,w.Bottom,0],[W0,s0,p.Bottom,w.Bottom,D0],[X,g0,p.Top,w.Bottom,0],[X,s0,p.Top,w.Bottom,D0],[r1,g0,p.Immediate,w.Max,0],[v1,65535,p.Immediate,w.Max,0],[j,g0,p.Bottom,w.Top,D0],[j,s0,p.Bottom,w.Top,D0]];function k9(e){switch(e){case 1:return b.Toggle;case 2:return b.Clear;case 3:return b.Set;default:return b.Enable}}var Dt=128,At=64,v9=32,A0=class{constructor(t,n){if(this.cpu=t,this.config=n,this.MAX=this.config.bits===16?65535:255,this.lastCycle=0,this.ocrA=0,this.nextOcrA=0,this.ocrB=0,this.nextOcrB=0,this.hasOCRC=this.config.OCRC>0,this.ocrC=0,this.nextOcrC=0,this.ocrUpdateMode=p.Immediate,this.tovUpdateMode=w.Max,this.icr=0,this.tcnt=0,this.tcntNext=0,this.tcntUpdated=!1,this.updateDivider=!1,this.countingUp=!0,this.divider=0,this.externalClockRisingEdge=!1,this.highByteTemp=0,this.OVF={address:this.config.ovfInterrupt,flagRegister:this.config.TIFR,flagMask:this.config.TOV,enableRegister:this.config.TIMSK,enableMask:this.config.TOIE},this.OCFA={address:this.config.compAInterrupt,flagRegister:this.config.TIFR,flagMask:this.config.OCFA,enableRegister:this.config.TIMSK,enableMask:this.config.OCIEA},this.OCFB={address:this.config.compBInterrupt,flagRegister:this.config.TIFR,flagMask:this.config.OCFB,enableRegister:this.config.TIMSK,enableMask:this.config.OCIEB},this.OCFC={address:this.config.compCInterrupt,flagRegister:this.config.TIFR,flagMask:this.config.OCFC,enableRegister:this.config.TIMSK,enableMask:this.config.OCIEC},this.count=(r=!0,F=!1)=>{let{divider:s,lastCycle:i,cpu:o}=this,{cycles:E}=o,C=E-i;if(s&&C>=s||F){let c=F?1:Math.floor(C/s);this.lastCycle+=c*s;let a=this.tcnt,{timerMode:l,TOP:D}=this,g=l===X||l===W0,O=g?this.phasePwmCount(a,c):(a+c)%(D+1),k=a+c>D;if(this.tcntUpdated||(this.tcnt=O,g||this.timerUpdated(O,a)),!g){if(l===j&&k){let{compA:A,compB:x}=this;A&&this.updateCompPin(A,"A",!0),x&&this.updateCompPin(x,"B",!0)}this.ocrUpdateMode==p.Bottom&&k&&(this.ocrA=this.nextOcrA,this.ocrB=this.nextOcrB,this.ocrC=this.nextOcrC),k&&(this.tovUpdateMode==w.Top||D===this.MAX)&&o.setInterruptFlag(this.OVF)}}if(this.tcntUpdated&&(this.tcnt=this.tcntNext,this.tcntUpdated=!1,(this.tcnt===0&&this.ocrUpdateMode===p.Bottom||this.tcnt===this.TOP&&this.ocrUpdateMode===p.Top)&&(this.ocrA=this.nextOcrA,this.ocrB=this.nextOcrB,this.ocrC=this.nextOcrC)),this.updateDivider){let{CS:c}=this,{externalClockPin:a}=this.config,l=this.config.dividers[c];this.lastCycle=l?this.cpu.cycles:0,this.updateDivider=!1,this.divider=l,this.config.externalClockPort&&!this.externalClockPort&&(this.externalClockPort=this.cpu.gpioByPort[this.config.externalClockPort]),this.externalClockPort&&(this.externalClockPort.externalClockListeners[a]=null),l?o.addClockEvent(this.count,this.lastCycle+l-o.cycles):this.externalClockPort&&(c===L0.FallingEdge||c===L0.RisingEdge)&&(this.externalClockPort.externalClockListeners[a]=this.externalClockCallback,this.externalClockRisingEdge=c===L0.RisingEdge);return}r&&s&&o.addClockEvent(this.count,this.lastCycle+s-o.cycles)},this.externalClockCallback=r=>{r===this.externalClockRisingEdge&&this.count(!1,!0)},this.updateWGMConfig(),this.cpu.readHooks[n.TCNT]=r=>(this.count(!1),this.config.bits===16&&(this.cpu.data[r+1]=this.tcnt>>8),this.cpu.data[r]=this.tcnt&255),this.cpu.writeHooks[n.TCNT]=r=>{this.tcntNext=this.highByteTemp<<8|r,this.countingUp=!0,this.tcntUpdated=!0,this.cpu.updateClockEvent(this.count,0),this.divider&&this.timerUpdated(this.tcntNext,this.tcntNext)},this.cpu.writeHooks[n.OCRA]=r=>{this.nextOcrA=this.highByteTemp<<8|r,this.ocrUpdateMode===p.Immediate&&(this.ocrA=this.nextOcrA)},this.cpu.writeHooks[n.OCRB]=r=>{this.nextOcrB=this.highByteTemp<<8|r,this.ocrUpdateMode===p.Immediate&&(this.ocrB=this.nextOcrB)},this.hasOCRC&&(this.cpu.writeHooks[n.OCRC]=r=>{this.nextOcrC=this.highByteTemp<<8|r,this.ocrUpdateMode===p.Immediate&&(this.ocrC=this.nextOcrC)}),this.config.bits===16){this.cpu.writeHooks[n.ICR]=s=>{this.icr=this.highByteTemp<<8|s};let r=s=>{this.highByteTemp=s},F=(s,i,o)=>(this.highByteTemp=s&this.ocrMask>>8,t.data[o]=this.highByteTemp,!0);this.cpu.writeHooks[n.TCNT+1]=r,this.cpu.writeHooks[n.OCRA+1]=F,this.cpu.writeHooks[n.OCRB+1]=F,this.hasOCRC&&(this.cpu.writeHooks[n.OCRC+1]=F),this.cpu.writeHooks[n.ICR+1]=r}t.writeHooks[n.TCCRA]=r=>(this.cpu.data[n.TCCRA]=r,this.updateWGMConfig(),!0),t.writeHooks[n.TCCRB]=r=>(n.TCCRC||(this.checkForceCompare(r),r&=~(Dt|At)),this.cpu.data[n.TCCRB]=r,this.updateDivider=!0,this.cpu.clearClockEvent(this.count),this.cpu.addClockEvent(this.count,0),this.updateWGMConfig(),!0),n.TCCRC&&(t.writeHooks[n.TCCRC]=r=>{this.checkForceCompare(r)}),t.writeHooks[n.TIFR]=r=>(this.cpu.data[n.TIFR]=r,this.cpu.clearInterruptByFlag(this.OVF,r),this.cpu.clearInterruptByFlag(this.OCFA,r),this.cpu.clearInterruptByFlag(this.OCFB,r),!0),t.writeHooks[n.TIMSK]=r=>{this.cpu.updateInterruptEnable(this.OVF,r),this.cpu.updateInterruptEnable(this.OCFA,r),this.cpu.updateInterruptEnable(this.OCFB,r)}}reset(){this.divider=0,this.lastCycle=0,this.ocrA=0,this.nextOcrA=0,this.ocrB=0,this.nextOcrB=0,this.ocrC=0,this.nextOcrC=0,this.icr=0,this.tcnt=0,this.tcntNext=0,this.tcntUpdated=!1,this.countingUp=!1,this.updateDivider=!0}get TCCRA(){return this.cpu.data[this.config.TCCRA]}get TCCRB(){return this.cpu.data[this.config.TCCRB]}get TIMSK(){return this.cpu.data[this.config.TIMSK]}get CS(){return this.TCCRB&7}get WGM(){let t=this.config.bits===16?24:8;return(this.TCCRB&t)>>1|this.TCCRA&3}get TOP(){switch(this.topValue){case s0:return this.ocrA;case g0:return this.icr;default:return this.topValue}}get ocrMask(){switch(this.topValue){case s0:case g0:return 65535;default:return this.topValue}}get debugTCNT(){return this.tcnt}updateWGMConfig(){let{config:t,WGM:n}=this,r=t.bits===16?R9:T9,F=this.cpu.data[t.TCCRA],[s,i,o,E,C]=r[n];this.timerMode=s,this.topValue=i,this.ocrUpdateMode=o,this.tovUpdateMode=E;let c=s===j||s===X||s===W0,a=this.compA;this.compA=F>>6&3,this.compA===1&&c&&!(C&D0)&&(this.compA=0),!!a!=!!this.compA&&this.updateCompA(this.compA?b.Enable:b.None);let l=this.compB;if(this.compB=F>>4&3,this.compB===1&&c&&(this.compB=0),!!l!=!!this.compB&&this.updateCompB(this.compB?b.Enable:b.None),this.hasOCRC){let D=this.compC;this.compC=F>>2&3,this.compC===1&&c&&(this.compC=0),!!D!=!!this.compC&&this.updateCompC(this.compC?b.Enable:b.None)}}phasePwmCount(t,n){let{ocrA:r,ocrB:F,ocrC:s,hasOCRC:i,TOP:o,MAX:E,tcntUpdated:C}=this;for(!t&&!o&&(n=0,this.ocrUpdateMode===p.Top&&(this.ocrA=this.nextOcrA,this.ocrB=this.nextOcrB,this.ocrC=this.nextOcrC));n>0;)this.countingUp?(t++,t===o&&!C&&(this.countingUp=!1,this.ocrUpdateMode===p.Top&&(this.ocrA=this.nextOcrA,this.ocrB=this.nextOcrB,this.ocrC=this.nextOcrC))):(t--,!t&&!C&&(this.countingUp=!0,this.cpu.setInterruptFlag(this.OVF),this.ocrUpdateMode===p.Bottom&&(this.ocrA=this.nextOcrA,this.ocrB=this.nextOcrB,this.ocrC=this.nextOcrC))),C||(t===r&&(this.cpu.setInterruptFlag(this.OCFA),this.compA&&this.updateCompPin(this.compA,"A")),t===F&&(this.cpu.setInterruptFlag(this.OCFB),this.compB&&this.updateCompPin(this.compB,"B")),i&&t===s&&(this.cpu.setInterruptFlag(this.OCFC),this.compC&&this.updateCompPin(this.compC,"C"))),n--;return t&E}timerUpdated(t,n){let{ocrA:r,ocrB:F,ocrC:s,hasOCRC:i}=this,o=n>t;((n<r||o)&&t>=r||n<r&&o)&&(this.cpu.setInterruptFlag(this.OCFA),this.compA&&this.updateCompPin(this.compA,"A")),((n<F||o)&&t>=F||n<F&&o)&&(this.cpu.setInterruptFlag(this.OCFB),this.compB&&this.updateCompPin(this.compB,"B")),i&&((n<s||o)&&t>=s||n<s&&o)&&(this.cpu.setInterruptFlag(this.OCFC),this.compC&&this.updateCompPin(this.compC,"C"))}checkForceCompare(t){this.timerMode==y0.FastPWM||this.timerMode==y0.PWMPhaseCorrect||this.timerMode==y0.PWMPhaseFrequencyCorrect||(t&Dt&&this.updateCompPin(this.compA,"A"),t&At&&this.updateCompPin(this.compB,"B"),this.config.compPortC&&t&v9&&this.updateCompPin(this.compC,"C"))}updateCompPin(t,n,r=!1){let F=b.None,s=t===3,i=this.countingUp===s;switch(this.timerMode){case $1:case r1:F=k9(t);break;case j:t===1?F=r?b.None:b.Toggle:F=s!==r?b.Set:b.Clear;break;case X:case W0:t===1?F=b.Toggle:F=i?b.Set:b.Clear;break}F!==b.None&&(n==="A"?this.updateCompA(F):n==="B"?this.updateCompB(F):this.updateCompC(F))}updateCompA(t){let{compPortA:n,compPinA:r}=this.config,F=this.cpu.gpioByPort[n];F==null||F.timerOverridePin(r,t)}updateCompB(t){let{compPortB:n,compPinB:r}=this.config,F=this.cpu.gpioByPort[n];F==null||F.timerOverridePin(r,t)}updateCompC(t){let{compPortC:n,compPinC:r}=this.config,F=this.cpu.gpioByPort[n];F==null||F.timerOverridePin(r,t)}};var _1={rxCompleteInterrupt:36,dataRegisterEmptyInterrupt:38,txCompleteInterrupt:40,UCSRA:192,UCSRB:193,UCSRC:194,UBRRL:196,UBRRH:197,UDR:198},I9=128,P9=64,pt=32;var O1=2,M9=1,ut=O1,U9=128,$9=64,O9=32,F1=16,s1=8,mt=4;var xt=mt|F1|s1;var _9=32,L9=16,W9=8,gt=4,yt=2;var N9={5:31,6:63,7:127,8:255,9:255},N0=class{constructor(t,n,r){this.cpu=t,this.config=n,this.freqHz=r,this.onByteTransmit=null,this.onLineTransmit=null,this.onRxComplete=null,this.onConfigurationChange=null,this.rxBusyValue=!1,this.rxByte=0,this.lineBuffer="",this.RXC={address:this.config.rxCompleteInterrupt,flagRegister:this.config.UCSRA,flagMask:I9,enableRegister:this.config.UCSRB,enableMask:U9,constant:!0},this.UDRE={address:this.config.dataRegisterEmptyInterrupt,flagRegister:this.config.UCSRA,flagMask:pt,enableRegister:this.config.UCSRB,enableMask:O9},this.TXC={address:this.config.txCompleteInterrupt,flagRegister:this.config.UCSRA,flagMask:P9,enableRegister:this.config.UCSRB,enableMask:$9},this.reset(),this.cpu.writeHooks[n.UCSRA]=(F,s)=>{var i;return t.data[n.UCSRA]=F&(M9|O1),t.clearInterruptByFlag(this.TXC,F),(F&ut)!==(s&ut)&&((i=this.onConfigurationChange)===null||i===void 0||i.call(this)),!0},this.cpu.writeHooks[n.UCSRB]=(F,s)=>{var i;return t.updateInterruptEnable(this.RXC,F),t.updateInterruptEnable(this.UDRE,F),t.updateInterruptEnable(this.TXC,F),F&F1&&s&F1&&t.clearInterrupt(this.RXC),F&s1&&!(s&s1)&&t.setInterruptFlag(this.UDRE),t.data[n.UCSRB]=F,(F&xt)!==(s&xt)&&((i=this.onConfigurationChange)===null||i===void 0||i.call(this)),!0},this.cpu.writeHooks[n.UCSRC]=F=>{var s;return t.data[n.UCSRC]=F,(s=this.onConfigurationChange)===null||s===void 0||s.call(this),!0},this.cpu.readHooks[n.UDR]=()=>{var F;let s=(F=N9[this.bitsPerChar])!==null&&F!==void 0?F:255,i=this.rxByte&s;return this.rxByte=0,this.cpu.clearInterrupt(this.RXC),i},this.cpu.writeHooks[n.UDR]=F=>{if(this.onByteTransmit&&this.onByteTransmit(F),this.onLineTransmit){let s=String.fromCharCode(F);s===`
-`?(this.onLineTransmit(this.lineBuffer),this.lineBuffer=""):this.lineBuffer+=s}this.cpu.addClockEvent(()=>{t.setInterruptFlag(this.UDRE),t.setInterruptFlag(this.TXC)},this.cyclesPerChar),this.cpu.clearInterrupt(this.TXC),this.cpu.clearInterrupt(this.UDRE)},this.cpu.writeHooks[n.UBRRH]=F=>{var s;return this.cpu.data[n.UBRRH]=F,(s=this.onConfigurationChange)===null||s===void 0||s.call(this),!0},this.cpu.writeHooks[n.UBRRL]=F=>{var s;return this.cpu.data[n.UBRRL]=F,(s=this.onConfigurationChange)===null||s===void 0||s.call(this),!0}}reset(){this.cpu.data[this.config.UCSRA]=pt,this.cpu.data[this.config.UCSRB]=0,this.cpu.data[this.config.UCSRC]=gt|yt,this.rxBusyValue=!1,this.rxByte=0,this.lineBuffer=""}get rxBusy(){return this.rxBusyValue}writeByte(t,n=!1){var r;let{cpu:F}=this;if(this.rxBusyValue||!this.rxEnable)return!1;if(n)this.rxByte=t,F.setInterruptFlag(this.RXC),(r=this.onRxComplete)===null||r===void 0||r.call(this);else return this.rxBusyValue=!0,F.addClockEvent(()=>{this.rxBusyValue=!1,this.writeByte(t,!0)},this.cyclesPerChar),!0}get cyclesPerChar(){let t=1+this.bitsPerChar+this.stopBits+(this.parityEnabled?1:0);return(this.UBRR+1)*this.multiplier*t}get UBRR(){let{UBRRH:t,UBRRL:n}=this.config;return this.cpu.data[t]<<8|this.cpu.data[n]}get multiplier(){return this.cpu.data[this.config.UCSRA]&O1?8:16}get rxEnable(){return!!(this.cpu.data[this.config.UCSRB]&F1)}get txEnable(){return!!(this.cpu.data[this.config.UCSRB]&s1)}get baudRate(){return Math.floor(this.freqHz/(this.multiplier*(1+this.UBRR)))}get bitsPerChar(){switch((this.cpu.data[this.config.UCSRC]&(gt|yt))>>1|this.cpu.data[this.config.UCSRB]&mt){case 0:return 5;case 1:return 6;case 2:return 7;case 3:return 8;default:case 7:return 9}}get stopBits(){return this.cpu.data[this.config.UCSRC]&W9?2:1}get parityEnabled(){return!!(this.cpu.data[this.config.UCSRC]&_9)}get parityOdd(){return!!(this.cpu.data[this.config.UCSRC]&L9)}};var V0=16e6;function o1(e){let t=new Uint8Array(32768).fill(255),n=0,r=0,F=!1,s=e.split(/\r?\n/);for(let i=0;i<s.length;i++){let o=s[i].trim();if(!o)continue;if(o[0]!==":")throw new Error(`HEX line ${i+1}: expected ':'`);let E=[];for(let l=1;l+1<o.length;l+=2)E.push(parseInt(o.substr(l,2),16));if(E.some(l=>Number.isNaN(l)))throw new Error(`HEX line ${i+1}: invalid characters`);let C=E[0];if(E.length!==C+5)throw new Error(`HEX line ${i+1}: wrong length`);if(E.reduce((l,D)=>l+D,0)&255)throw new Error(`HEX line ${i+1}: checksum mismatch`);let c=E[1]<<8|E[2],a=E[3];if(a===0)for(let l=0;l<C;l++){let D=n+c+l;if(D>=t.length)throw new Error("HEX file is larger than the ATmega328P flash (32 KB)");t[D]=E[4+l],r=Math.max(r,D+1)}else if(a===1){F=!0;break}else a===2?n=(E[4]<<8|E[5])<<4:a===4&&(n=(E[4]<<8|E[5])<<16)}if(!F)throw new Error("HEX file has no end-of-file record");if(!r)throw new Error("HEX file is empty");return t}var V9=[{cfg:F0,base:0,n:8},{cfg:d0,base:8,n:6},{cfg:k1,base:14,n:6}],i1=class{constructor(t,n,r,{onSerial:F}={}){this.board=n,this.circuit=r,this.onSerial=F||(()=>{});let s=o1(t),i=new Uint16Array(s.buffer.slice(0)),o=this.cpu=new U0(i);this.timers=[new A0(o,P1),new A0(o,M1),new A0(o,U1)],this.adc=new O0(o,R1),this.usart=new N0(o,_1,V0),this.usart.onByteTransmit=E=>this.onSerial(String.fromCharCode(E)),this.rx=[],this.stat=Array.from({length:20},()=>({level:!1,last:0,high:0,rise:0,edges:0,fwin:0})),this.ports=V9.map(E=>({...E,port:new _0(o,E.cfg)}));for(let E of this.ports)E.port.addListener(()=>this.pinsChanged(E));this.winStart=0,this.events=[],this.evMin=1/0,n.reset()}pinsChanged(t){let n=this.cpu.cycles;for(let r=0;r<t.n;r++){let F=t.base+r,s=t.port.pinState(r),i=this.stat[F],o=s===q.Input?0:s===q.InputPullUp?2:1,E=this.board.mode[F],C=E===1&&!i.level;this.board.setMode(F,o),C&&o!==1&&this.board.onRelease&&this.board.onRelease(F,n);let c=s===q.High;if(o===1&&c!==i.level){i.level&&(i.high+=n-i.last),i.last=n,i.level=c,this.board.writeLevel(F,c,n);let a=this.board.neoDec&&this.board.neoDec[F];if(a)for(let l of a)l.edge(c,n);if(c)i.rise=n,i.edges++;else if(i.rise){let l=(n-i.rise)/(V0/1e6);l>300&&l<2800&&(this.board.pulseUs[F]=l)}}else o!==1&&i.level&&(i.high+=n-i.last,i.last=n,i.level=!1)}}schedule(t,n){let r=this.cpu.cycles+t;this.events.push({at:r,fn:n}),this.evMin=Math.min(this.evMin,r)}runEvents(){let t=this.cpu.cycles,n=this.events.filter(r=>r.at<=t).sort((r,F)=>r.at-F.at);this.events=this.events.filter(r=>r.at>t),this.evMin=this.events.reduce((r,F)=>Math.min(r,F.at),1/0);for(let r of n)r.fn()}forcePin(t,n){if(this.board.mode[t]!==1)for(let r of this.ports)t>=r.base&&t<r.base+r.n&&r.port.setPin(t-r.base,!!n)}sendSerial(t){for(let n of t)this.rx.push(n.charCodeAt(0))}step(t){let{cpu:n,board:r,circuit:F}=this;for(let C of this.ports)for(let c=0;c<C.n;c++){let a=C.base+c;if(r.mode[a]!==1){let l="uno."+(a<14?"D"+a:"A"+(a-14));C.port.setPin(c,F.voltage(r,l)>2.5)}}for(let C=0;C<6;C++)this.adc.channelValues[C]=F.voltage(r,"uno.A"+C);for(;this.rx.length&&!this.usart.rxBusy&&this.usart.writeByte(this.rx[0])!==!1;)this.rx.shift();let s=n.cycles,i=s+Math.round(t*(V0/1e3)),o=this.winStart||s;for(let C of this.stat)C.high=0,C.last=s;for(let C of this.ports)this.pinsChanged(C);for(let C of this.stat)C.high=0,C.last=s;for(;n.cycles<i;)S1(n),n.tick(),n.cycles>=this.evMin&&this.runEvents();if(r.neoDec)for(let C in r.neoDec)for(let c of r.neoDec[C])c.flush(n.cycles);let E=n.cycles-s||1;for(let C=0;C<20;C++){let c=this.stat[C];if(c.level&&(c.high+=n.cycles-c.last,c.last=n.cycles),r.mode[C]===1){let a=Math.round(c.high/E*100)/100;r.setDuty(C,a)}if(c.fwin+=E,c.fwin>V0*.08){let a=Math.round(c.edges/(c.fwin/V0));r.freq[C]=c.edges>=3?a:0,c.edges=0,c.fwin=0}}this.winStart=n.cycles,r.dirty=!0}};var E1=class{constructor(t=16,n=2){this.cols=t,this.rows=n,this.reset()}reset(){this.ddram=new Array(128).fill(32),this.cgram=new Array(64).fill(0),this.addr=0,this.inCg=!1,this.inc=1,this.shift=0,this.displayOn=!0,this.cursorOn=!1,this.blinkOn=!1,this.fourBit=!1,this.hi=null,this.lines=2,this.dirty=!0}nibble(t,n){if(n&=15,!this.fourBit){!t&&n===2&&(this.fourBit=!0,this.hi=null);return}if(this.hi===null){this.hi=n;return}let r=this.hi<<4|n;this.hi=null,this.byte(t,r)}byte(t,n){if(this.dirty=!0,t){this.inCg?(this.cgram[this.addr&63]=n,this.addr=this.addr+this.inc&63):(this.ddram[this.addr&127]=n,this.addr=this.addr+this.inc&127);return}if(n===1)this.ddram.fill(32),this.addr=0,this.inCg=!1,this.inc=1,this.shift=0;else if(n===2)this.addr=0,this.inCg=!1,this.shift=0;else if((n&252)===4)this.inc=n&2?1:-1;else if((n&248)===8)this.displayOn=!!(n&4),this.cursorOn=!!(n&2),this.blinkOn=!!(n&1);else if((n&240)===16){let r=n&4;n&8?this.shift+=r?1:-1:this.addr=this.addr+(r?1:-1)&127}else(n&224)===32?this.lines=n&8?2:1:(n&192)===64?(this.inCg=!0,this.addr=n&63):n&128&&(this.inCg=!1,this.addr=n&127)}text(){let t=[];for(let n=0;n<this.rows;n++){let r="",F=this.lines===1||n===0?0:64;for(let s=0;s<this.cols;s++){let i=F+((s-this.shift)%40+40)%40&127,o=this.ddram[i];r+=this.displayOn?o>=32&&o<127?String.fromCharCode(o):o<8?"\u25A0":"?":" "}t.push(r)}return t}},bt=["RS","E","D4","D5","D6","D7"];var H9=16,wt=30*H9,G9=9,a1=class{constructor(t){this.onFrame=t,this.reset()}reset(){this.bytes=[],this.cur=0,this.nb=0,this.rise=0,this.lastFall=0,this.pending=!1}edge(t,n){t?(this.pending&&n-this.lastFall>wt&&this.commit(),this.rise=n):(this.lastFall=n,this.pending=!0,this.cur=this.cur<<1|(n-this.rise>G9?1:0),++this.nb===8&&(this.bytes.push(this.cur&255),this.cur=0,this.nb=0))}flush(t){this.pending&&t-this.lastFall>wt&&this.commit()}commit(){let t=[];for(let n=0;n+2<this.bytes.length;n+=3)t.push([this.bytes[n+1],this.bytes[n],this.bytes[n+2]]);this.bytes=[],this.cur=0,this.nb=0,this.pending=!1,t.length&&this.onFrame(t)}};function St(e){return e=+e,!(e>0)||e>400?null:Math.round(Math.max(e,2)*58.3)}function Tt(e,t){let n=Math.round(Math.min(100,Math.max(0,t))*10),r=Math.round(Math.abs(e)*10)|(e<0?32768:0),F=[n>>8,n&255,r>>8,r&255];F.push(F[0]+F[1]+F[2]+F[3]&255);let s=[[60,1],[140,0]],i=220;for(let o of F)for(let E=7;E>=0;E--)s.push([i,1],[i+50,0]),i+=50+(o>>E&1?70:26);return s.push([i,1],[i+50,0]),s}var C1=class{constructor(){this.board=new J0,this.circuit=new Q0,this.parts=[],this.wires=[],this.running=!1,this.engine=null,this.time=0,this.onSerial=()=>{},this.error=null,this.speed=1,this.lcds=new Map,this.neos=new Map,this.sonars=[],this.dhts=[]}setCircuit(t,n){this.parts=t,this.wires=n,this.circuit.load(t,n),this.board.dirty=!0}touch(){this.board.dirty=!0}solve(){return this.circuit.solve(this.board)}voltage(t){return this.circuit.voltage(this.board,t)}start({engine:t,code:n,hex:r}){this.stop(),this.board.reset(),this.time=0,this.error=null;let F=this.board;this.attachDevices();let s=i=>this.voltage("uno."+(i<14?"D"+i:"A"+(i-14)));if(t==="avr")this.avr=new i1(r,F,this.circuit,{onSerial:i=>this.onSerial(i)});else{let i={pinMode:(E,C)=>F.setMode(E,C),digitalWrite:(E,C)=>{F.mode[E]===1?(F.setDuty(E,C),F.writeLevel(E,C)):F.mode[E]===0&&C?F.setMode(E,2):F.mode[E]===2&&!C&&F.setMode(E,0)},digitalRead:E=>s(E)>2.5,analogRead:E=>Math.max(0,Math.min(1023,Math.round(s(E)/5*1023))),analogWrite:(E,C)=>{F.setMode(E,1),F.setDuty(E,Math.round(C/255*1e3)/1e3)},tone:(E,C)=>{F.setMode(E,1),F.freq[E]=C,F.setDuty(E,.5)},noTone:E=>{F.freq[E]=0,F.setDuty(E,0)},neoShow:(E,C)=>{for(let c of this.neos.values())c.pins.includes(E)&&(c.pixels=C)},dhtRead:E=>{let C=this.dhts.find(c=>c.data.includes(E));return C&&this.powered(C.part,3)?{temp:+C.part.props.temp,hum:+C.part.props.hum}:null},pulseIn:(E,C,c)=>this.pulseIn(E,C,c),servoPulse:(E,C)=>{F.setMode(E,1),F.pulseUs[E]=C,F.setDuty(E,C?.07:0)}},o=Et(n);this.rt=new n1(i,E=>this.onSerial(E)),this.rt.load(o),this.rt.start().then(()=>{this.rt&&this.rt.error&&(this.error=this.rt.error,this.running=!1)})}this.engine=t,this.running=!0}powered(t,n=3){return this.voltage(t.id+".VCC")-this.voltage(t.id+".GND")>=n}nowUs(){return this.avr?this.avr.cpu.cycles/16:this.rt?this.rt.now*1e3:0}at(t,n){this.avr?this.avr.schedule(Math.round(t*16),n):this.rt&&this.rt.schedule(t/1e3,n)}attachDevices(){this.lcds=new Map,this.neos=new Map,this.sonars=[],this.dhts=[];let t=[],n={};for(let s of this.parts)if(s.state&&(s.state.echo=0,s.state.line=0),s.type==="lcd1602"){let i=new E1(16,2);this.lcds.set(s.id,i);let o={};for(let E of bt)o[E]=this.circuit.unoPinsOn(s.id+"."+E);t.push({lcd:i,pins:o})}else if(s.type==="neo"){let i={part:s,pins:this.circuit.unoPinsOn(s.id+".DIN"),pixels:[]};this.neos.set(s.id,i);for(let o of i.pins)n[o]=(n[o]||[]).concat(new a1(E=>{i.pixels=E}))}else s.type==="hcsr04"?this.sonars.push({part:s,trig:this.circuit.unoPinsOn(s.id+".TRIG"),echo:this.circuit.unoPinsOn(s.id+".ECHO"),rise:0,busy:!1,wave:null}):s.type==="dht22"&&this.dhts.push({part:s,data:this.circuit.unoPinsOn(s.id+".DATA"),fall:1/0});this.board.neoDec=Object.keys(n).length?n:null,this.board.onRelease=this.dhts.length?(s,i)=>{for(let o of this.dhts)o.data.includes(s)&&this.dhtEdge(o,1,i/16,!0)}:null;let r=s=>s.some(i=>this.board.level[i])?1:0,F=t.length||this.sonars.length||this.dhts.length;this.board.onEdge=F?(s,i,o)=>{let E=o!==void 0?o/16:this.nowUs();for(let C of this.sonars)C.trig.includes(s)&&this.sonarEdge(C,i,E);for(let C of this.dhts)C.data.includes(s)&&this.dhtEdge(C,i,E);if(!i)for(let{lcd:C,pins:c}of t)c.E.includes(s)&&(!c.RS.length||c.D4.length+c.D5.length+c.D6.length+c.D7.length===0||C.nibble(r(c.RS),r(c.D4)|r(c.D5)<<1|r(c.D6)<<2|r(c.D7)<<3))}:null}setLine(t,n,r,F){if(t.state[n]=r,this.board.dirty=!0,this.avr)for(let s of F)this.avr.forcePin(s,n==="echo"?!!r:!r)}sonarEdge(t,n,r){if(n){t.rise=r;return}if(t.busy||r-t.rise<5||!this.powered(t.part,4))return;let F=St(t.part.props.cm);if(F===null)return;t.busy=!0;let s=r+250;t.wave={start:s,end:s+F},this.at(250,()=>this.setLine(t.part,"echo",1,t.echo)),this.at(250+F,()=>{this.setLine(t.part,"echo",0,t.echo),t.busy=!1})}dhtEdge(t,n,r,F=!1){if(!F&&!n){t.fall=r;return}if(t.busy||r-t.fall<700||!this.powered(t.part,3))return;t.busy=!0,t.fall=1/0;let s=F?20:60,i=Tt(+t.part.props.temp,+t.part.props.hum);for(let[o,E]of i)this.at(s+o-60,()=>this.setLine(t.part,"line",E,t.data));this.at(s+i[i.length-1][0]+60,()=>{t.busy=!1})}async pulseIn(t,n,r){let F=this.rt,s=F.now*1e3,i=this.sonars.find(l=>l.echo.includes(t)&&l.wave),o=async()=>(await F.delay(r/1e3),0);if(!i||n!==1)return o();let{start:E,end:C}=i.wave;if(C<=s)return o();let c=Math.max(0,E-s),a=C-Math.max(E,s);return c+a>r?o():(await F.delay((c+a)/1e3),Math.round(a))}stop(){this.rt&&this.rt.stop(),this.rt=null,this.avr=null,this.running=!1}sendSerial(t){this.rt&&this.rt.pushSerialIn(t),this.avr&&this.avr.sendSerial(t)}async tick(t){this.running&&(t*=this.speed,this.board.dirty=!0,this.avr?this.avr.step(t):this.rt&&(await this.rt.advance(t),this.rt&&!this.rt.running&&(this.running=!1)),this.time+=t)}ledLevel(t,n="L"){(!this.circuit.result||this.board.dirty)&&this.solve();let r=this.circuit.result.current[t+":"+n]||0;return Math.min(1,Math.sqrt(r/.012))}freqOn(t){let n=this.circuit.unoPinsOn(t);return Math.max(0,...n.map(r=>this.board.mode[r]===1?this.board.freq[r]:0))}servoAngle(t){let n=this.circuit.unoPinsOn(t);for(let r of n){let F=this.board.pulseUs[r];if(F&&this.board.mode[r]===1)return Math.max(0,Math.min(180,(F-544)*180/1856))}return null}};var q9={red:"#ff3b3b",green:"#27e06b",blue:"#3b82ff",yellow:"#ffd23b",white:"#f4f4f4",orange:"#ff9b3b"},W1=e=>q9[e]||e,L1=["#000","#8b4513","#e22","#f90","#ee0","#2a2","#22d","#92d","#888","#fff"];function K9(e){let t=Math.max(1,Math.round(+e||1)),n=0;for(;t>=100;)t=Math.round(t/10),n++;t<10&&(t*=10,n--);let r=String(t),F=n<0?"#c9b037":L1[Math.min(n,9)];return[L1[+r[0]],L1[+r[1]],F]}function z9(e){return e=+e,e>=1e6?+(e/1e6).toFixed(2)+"M":e>=1e3?+(e/1e3).toFixed(2)+"k":e+""}var y=(e,t,n)=>`<line x1="${e}" y1="${t}" x2="${e}" y2="${n}" stroke="#c9ced3" stroke-width="2"/>`,m0=(e,t,n,r)=>`<rect x="${e}" y="${t}" width="${n}" height="${r}" fill="transparent" data-drag="1"/>`;function b0(e){let t=e.type,n=e.props||{};switch(t){case"led":{let r=W1(n.color);return`${y(-6,12,34)}${y(6,12,34)}<g data-drag="1">
-        <circle class="lg" r="24" fill="${r}" opacity="0" style="filter:blur(5px)"/>
-        <rect x="-11" y="0" width="22" height="13" fill="${r}" opacity=".5"/>
-        <circle r="11" cy="0" fill="${r}" opacity=".55"/><circle class="lb" r="11" fill="#fff" opacity="0"/>
-        <rect x="-13" y="10" width="26" height="4" rx="1" fill="${r}" opacity=".7"/></g>${m0(-14,-14,28,30)}
-        <text class="partname" y="-18">${e.id}</text>`}case"rgb":return`${y(-18,12,34)}${y(-6,12,34)}${y(6,12,34)}${y(18,12,34)}<g data-drag="1">
+return { setup: u_setup, loop: u_loop };`}topLevel(){if(this.eat(";"))return"";this.atType()||this.err(`Unexpected '${this.tok.v}' at top level`);let F=this.tok,n=this.parseType(),e=this.ident();return this.isOp("(")&&!U0[n]?this.funcDef(n,e):(this.p-=1,this.varDecl(n,!0,F))}funcDef(F,n){this.expect("(");let e=[];if(!this.isOp(")"))if(this.tok.t==="id"&&this.tok.v==="void"&&this.peek().v===")")this.p++;else do{let o=this.parseType(),B=this.ident();this.isOp("[")&&this.err("Array parameters are not supported"),e.push([B,o])}while(this.eat(","));this.expect(")");let r=this.funcs.get(n)||{ret:F,name:n};if(r.params=e.map(o=>o[1]),this.funcs.set(n,r),this.eat(";"))return"";this.scopes.push(new Map),e.forEach(([o,B])=>this.declare(o,B));let E=this.curFn;this.curFn={ret:F,name:n};let s=this.temps,i=this.block(!0);this.curFn=E,this.scopes.pop();let C=e.map(([o])=>"v_"+o).join(",");return`async function u_${n}(${C}){${i}}`}block(F=!1){this.expect("{"),F||this.scopes.push(new Map);let n=[];for(;!this.isOp("}");)this.tok.t==="eof"&&this.err("Missing '}'"),n.push(this.statement());return this.p++,F||this.scopes.pop(),n.join("")}varDecl(F,n,e){let r=[];do{let E=this.ident(),s=null,i=!1;this.eat("[")&&(i=!0,this.isOp("]")||(s=this.expr().code),this.expect("]"),this.isOp("[")&&this.err("Multi-dimensional arrays are not supported"));let C=null,o=null;if(U0[F]&&this.isOp("=")&&this.peek().t==="id"&&this.peek().v===F&&this.peek(2).v==="("){this.p+=3;let a=[];if(!this.isOp(")"))do a.push(this.assign().code);while(this.eat(","));this.expect(")"),(F==="LiquidCrystal"?a.length!==6:a.length<2)&&this.err(U0[F]),C=`new rt.${F}(${a.join(",")})`}else if(this.eat("="))if(i){this.expect("{");let a=[];if(!this.isOp("}"))do{if(this.isOp("}"))break;let D=this.assign();a.push(B0(D.code,D.type,F))}while(this.eat(","));this.expect("}"),C=`[${a.join(",")}]`,s===null&&(s=String(a.length)),a.length&&(C=`rt.arr(${s},${J(F,"0")},[${a.join(",")}])`)}else{let a=this.assign();C=F==="String"?a.type==="String"||a.type==="cstr"?a.code:`rt.str(${a.code},'${a.type}')`:B0(a.code,a.type,F),o=a.type}else if(U0[F]&&this.eat("(")){let a=[];if(!this.isOp(")"))do a.push(this.assign().code);while(this.eat(","));this.expect(")"),(F==="LiquidCrystal"?a.length!==6:a.length<2)&&this.err(U0[F]),C=`new rt.${F}(${a.join(",")})`}else F==="Servo"&&this.isOp("(")&&this.err("Unexpected (");let B=F==="String"?"''":F==="Servo"?"new rt.Servo()":"0";i?(s===null&&this.err("Array size missing"),this.declare(E,{arr:F,len:s}),r.push(`${n?"var":"let"} v_${E}=${C||`rt.arr(${s},${B},[])`};`)):(this.declare(E,F),r.push(`${n?"var":"let"} v_${E}=${C!=null?C:B};`))}while(this.eat(","));return this.expect(";"),r.join("")}chk(){return"if(++rt.ops>1000){rt.ops=0;await rt.busy();}"}statement(){let F=this.tok;if(F.t==="op"){if(F.v==="{")return`{${this.block()}}`;if(F.v===";")return this.p++,""}if(F.t==="id"){switch(F.v){case"if":{this.p++,this.expect("(");let e=this.expr();this.expect(")");let r=this.scoped(()=>this.statement()),E=`if(${e.code}){${r}}`;if(this.tok.t==="id"&&this.tok.v==="else"){this.p++;let s=this.scoped(()=>this.statement());E+=`else{${s}}`}return E}case"while":{this.p++,this.expect("(");let e=this.expr();this.expect(")");let r=this.scoped(()=>this.statement());return`while(${e.code}){${this.chk()}${r}}`}case"do":{this.p++;let e=this.scoped(()=>this.statement());this.tok.t==="id"&&this.tok.v==="while"||this.err("Expected 'while' after do-block"),this.p++,this.expect("(");let r=this.expr();return this.expect(")"),this.expect(";"),`do{${this.chk()}${e}}while(${r.code});`}case"for":{this.p++,this.expect("("),this.scopes.push(new Map);let e="";if(this.atType()){let i=this.parseType();e=this.varDecl(i,!1).replace(/;$/,""),e=e.replace(/;let /g,",").replace(/;$/,"")}else this.isOp(";")||(e=this.expr().code),this.expect(";");let r="true";this.isOp(";")||(r=this.expr().code),this.expect(";");let E="";if(!this.isOp(")"))for(E=this.expr().code;this.eat(",");)E+=","+this.expr().code;this.expect(")");let s=this.scoped(()=>this.statement());return this.scopes.pop(),`for(${e};${r};${E}){${this.chk()}${s}}`}case"return":{if(this.p++,this.eat(";"))return"return;";let e=this.expr();this.expect(";");let r=this.curFn?this.curFn.ret:"int";return`return ${B0(e.code,e.type,r)};`}case"break":return this.p++,this.expect(";"),"break;";case"continue":return this.p++,this.expect(";"),"continue;";case"switch":{this.p++,this.expect("(");let e=this.expr();this.expect(")"),this.expect("{"),this.scopes.push(new Map);let r=`switch(${e.code}){`;for(;!this.isOp("}");)if(this.tok.t==="id"&&this.tok.v==="case"){this.p++;let E=this.ternary();this.expect(":"),r+=`case ${E.code}:`}else this.tok.t==="id"&&this.tok.v==="default"?(this.p++,this.expect(":"),r+="default:"):r+=this.statement();return this.p++,this.scopes.pop(),r+"}"}case"goto":this.err("goto is not supported")}if(this.atType()){let e=this.parseType();return this.varDecl(e,!1)}}let n=this.expr();return this.expect(";"),n.code+";"}scoped(F){this.scopes.push(new Map);let n=F();return this.scopes.pop(),n}expr(){let F=this.assign();for(;this.isOp(",")&&this._commaOk;){this.p++;let n=this.assign();F={code:`(${F.code},${n.code})`,type:n.type}}return F}lvalueInfo(F){return F.lv||null}assign(){let F=this.ternary();if(this.tok.t==="op"&&["=","+=","-=","*=","/=","%=","&=","|=","^=","<<=",">>="].includes(this.tok.v)){let n=this.toks[this.p++].v;F.lv||this.err("Left side of assignment is not a variable");let e=this.assign(),r=F.type;if(n==="=")return r==="String"?{code:`(${F.code}=${e.type==="String"||e.type==="cstr"?e.code:`rt.str(${e.code},'${e.type}')`})`,type:r}:{code:`(${F.code}=${B0(e.code,e.type,r)})`,type:r};let E=this.binop(n.slice(0,-1),F,e);return r==="String"?{code:`(${F.code}=${E.code})`,type:r}:{code:`(${F.code}=${B0(E.code,E.type,r)})`,type:r}}return F}ternary(){let F=this.binary(0);if(this.eat("?")){let n=this.assign();this.expect(":");let e=this.assign(),r=n.type==="float"||e.type==="float"?"float":n.type;return{code:`(${F.code}?${n.code}:${e.code})`,type:r}}return F}binary(F){let n={"||":1,"&&":2,"|":3,"^":4,"&":5,"==":6,"!=":6,"<":7,">":7,"<=":7,">=":7,"<<":8,">>":8,"+":9,"-":9,"*":10,"/":10,"%":10},e=this.unary();for(;;){let r=this.tok;if(r.t!=="op"||!(r.v in n)||n[r.v]<F)break;let E=n[r.v];this.p++;let s=this.binary(E+1);e=this.binop(r.v,e,s)}return e}binop(F,n,e){let r=i=>i.type==="String"||i.type==="cstr";if(F==="&&")return{code:`((${n.code})&&(${e.code})?1:0)`,type:"bool"};if(F==="||")return{code:`((${n.code})||(${e.code})?1:0)`,type:"bool"};if(["==","!=","<",">","<=",">="].includes(F)){let i=F==="=="?"===":F==="!="?"!==":F;return{code:`((${n.code})${i}(${e.code})?1:0)`,type:"bool"}}if(F==="+"&&(r(n)||r(e))){let i=C=>r(C)?C.code:`rt.str(${C.code},'${C.type}')`;return{code:`(${i(n)}+${i(e)})`,type:"String"}}if((r(n)||r(e))&&this.err(`Operator ${F} cannot be used on strings`),n.type==="float"||e.type==="float")return["%","&","|","^","<<",">>"].includes(F)&&this.err(`Operator ${F} needs integer operands`),{code:`(${n.code}${F}${e.code})`,type:"float"};let s=$0(n.type,e.type);switch(F){case"/":return{code:`rt.idiv(${n.code},${e.code})`,type:s};case"%":return{code:`rt.imod(${n.code},${e.code})`,type:s};case"*":return{code:J(s,`rt.mul(${n.code},${e.code})`),type:s};case"+":case"-":return{code:J(s,`(${n.code}${F}${e.code})`),type:s};case"<<":return{code:J(n.type==="byte"||n.type==="char"||n.type==="bool"?"int":n.type,`(${n.code}<<${e.code})`),type:n.type==="byte"||n.type==="char"||n.type==="bool"?"int":n.type};case">>":return{code:`(${n.code}>>${e.code})`,type:n.type};default:return{code:J(s,`(${n.code}${F}${e.code})`),type:s}}}unary(){let F=this.tok;if(F.t==="op"){if(F.v==="!")return this.p++,{code:`(${this.unary().code}?0:1)`,type:"bool"};if(F.v==="-"){this.p++;let n=this.unary();return{code:`(-${n.code})`,type:n.type==="byte"||n.type==="bool"||n.type==="char"?"int":n.type}}if(F.v==="+")return this.p++,this.unary();if(F.v==="~"){this.p++;let n=this.unary(),e=$0(n.type,"int");return{code:J(e,`(~${n.code})`),type:e}}if(F.v==="++"||F.v==="--"){this.p++;let n=this.unary();return n.lv||this.err("++/-- needs a variable"),{code:`(${n.code}=${J(n.type,`${n.code}${F.v[0]}1`)})`,type:n.type}}if(F.v==="("&&this.castAhead()){this.p++;let n=this.parseType();this.expect(")");let e=this.unary();return{code:B0(e.code,e.type,n),type:n}}}return this.postfix()}castAhead(){let F=1;for(;this.peek(F).t==="id"&&P1.has(this.peek(F).v);)F++;let n=this.peek(F);if(!(n.t==="id"&&r1.has(n.v)))return!1;for(;this.peek(F).t==="id"&&r1.has(this.peek(F).v);)F++;return this.peek(F).t==="op"&&this.peek(F).v==="*"&&F++,this.peek(F).t==="op"&&this.peek(F).v===")"}postfix(){let F=this.primary();for(;;)if(this.isOp("[")){this.p++;let n=this.expr();this.expect("]"),F.arrOf||this.err("Only arrays can be indexed"),F={code:`${F.code}[rt.idx(${n.code},${F.len})]`,type:F.arrOf,lv:!0}}else if(this.isOp("++")||this.isOp("--")){let n=this.toks[this.p++].v;F.lv||this.err("++/-- needs a variable");let e=this.temp();F={code:`(${e}=${F.code},${F.code}=${J(F.type,`${e}${n[0]}1`)},${e})`,type:F.type}}else if(this.isOp(".")){this.p++;let n=this.ident();F=this.method(F,n)}else break;return F}args(){this.expect("(");let F=[];if(!this.isOp(")"))do F.push(this.assign());while(this.eat(","));return this.expect(")"),F}method(F,n){if(F.serial){let e=this.args(),r=(E,s="void")=>({code:`rt.${E}`,type:s});switch(n){case"begin":case"end":case"flush":case"setTimeout":return{code:"0",type:"void"};case"print":case"println":{let E=n==="println";if(e.length===0)return r(`serialPrint('',0,${E})`);let s=e[0],i=h9(s.type)?s.type==="char"?"c":"i":s.type==="float"?"f":"s",C=e[1]?e[1].code:i==="f"?2:10;return r(`serialPrint(${s.code},'${i}',${E},${C})`)}case"write":return r(`serialPrint(${e[0].code},'c',false,10)`);case"available":return r("serialAvailable()","int");case"read":return r("serialRead()","int");case"peek":return r("serialPeek()","int");case"parseInt":return r("serialParseInt()","long");case"parseFloat":return r("serialParseFloat()","float");case"readString":return r("serialReadString()","String");case"readStringUntil":return r(`serialReadUntil(${e[0].code})`,"String");default:this.err(`Serial.${n}() is not supported`)}}if(F.type==="LiquidCrystal"){let e=this.args();return["begin","clear","home","setCursor","print","println","write","display","noDisplay","cursor","noCursor","blink","noBlink","scrollDisplayLeft","scrollDisplayRight","createChar","leftToRight","rightToLeft"].includes(n)||this.err(`lcd.${n}() is not supported`),n==="print"||n==="println"?{code:`${F.code}.print(${e.length?`rt.str(${e[0].code},'${e[0].type}')`:"''"})`,type:"void"}:{code:`${F.code}.${n}(${e.map(E=>E.code).join(",")})`,type:"void"}}if(F.type==="Adafruit_NeoPixel"){let e=this.args();["begin","show","clear","setPixelColor","setBrightness","fill","numPixels","Color","getPixelColor","updateLength","setPin","canShow","rainbow","ColorHSV","gamma32","getBrightness"].includes(n)||this.err(`strip.${n}() is not supported`);let E=["numPixels","Color","getPixelColor","ColorHSV","gamma32","getBrightness"].includes(n)?"ulong":n==="canShow"?"bool":"void";return{code:`${F.code}.${n}(${e.map(s=>s.code).join(",")})`,type:E}}if(F.type==="DHT"){let e=this.args();return["begin","readTemperature","readHumidity","computeHeatIndex","convertCtoF","convertFtoC"].includes(n)||this.err(`dht.${n}() is not supported`),{code:`${F.code}.${n}(${e.map(E=>E.code).join(",")})`,type:n==="begin"?"void":"float"}}if(F.type==="Wire"){let e=this.args();return["begin","setClock","beginTransmission","write","endTransmission","requestFrom","available","read"].includes(n)||this.err(`Wire.${n}() is not supported`),["begin","setClock"].includes(n)||this.err(`Wire.${n}() is not supported in sketch mode (raw I2C). Use the Adafruit_SSD1306 library calls, or run a compiled hex in AVR mode.`),{code:"0",type:"void"}}if(F.type==="Stepper"){let e=this.args();return["setSpeed","step"].includes(n)||this.err(`stepper.${n}() is not supported`),{code:n==="step"?`(await ${F.code}.step(${e.map(r=>r.code).join(",")}))`:`${F.code}.${n}(${e.map(r=>r.code).join(",")})`,type:"void"}}if(F.type==="Adafruit_SSD1306"){let e=this.args();if(["begin","clearDisplay","display","setTextSize","setTextColor","setCursor","print","println","write","drawPixel","drawLine","drawFastHLine","drawFastVLine","drawRect","fillRect","drawCircle","fillCircle","drawTriangle","fillTriangle","fillScreen","invertDisplay","dim","width","height","setTextWrap","cp437","getCursorX","getCursorY","setRotation","ssd1306_command"].includes(n)||this.err(`display.${n}() is not supported`),n==="print"||n==="println"){let s="''";if(e.length){let i=e[0];e.length>1&&i.type==="float"?s=`Number(${i.code}).toFixed(${e[1].code})`:e.length>1&&i.type!=="String"&&i.type!=="cstr"&&i.type!=="char"?s=`((${i.code})>>>0).toString(${e[1].code}).toUpperCase()`:s=`rt.str(${i.code},'${i.type}')`}return{code:`${F.code}.${n}(${s})`,type:"void"}}let E=["width","height","getCursorX","getCursorY"].includes(n)?"int":n==="begin"?"bool":"void";return{code:`${F.code}.${n}(${e.map(s=>s.code).join(",")})`,type:E}}if(F.type==="Servo"){let e=this.args();return["attach","detach","write","writeMicroseconds","read","attached"].includes(n)||this.err(`Servo.${n}() is not supported`),{code:`${F.code}.${n}(${e.map(E=>E.code).join(",")})`,type:n==="read"?"int":n==="attached"?"bool":"void"}}if(F.type==="String"||F.type==="cstr"){let e=this.args(),r=F.code,E=e.map(s=>s.code).join(",");switch(n){case"length":return{code:`${r}.length`,type:"int"};case"charAt":return{code:`rt.charAt(${r},${E})`,type:"char"};case"substring":return{code:`${r}.substring(${E})`,type:"String"};case"indexOf":return{code:`${r}.indexOf(${e[0].type==="char"?`String.fromCharCode(${e[0].code})`:e[0].code})`,type:"int"};case"toInt":return{code:`(parseInt(${r})||0)`,type:"long"};case"toFloat":return{code:`(parseFloat(${r})||0)`,type:"float"};case"equals":return{code:`(${r}===${E}?1:0)`,type:"bool"};case"startsWith":return{code:`(${r}.startsWith(${E})?1:0)`,type:"bool"};case"endsWith":return{code:`(${r}.endsWith(${E})?1:0)`,type:"bool"};case"trim":if(F.lv)return{code:`(${r}=${r}.trim())`,type:"void"};break;case"toUpperCase":if(F.lv)return{code:`(${r}=${r}.toUpperCase())`,type:"void"};break;case"toLowerCase":if(F.lv)return{code:`(${r}=${r}.toLowerCase())`,type:"void"};break;case"concat":if(F.lv)return{code:`(${r}+=rt.str(${E},'${e[0].type}'))`,type:"void"};break;case"isEmpty":return{code:`(${r}.length===0?1:0)`,type:"bool"}}this.err(`String.${n}() is not supported`)}this.err(`Unknown method .${n}()`)}primary(){let F=this.tok;if(F.t==="num"){if(this.p++,F.float)return{code:String(F.v),type:"float"};let n=F.ulong?"ulong":F.long||F.v>32767?F.unsigned||F.v>2147483647?"ulong":"long":F.unsigned?"uint":"int";return{code:String(F.v),type:n}}if(F.t==="chr")return this.p++,{code:String(F.v),type:"char"};if(F.t==="str")return this.p++,{code:JSON.stringify(F.v),type:"cstr"};if(F.t==="op"&&F.v==="("){this.p++;let n=this._commaOk;this._commaOk=!0;let e=this.expr();return this._commaOk=n,this.expect(")"),{code:`(${e.code})`,type:e.type,lv:!1}}if(F.t==="id"){let n=F.v;if(n==="Serial")return this.p++,{code:"rt",type:"Serial",serial:!0};if(n==="Wire"&&this.peek().v===".")return this.p++,{code:"rt.wire",type:"Wire"};if(n==="sizeof"){this.p++,this.expect("(");let r;if(this.atType()){let E=this.parseType();r=e1[E]||2}else{let E=this.ident(),s=this.lookup(E);this.eat("[")?(this.expr(),this.expect("]"),r=e1[s&&s.arr]||2):s&&s.arr?r=`(${s.len})*${e1[s.arr]||2}`:r=e1[s]||2}return this.expect(")"),{code:`(${r})`,type:"uint"}}if(this.atType()&&this.peek().t==="op"&&this.peek().v==="("){let r=this.parseType(),E=this.args();return{code:B0(E[0].code,E[0].type,r),type:r}}let e=this.lookup(n);if(e!==void 0)return this.p++,e&&e.arr?{code:"v_"+n,type:"ptr",arrOf:e.arr,len:e.len,lv:!1}:{code:"v_"+n,type:e,lv:!0};if(this.peek().t==="op"&&this.peek().v==="("){this.p++;let r=this.args();if(this.funcs.has(n)){let C=this.funcs.get(n),o=r.map((B,a)=>{let D=C.params&&C.params[a];return D==="String"&&B.type!=="String"&&B.type!=="cstr"?`rt.str(${B.code},'${B.type}')`:D?B0(B.code,B.type,D):B.code});return{code:`(await u_${n}(${o.join(",")}))`,type:C.ret}}let E=uF[n];E||this.err(`Unknown function '${n}'. It may not be supported by the simulator's sketch mode.`,F);let s=E[0],i=r.map(C=>C.type);return s==="same"?s=i[0]==="float"?"float":$0(i[0],"int"):(s==="same2"||s==="same3")&&(s=i.includes("float")?"float":$0(i[0],i[1])),{code:E[1](r.map(C=>C.code).join(",")),type:s}}if(n in O0)return this.p++,{code:String(O0[n]),type:pF.has(n)?"float":n==="true"||n==="false"?"bool":"int"};this.err(`'${n}' was not declared in this scope`,F)}this.err(`Unexpected '${F.v||"end of file"}'`)}};O0.true=1;O0.false=0;function d9(t){return new M1(t).compile()}var E1=class{constructor(F,n){this.io=F,this.onSerial=n||(()=>{}),this.now=0,this.sleepers=[],this.inbuf=[],this.ops=0,this.seed=12345,this.running=!1;let e=this;this.LiquidCrystal=class{constructor(r,E,s,i,C,o){this.p=[r,E,s,i,C,o],this.cols=16,this.rows=2,this.col=0,this.row=0,this.ctl=4,this.mode=2,this.ready=!1}_w(r,E){e.io.pinMode(r,1),e.io.digitalWrite(r,E)}_nib(r,E){let[s,i,C,o,B,a]=this.p;this._w(s,r),this._w(C,E&1),this._w(o,E>>1&1),this._w(B,E>>2&1),this._w(a,E>>3&1),this._w(i,1),this._w(i,0)}_send(r,E){this._nib(r,E>>4),this._nib(r,E&15)}begin(r,E){this.cols=r,this.rows=E,this._nib(0,3),this._nib(0,3),this._nib(0,3),this._nib(0,2),this._send(0,32|(E>1?8:0)),this.ctl=4,this._send(0,8|this.ctl),this.mode=2,this._send(0,4|this.mode),this.clear(),this.ready=!0}clear(){this._send(0,1),this.col=0,this.row=0}home(){this._send(0,2),this.col=0,this.row=0}setCursor(r,E){this.col=r,this.row=E,this._send(0,128|(E?64:0)+r)}print(r){for(let E of String(r))this._send(1,E.charCodeAt(0)&255)}write(r){this._send(1,r&255)}display(){this.ctl|=4,this._send(0,8|this.ctl)}noDisplay(){this.ctl&=-5,this._send(0,8|this.ctl)}cursor(){this.ctl|=2,this._send(0,8|this.ctl)}noCursor(){this.ctl&=-3,this._send(0,8|this.ctl)}blink(){this.ctl|=1,this._send(0,8|this.ctl)}noBlink(){this.ctl&=-2,this._send(0,8|this.ctl)}scrollDisplayLeft(){this._send(0,24)}scrollDisplayRight(){this._send(0,28)}leftToRight(){this.mode|=2,this._send(0,4|this.mode)}rightToLeft(){this.mode&=-3,this._send(0,4|this.mode)}createChar(r,E){this._send(0,64|(r&7)<<3);for(let s=0;s<8;s++)this._send(1,E[s]||0);this._send(0,128)}},this.Adafruit_NeoPixel=class{constructor(r,E){this.n=r|0,this.pin=E,this.px=new Array(this.n).fill(0),this.br=255}begin(){e.io.pinMode(this.pin,1)}Color(r,E,s){return((r&255)<<16|(E&255)<<8|s&255)>>>0}ColorHSV(r,E=255,s=255){r=(r&65535)/65536*6;let i=Math.floor(r),C=r-i,o=E/255,B=s/255,a=B*(1-o),D=B*(1-o*C),c=B*(1-o*(1-C)),[p,T,R]=[[B,c,a],[D,B,a],[a,B,c],[a,D,B],[c,a,B],[B,a,D]][i%6];return this.Color(Math.round(p*255),Math.round(T*255),Math.round(R*255))}gamma32(r){let E=s=>Math.round(255*Math.pow(s/255,2.6));return this.Color(E(r>>16&255),E(r>>8&255),E(r&255))}setPixelColor(r,E,s,i){r<0||r>=this.n||(this.px[r]=s===void 0?E>>>0&16777215:this.Color(E,s,i))}getPixelColor(r){return r>=0&&r<this.n?this.px[r]:0}fill(r=0,E=0,s=0){let i=s?Math.min(this.n,E+s):this.n;for(let C=Math.max(0,E);C<i;C++)this.px[C]=r>>>0}rainbow(r=0,E=1,s=255,i=255){for(let C=0;C<this.n;C++)this.px[C]=this.ColorHSV(r+Math.round(65536*E*C/this.n),s,i)}clear(){this.px.fill(0)}setBrightness(r){this.br=r&255}getBrightness(){return this.br}updateLength(r){this.n=r|0,this.px=new Array(this.n).fill(0)}setPin(r){this.pin=r,e.io.pinMode(r,1)}canShow(){return 1}numPixels(){return this.n}show(){let r=E=>this.br===255?E:E*(this.br+1)>>8;e.io.neoShow(this.pin,this.px.map(E=>[r(E>>16&255),r(E>>8&255),r(E&255)]))}},this.DHT=class{constructor(r){this.pin=r}begin(){e.io.pinMode(this.pin,2)}_r(){return e.io.dhtRead(this.pin)}readTemperature(r){let E=this._r();return E?r?E.temp*1.8+32:E.temp:NaN}readHumidity(){let r=this._r();return r?r.hum:NaN}convertCtoF(r){return r*1.8+32}convertFtoC(r){return(r-32)*.55555}computeHeatIndex(r,E,s){s||(r=this.convertCtoF(r));let i=.5*(r+61+(r-68)*1.2+E*.094);return i>79&&(i=-42.379+2.04901523*r+10.14333127*E-.22475541*r*E-.00683783*r*r-.05481717*E*E+.00122874*r*r*E+85282e-8*r*E*E-199e-8*r*r*E*E),s?i:this.convertFtoC(i)}},this.wire={},this.Stepper=class{constructor(r,E,s,i,C){this.steps=r||200,this.p=[E,s,i,C],this.n=0,this.rpm=10;for(let o of this.p)e.io.pinMode(o,1)}setSpeed(r){this.rpm=Math.max(.01,+r||.01)}_out(r){let E=[[1,0,1,0],[0,1,1,0],[0,1,0,1],[1,0,0,1]][r&3];this.p.forEach((s,i)=>e.io.digitalWrite(s,E[i]))}async step(r){let E=r<0?-1:1,s=6e4/this.steps/this.rpm;for(let i=Math.abs(r|0);i>0;i--)this.n=(this.n+E+4e6)%4,this._out(this.n),await e.delay(s)}},this.Adafruit_SSD1306=class{constructor(r,E){this.w=r|0||128,this.h=E|0||64,this.buf=new Uint8Array(this.w*this.h),this.cx=0,this.cy=0,this.ts=1,this.fg=1,this.bg=0,this.wrap=!0,this.inv=!1,this.rot=0}begin(){return e.io.oledInit(this),1}ssd1306_command(){}width(){return this.rot&1?this.h:this.w}height(){return this.rot&1?this.w:this.h}setRotation(r){this.rot=r&3}clearDisplay(){this.buf.fill(0)}fillScreen(r){this.buf.fill(r?1:0)}display(){e.io.oledShow(this)}invertDisplay(r){this.inv=!!r,e.io.oledInvert(this,!!r)}dim(){}setTextSize(r){this.ts=Math.max(1,r|0)}setTextColor(r,E){this.fg=r,this.bg=E===void 0?r:E,this.opaque=E!==void 0&&E!==r}setTextWrap(r){this.wrap=!!r}cp437(){}setCursor(r,E){this.cx=r|0,this.cy=E|0}getCursorX(){return this.cx}getCursorY(){return this.cy}drawPixel(r,E,s){if(r|=0,E|=0,this.rot===1){let C=r;r=this.w-1-E,E=C}else if(this.rot===2)r=this.w-1-r,E=this.h-1-E;else if(this.rot===3){let C=r;r=E,E=this.h-1-C}if(r<0||E<0||r>=this.w||E>=this.h)return;let i=E*this.w+r;this.buf[i]=s===2?this.buf[i]^1:s?1:0}drawFastHLine(r,E,s,i){for(let C=0;C<s;C++)this.drawPixel(r+C,E,i)}drawFastVLine(r,E,s,i){for(let C=0;C<s;C++)this.drawPixel(r,E+C,i)}drawLine(r,E,s,i,C){let o=Math.abs(s-r),B=-Math.abs(i-E),a=r<s?1:-1,D=E<i?1:-1,c=o+B;for(let p=0;p<4096&&(this.drawPixel(r,E,C),!(r===s&&E===i));p++){let T=2*c;T>=B&&(c+=B,r+=a),T<=o&&(c+=o,E+=D)}}drawRect(r,E,s,i,C){this.drawFastHLine(r,E,s,C),this.drawFastHLine(r,E+i-1,s,C),this.drawFastVLine(r,E,i,C),this.drawFastVLine(r+s-1,E,i,C)}fillRect(r,E,s,i,C){for(let o=0;o<i;o++)this.drawFastHLine(r,E+o,s,C)}drawCircle(r,E,s,i){let C=s,o=0,B=1-s;for(;C>=o;){for(let[a,D]of[[C,o],[o,C],[-o,C],[-C,o],[-C,-o],[-o,-C],[o,-C],[C,-o]])this.drawPixel(r+a,E+D,i);o++,B<0?B+=2*o+1:(C--,B+=2*(o-C)+1)}}fillCircle(r,E,s,i){for(let C=-s;C<=s;C++){let o=Math.floor(Math.sqrt(s*s-C*C)+.5);this.drawFastHLine(r-o,E+C,2*o+1,i)}}drawTriangle(r,E,s,i,C,o,B){this.drawLine(r,E,s,i,B),this.drawLine(s,i,C,o,B),this.drawLine(C,o,r,E,B)}fillTriangle(r,E,s,i,C,o,B){let a=Math.min(E,i,o),D=Math.max(E,i,o);for(let c=a;c<=D;c++){let p=[];for(let[T,R,h,u]of[[r,E,s,i],[s,i,C,o],[C,o,r,E]])(R<=c&&u>c||u<=c&&R>c)&&p.push(T+(c-R)*(h-T)/(u-R));if(p.length>=2){let T=Math.floor(Math.min(...p)+.5),R=Math.floor(Math.max(...p)+.5);this.drawFastHLine(T,c,R-T+1,B)}}}_ch(r){let E=this.width();if(r===10){this.cx=0,this.cy+=8*this.ts;return}if(r===13)return;this.wrap&&this.cx+6*this.ts>E&&(this.cx=0,this.cy+=8*this.ts);let s=l9.slice((r&255)*5,(r&255)*5+5),i=this.ts;for(let C=0;C<6;C++){let o=C<5?s[C]:0;for(let B=0;B<8;B++){let a=o>>B&1,D=a?this.fg:this.opaque?this.bg:-1;D<0||(i===1?this.drawPixel(this.cx+C,this.cy+B,D):this.fillRect(this.cx+C*i,this.cy+B*i,i,i,D))}}this.cx+=6*i}write(r){this._ch(r&255)}print(r){for(let E of String(r))this._ch(E.charCodeAt(0))}println(r=""){this.print(r),this._ch(10)}},this.Servo=class{constructor(){this.pin=-1,this.angle=90}attach(r){this.pin=r,e.io.servoPulse(r,this.us())}detach(){e.io.servoPulse(this.pin,0),this.pin=-1}write(r){this.angle=Math.min(180,Math.max(0,r)),this.pin>=0&&e.io.servoPulse(this.pin,this.us())}writeMicroseconds(r){this.angle=Math.min(180,Math.max(0,(r-544)*180/1856)),this.pin>=0&&e.io.servoPulse(this.pin,r)}read(){return Math.round(this.angle)}attached(){return this.pin>=0?1:0}us(){return Math.round(544+1856*this.angle/180)}}}millis(){return Math.floor(this.now)>>>0}async pulseIn(F,n,e=1e6){return await this.io.pulseIn(F,n?1:0,e)||0}micros(){return Math.floor(this.now*1e3)>>>0}delay(F){return F=Math.max(0,+F||0),new Promise(n=>{this.sleepers.push({at:this.now+F,res:n})})}busy(){return this.delay(2)}schedule(F,n){this.sleepers.push({at:this.now+F,res:n,cb:!0})}async advance(F){await e0();let n=this.now+F;for(;;){let e=-1;for(let E=0;E<this.sleepers.length;E++)this.sleepers[E].at<=n&&(e<0||this.sleepers[E].at<this.sleepers[e].at)&&(e=E);if(e<0)break;let r=this.sleepers.splice(e,1)[0];this.now=Math.max(this.now,r.at),this.onTime&&this.onTime(this.now),r.res(),r.cb||await e0()}this.now=n,this.onTime&&this.onTime(this.now)}pinMode(F,n){this.io.pinMode(F,n)}digitalWrite(F,n){this.io.digitalWrite(F,n?1:0)}digitalRead(F){return this.io.digitalRead(F)?1:0}analogRead(F){return this.io.analogRead(F>=14?F:F+14)}analogWrite(F,n){this.io.analogWrite(F,Math.min(255,Math.max(0,n)))}tone(F,n,e){if(this.io.tone(F,n),e){let r=this.toneTok=(this.toneTok||0)+1;this.schedule(e,()=>{this.toneTok===r&&this.io.noTone(F)})}}shiftOut(F,n,e,r){for(let E=0;E<8;E++)this.digitalWrite(F,e?r>>7-E&1:r>>E&1),this.digitalWrite(n,1),this.digitalWrite(n,0)}shiftIn(F,n,e){let r=0;for(let E=0;E<8;E++){this.digitalWrite(n,1);let s=this.digitalRead(F);this.digitalWrite(n,0),r|=e?s<<7-E:s<<E}return r}noTone(F){this.toneTok=(this.toneTok||0)+1,this.io.noTone(F)}idiv(F,n){return n===0?0:Math.trunc(F/n)}imod(F,n){return n===0?0:F%n}mul(F,n){let e=F*n;return Math.abs(e)<2**52?e:Math.imul(F,n)}map(F,n,e,r,E){return e===n?r:(F-n)*(E-r)/(e-n)+r}constrain(F,n,e){return F<n?n:F>e?e:F}bitRead(F,n){return F>>n&1}randomSeed(F){this.seed=F>>>0||1}rand(){return this.seed=Math.imul(this.seed,1664525)+1013904223>>>0,this.seed/4294967296}random(F,n){return n===void 0&&(n=F,F=0),n<=F?F:F+Math.floor(this.rand()*(n-F))}idx(F,n){if(F<0||F>=n)throw new Error(`Array index ${F} is out of range (size ${n})`);return F}arr(F,n,e){let r=new Array(F).fill(n);return e.forEach((E,s)=>{r[s]=E}),r}charAt(F,n){return n>=0&&n<F.length?F.charCodeAt(n):0}str(F,n){return typeof F=="string"?F:n==="char"?String.fromCharCode(F):n==="float"?Number(F).toFixed(2):String(F)}serialPrint(F,n,e,r){let E;n==="c"?E=typeof F=="string"?F:String.fromCharCode(F):n==="f"?E=Number(F).toFixed(r):n==="i"?(E=r===10?String(F):(F>>>0).toString(r).toUpperCase(),r!==10&&F<0&&(E=(F>>>0).toString(r).toUpperCase())):E=String(F),this.onSerial(E+(e?`\r
+`:""))}pushSerialIn(F){for(let n of F)this.inbuf.push(n.charCodeAt(0))}serialAvailable(){return this.inbuf.length}serialRead(){return this.inbuf.length?this.inbuf.shift():-1}serialPeek(){return this.inbuf.length?this.inbuf[0]:-1}serialParseInt(){for(;this.inbuf.length&&!/[-0-9]/.test(String.fromCharCode(this.inbuf[0]));)this.inbuf.shift();let F="";for(;this.inbuf.length&&/[-0-9]/.test(String.fromCharCode(this.inbuf[0]));)F+=String.fromCharCode(this.inbuf.shift());return parseInt(F,10)||0}serialParseFloat(){for(;this.inbuf.length&&!/[-0-9.]/.test(String.fromCharCode(this.inbuf[0]));)this.inbuf.shift();let F="";for(;this.inbuf.length&&/[-0-9.]/.test(String.fromCharCode(this.inbuf[0]));)F+=String.fromCharCode(this.inbuf.shift());return parseFloat(F)||0}serialReadString(){let F="";for(;this.inbuf.length;)F+=String.fromCharCode(this.inbuf.shift());return F}serialReadUntil(F){let n="";for(;this.inbuf.length;){let e=this.inbuf.shift();if(e===F)break;n+=String.fromCharCode(e)}return n}load(F){let n=Object.getPrototypeOf(async function(){}).constructor;return this.program=new n("rt",F)(this),this.program}async start(){this.running=!0,this.error=null;try{let F=await this.program;for(await F.setup();this.running;){let n=this.now;await F.loop(),this.now===n&&await this.delay(.1)}}catch(F){if(F&&F.stopped)return;this.error=F,this.running=!1,this.onSerial(`\r
+[runtime error] ${F&&F.message?F.message:F}\r
+`)}}stop(){this.running=!1,this.sleepers=[]}};function e0(){return typeof setImmediate!="undefined"?new Promise(t=>setImmediate(t)):typeof MessageChannel!="undefined"?new Promise(t=>{e0.ch||(e0.ch=new MessageChannel,e0.q=[],e0.ch.port1.onmessage=()=>{let F=e0.q.shift();F&&F()}),e0.q.push(t),e0.ch.port2.postMessage(0)}):new Promise(t=>typeof setImmediate!="undefined"?setImmediate(t):setTimeout(t,0))}function U1(t,F){let n=t.dataView.getUint16(93,!0);t.data[n]=t.pc&255,t.data[n-1]=t.pc>>8&255,t.pc22Bits&&(t.data[n-2]=t.pc>>16&255),t.dataView.setUint16(93,n-(t.pc22Bits?3:2),!0),t.data[95]&=127,t.cycles+=2,t.pc=F}var xF=256,gF=128,_0=class{constructor(F,n=8192){this.progMem=F,this.sramBytes=n,this.data=new Uint8Array(this.sramBytes+xF),this.data16=new Uint16Array(this.data.buffer),this.dataView=new DataView(this.data.buffer),this.progBytes=new Uint8Array(this.progMem.buffer),this.readHooks=[],this.writeHooks=[],this.pendingInterrupts=new Array(gF),this.nextClockEvent=null,this.clockEventPool=[],this.pc22Bits=this.progBytes.length>131072,this.gpioPorts=new Set,this.gpioByPort=[],this.onWatchdogReset=()=>{},this.pc=0,this.cycles=0,this.nextInterrupt=-1,this.maxInterrupt=0,this.reset()}reset(){this.SP=this.data.length-1,this.pc=0,this.pendingInterrupts.fill(null),this.nextInterrupt=-1,this.nextClockEvent=null}readData(F){return F>=32&&this.readHooks[F]?this.readHooks[F](F):this.data[F]}writeData(F,n,e=255){let r=this.writeHooks[F];r&&r(n,this.data[F],F,e)||(this.data[F]=n)}get SP(){return this.dataView.getUint16(93,!0)}set SP(F){this.dataView.setUint16(93,F,!0)}get SREG(){return this.data[95]}get interruptsEnabled(){return!!(this.SREG&128)}setInterruptFlag(F){let{flagRegister:n,flagMask:e,enableRegister:r,enableMask:E}=F;F.inverseFlag?this.data[n]&=~e:this.data[n]|=e,this.data[r]&E&&this.queueInterrupt(F)}updateInterruptEnable(F,n){let{enableMask:e,flagRegister:r,flagMask:E,inverseFlag:s}=F;if(n&e){let i=this.data[r]&E;(s?!i:i)&&this.queueInterrupt(F)}else this.clearInterrupt(F,!1)}queueInterrupt(F){let{address:n}=F;this.pendingInterrupts[n]=F,(this.nextInterrupt===-1||this.nextInterrupt>n)&&(this.nextInterrupt=n),n>this.maxInterrupt&&(this.maxInterrupt=n)}clearInterrupt({address:F,flagRegister:n,flagMask:e},r=!0){r&&(this.data[n]&=~e);let{pendingInterrupts:E,maxInterrupt:s}=this;if(E[F]&&(E[F]=null,this.nextInterrupt===F)){this.nextInterrupt=-1;for(let i=F+1;i<=s;i++)if(E[i]){this.nextInterrupt=i;break}}}clearInterruptByFlag(F,n){let{flagRegister:e,flagMask:r}=F;n&r&&(this.data[e]&=~r,this.clearInterrupt(F))}addClockEvent(F,n){let{clockEventPool:e}=this;n=this.cycles+Math.max(1,n);let r=e.pop(),E=r!=null?r:{cycles:n,callback:F,next:null};E.cycles=n,E.callback=F;let{nextClockEvent:s}=this,i=null;for(;s&&s.cycles<n;)i=s,s=s.next;return i?(i.next=E,E.next=s):(this.nextClockEvent=E,E.next=s),F}updateClockEvent(F,n){return this.clearClockEvent(F)?(this.addClockEvent(F,n),!0):!1}clearClockEvent(F){let{nextClockEvent:n}=this;if(!n)return!1;let{clockEventPool:e}=this,r=null;for(;n;){if(n.callback===F)return r?r.next=n.next:this.nextClockEvent=n.next,e.length<10&&e.push(n),!0;r=n,n=n.next}return!1}tick(){let{nextClockEvent:F}=this;F&&F.cycles<=this.cycles&&(F.callback(),this.nextClockEvent=F.next,this.clockEventPool.length<10&&this.clockEventPool.push(F));let{nextInterrupt:n}=this;if(this.interruptsEnabled&&n>=0){let e=this.pendingInterrupts[n];U1(this,e.address),e.constant||this.clearInterrupt(e)}}};function L0(t){return(t&65039)===36864||(t&65039)===37376||(t&65038)===37902||(t&65038)===37900}function $1(t){let F=t.progMem[t.pc];if((F&64512)===7168){let n=t.data[(F&496)>>4],e=t.data[F&15|(F&512)>>5],r=n+e+(t.data[95]&1),E=r&255;t.data[(F&496)>>4]=E;let s=t.data[95]&192;s|=E?0:2,s|=128&E?4:0,s|=(E^e)&(n^E)&128?8:0,s|=s>>2&1^s>>3&1?16:0,s|=r&256?1:0,s|=1&(n&e|e&~E|~E&n)?32:0,t.data[95]=s}else if((F&64512)===3072){let n=t.data[(F&496)>>4],e=t.data[F&15|(F&512)>>5],r=n+e&255;t.data[(F&496)>>4]=r;let E=t.data[95]&192;E|=r?0:2,E|=128&r?4:0,E|=(r^e)&(r^n)&128?8:0,E|=E>>2&1^E>>3&1?16:0,E|=n+e&256?1:0,E|=1&(n&e|e&~r|~r&n)?32:0,t.data[95]=E}else if((F&65280)===38400){let n=2*((F&48)>>4)+24,e=t.dataView.getUint16(n,!0),r=e+(F&15|(F&192)>>2)&65535;t.dataView.setUint16(n,r,!0);let E=t.data[95]&224;E|=r?0:2,E|=32768&r?4:0,E|=~e&r&32768?8:0,E|=E>>2&1^E>>3&1?16:0,E|=~r&e&32768?1:0,t.data[95]=E,t.cycles++}else if((F&64512)===8192){let n=t.data[(F&496)>>4]&t.data[F&15|(F&512)>>5];t.data[(F&496)>>4]=n;let e=t.data[95]&225;e|=n?0:2,e|=128&n?4:0,e|=e>>2&1^e>>3&1?16:0,t.data[95]=e}else if((F&61440)===28672){let n=t.data[((F&240)>>4)+16]&(F&15|(F&3840)>>4);t.data[((F&240)>>4)+16]=n;let e=t.data[95]&225;e|=n?0:2,e|=128&n?4:0,e|=e>>2&1^e>>3&1?16:0,t.data[95]=e}else if((F&65039)===37893){let n=t.data[(F&496)>>4],e=n>>>1|128&n;t.data[(F&496)>>4]=e;let r=t.data[95]&224;r|=e?0:2,r|=128&e?4:0,r|=n&1,r|=r>>2&1^r&1?8:0,r|=r>>2&1^r>>3&1?16:0,t.data[95]=r}else if((F&65423)===38024)t.data[95]&=~(1<<((F&112)>>4));else if((F&65032)===63488){let n=F&7,e=(F&496)>>4;t.data[e]=~(1<<n)&t.data[e]|(t.data[95]>>6&1)<<n}else if((F&64512)===62464)t.data[95]&1<<(F&7)||(t.pc=t.pc+(((F&504)>>3)-(F&512?64:0)),t.cycles++);else if((F&64512)===61440)t.data[95]&1<<(F&7)&&(t.pc=t.pc+(((F&504)>>3)-(F&512?64:0)),t.cycles++);else if((F&65423)===37896)t.data[95]|=1<<((F&112)>>4);else if((F&65032)===64e3){let n=t.data[(F&496)>>4],e=F&7;t.data[95]=t.data[95]&191|(n>>e&1?64:0)}else if((F&65038)===37902){let n=t.progMem[t.pc+1]|(F&1)<<16|(F&496)<<13,e=t.pc+2,r=t.dataView.getUint16(93,!0),{pc22Bits:E}=t;t.data[r]=255&e,t.data[r-1]=e>>8&255,E&&(t.data[r-2]=e>>16&255),t.dataView.setUint16(93,r-(E?3:2),!0),t.pc=n-1,t.cycles+=E?4:3}else if((F&65280)===38912){let n=F&248,e=F&7,r=t.readData((n>>3)+32),E=1<<e;t.writeData((n>>3)+32,r&~E,E)}else if((F&65039)===37888){let n=(F&496)>>4,e=255-t.data[n];t.data[n]=e;let r=t.data[95]&225|1;r|=e?0:2,r|=128&e?4:0,r|=r>>2&1^r>>3&1?16:0,t.data[95]=r}else if((F&64512)===5120){let n=t.data[(F&496)>>4],e=t.data[F&15|(F&512)>>5],r=n-e,E=t.data[95]&192;E|=r?0:2,E|=128&r?4:0,E|=(n^e)&(n^r)&128?8:0,E|=E>>2&1^E>>3&1?16:0,E|=e>n?1:0,E|=1&(~n&e|e&r|r&~n)?32:0,t.data[95]=E}else if((F&64512)===1024){let n=t.data[(F&496)>>4],e=t.data[F&15|(F&512)>>5],r=t.data[95],E=n-e-(r&1);r=r&192|(!E&&r>>1&1?2:0)|(e+(r&1)>n?1:0),r|=128&E?4:0,r|=(n^e)&(n^E)&128?8:0,r|=r>>2&1^r>>3&1?16:0,r|=1&(~n&e|e&E|E&~n)?32:0,t.data[95]=r}else if((F&61440)===12288){let n=t.data[((F&240)>>4)+16],e=F&15|(F&3840)>>4,r=n-e,E=t.data[95]&192;E|=r?0:2,E|=128&r?4:0,E|=(n^e)&(n^r)&128?8:0,E|=E>>2&1^E>>3&1?16:0,E|=e>n?1:0,E|=1&(~n&e|e&r|r&~n)?32:0,t.data[95]=E}else if((F&64512)===4096){if(t.data[(F&496)>>4]===t.data[F&15|(F&512)>>5]){let n=t.progMem[t.pc+1],e=L0(n)?2:1;t.pc+=e,t.cycles+=e}}else if((F&65039)===37898){let n=t.data[(F&496)>>4],e=n-1;t.data[(F&496)>>4]=e;let r=t.data[95]&225;r|=e?0:2,r|=128&e?4:0,r|=n===128?8:0,r|=r>>2&1^r>>3&1?16:0,t.data[95]=r}else if(F===38169){let n=t.pc+1,e=t.dataView.getUint16(93,!0),r=t.data[92];t.data[e]=n&255,t.data[e-1]=n>>8&255,t.data[e-2]=n>>16&255,t.dataView.setUint16(93,e-3,!0),t.pc=(r<<16|t.dataView.getUint16(30,!0))-1,t.cycles+=3}else if(F===37913){let n=t.data[92];t.pc=(n<<16|t.dataView.getUint16(30,!0))-1,t.cycles++}else if(F===38360){let n=t.data[91];t.data[0]=t.progBytes[n<<16|t.dataView.getUint16(30,!0)],t.cycles+=2}else if((F&65039)===36870){let n=t.data[91];t.data[(F&496)>>4]=t.progBytes[n<<16|t.dataView.getUint16(30,!0)],t.cycles+=2}else if((F&65039)===36871){let n=t.data[91],e=t.dataView.getUint16(30,!0);t.data[(F&496)>>4]=t.progBytes[n<<16|e],t.dataView.setUint16(30,e+1,!0),e===65535&&(t.data[91]=(n+1)%(t.progBytes.length>>16)),t.cycles+=2}else if((F&64512)===9216){let n=t.data[(F&496)>>4]^t.data[F&15|(F&512)>>5];t.data[(F&496)>>4]=n;let e=t.data[95]&225;e|=n?0:2,e|=128&n?4:0,e|=e>>2&1^e>>3&1?16:0,t.data[95]=e}else if((F&65416)===776){let n=t.data[((F&112)>>4)+16],e=t.data[(F&7)+16],r=n*e<<1;t.dataView.setUint16(0,r,!0),t.data[95]=t.data[95]&252|(65535&r?0:2)|(n*e&32768?1:0),t.cycles++}else if((F&65416)===896){let n=t.dataView.getInt8(((F&112)>>4)+16),e=t.dataView.getInt8((F&7)+16),r=n*e<<1;t.dataView.setInt16(0,r,!0),t.data[95]=t.data[95]&252|(65535&r?0:2)|(n*e&32768?1:0),t.cycles++}else if((F&65416)===904){let n=t.dataView.getInt8(((F&112)>>4)+16),e=t.data[(F&7)+16],r=n*e<<1;t.dataView.setInt16(0,r,!0),t.data[95]=t.data[95]&252|(65535&r?2:0)|(n*e&32768?1:0),t.cycles++}else if(F===38153){let n=t.pc+1,e=t.dataView.getUint16(93,!0),{pc22Bits:r}=t;t.data[e]=n&255,t.data[e-1]=n>>8&255,r&&(t.data[e-2]=n>>16&255),t.dataView.setUint16(93,e-(r?3:2),!0),t.pc=t.dataView.getUint16(30,!0)-1,t.cycles+=r?3:2}else if(F===37897)t.pc=t.dataView.getUint16(30,!0)-1,t.cycles++;else if((F&63488)===45056){let n=t.readData((F&15|(F&1536)>>5)+32);t.data[(F&496)>>4]=n}else if((F&65039)===37891){let n=t.data[(F&496)>>4],e=n+1&255;t.data[(F&496)>>4]=e;let r=t.data[95]&225;r|=e?0:2,r|=128&e?4:0,r|=n===127?8:0,r|=r>>2&1^r>>3&1?16:0,t.data[95]=r}else if((F&65038)===37900)t.pc=(t.progMem[t.pc+1]|(F&1)<<16|(F&496)<<13)-1,t.cycles+=2;else if((F&65039)===37382){let n=(F&496)>>4,e=t.data[n],r=t.readData(t.dataView.getUint16(30,!0));t.writeData(t.dataView.getUint16(30,!0),r&255-e),t.data[n]=r}else if((F&65039)===37381){let n=(F&496)>>4,e=t.data[n],r=t.readData(t.dataView.getUint16(30,!0));t.writeData(t.dataView.getUint16(30,!0),r|e),t.data[n]=r}else if((F&65039)===37383){let n=t.data[(F&496)>>4],e=t.readData(t.dataView.getUint16(30,!0));t.writeData(t.dataView.getUint16(30,!0),n^e),t.data[(F&496)>>4]=e}else if((F&61440)===57344)t.data[((F&240)>>4)+16]=F&15|(F&3840)>>4;else if((F&65039)===36864){t.cycles++;let n=t.readData(t.progMem[t.pc+1]);t.data[(F&496)>>4]=n,t.pc++}else if((F&65039)===36876)t.cycles++,t.data[(F&496)>>4]=t.readData(t.dataView.getUint16(26,!0));else if((F&65039)===36877){let n=t.dataView.getUint16(26,!0);t.cycles++,t.data[(F&496)>>4]=t.readData(n),t.dataView.setUint16(26,n+1,!0)}else if((F&65039)===36878){let n=t.dataView.getUint16(26,!0)-1;t.dataView.setUint16(26,n,!0),t.cycles++,t.data[(F&496)>>4]=t.readData(n)}else if((F&65039)===32776)t.cycles++,t.data[(F&496)>>4]=t.readData(t.dataView.getUint16(28,!0));else if((F&65039)===36873){let n=t.dataView.getUint16(28,!0);t.cycles++,t.data[(F&496)>>4]=t.readData(n),t.dataView.setUint16(28,n+1,!0)}else if((F&65039)===36874){let n=t.dataView.getUint16(28,!0)-1;t.dataView.setUint16(28,n,!0),t.cycles++,t.data[(F&496)>>4]=t.readData(n)}else if((F&53768)===32776&&F&7|(F&3072)>>7|(F&8192)>>8)t.cycles++,t.data[(F&496)>>4]=t.readData(t.dataView.getUint16(28,!0)+(F&7|(F&3072)>>7|(F&8192)>>8));else if((F&65039)===32768)t.cycles++,t.data[(F&496)>>4]=t.readData(t.dataView.getUint16(30,!0));else if((F&65039)===36865){let n=t.dataView.getUint16(30,!0);t.cycles++,t.data[(F&496)>>4]=t.readData(n),t.dataView.setUint16(30,n+1,!0)}else if((F&65039)===36866){let n=t.dataView.getUint16(30,!0)-1;t.dataView.setUint16(30,n,!0),t.cycles++,t.data[(F&496)>>4]=t.readData(n)}else if((F&53768)===32768&&F&7|(F&3072)>>7|(F&8192)>>8)t.cycles++,t.data[(F&496)>>4]=t.readData(t.dataView.getUint16(30,!0)+(F&7|(F&3072)>>7|(F&8192)>>8));else if(F===38344)t.data[0]=t.progBytes[t.dataView.getUint16(30,!0)],t.cycles+=2;else if((F&65039)===36868)t.data[(F&496)>>4]=t.progBytes[t.dataView.getUint16(30,!0)],t.cycles+=2;else if((F&65039)===36869){let n=t.dataView.getUint16(30,!0);t.data[(F&496)>>4]=t.progBytes[n],t.dataView.setUint16(30,n+1,!0),t.cycles+=2}else if((F&65039)===37894){let n=t.data[(F&496)>>4],e=n>>>1;t.data[(F&496)>>4]=e;let r=t.data[95]&224;r|=e?0:2,r|=n&1,r|=r>>2&1^r&1?8:0,r|=r>>2&1^r>>3&1?16:0,t.data[95]=r}else if((F&64512)===11264)t.data[(F&496)>>4]=t.data[F&15|(F&512)>>5];else if((F&65280)===256){let n=2*(F&15),e=2*((F&240)>>4);t.data[e]=t.data[n],t.data[e+1]=t.data[n+1]}else if((F&64512)===39936){let n=t.data[(F&496)>>4]*t.data[F&15|(F&512)>>5];t.dataView.setUint16(0,n,!0),t.data[95]=t.data[95]&252|(65535&n?0:2)|(32768&n?1:0),t.cycles++}else if((F&65280)===512){let n=t.dataView.getInt8(((F&240)>>4)+16)*t.dataView.getInt8((F&15)+16);t.dataView.setInt16(0,n,!0),t.data[95]=t.data[95]&252|(65535&n?0:2)|(32768&n?1:0),t.cycles++}else if((F&65416)===768){let n=t.dataView.getInt8(((F&112)>>4)+16)*t.data[(F&7)+16];t.dataView.setInt16(0,n,!0),t.data[95]=t.data[95]&252|(65535&n?0:2)|(32768&n?1:0),t.cycles++}else if((F&65039)===37889){let n=(F&496)>>4,e=t.data[n],r=0-e;t.data[n]=r;let E=t.data[95]&192;E|=r?0:2,E|=128&r?4:0,E|=r===128?8:0,E|=E>>2&1^E>>3&1?16:0,E|=r?1:0,E|=1&(r|e)?32:0,t.data[95]=E}else if(F!==0){if((F&64512)===10240){let n=t.data[(F&496)>>4]|t.data[F&15|(F&512)>>5];t.data[(F&496)>>4]=n;let e=t.data[95]&225;e|=n?0:2,e|=128&n?4:0,e|=e>>2&1^e>>3&1?16:0,t.data[95]=e}else if((F&61440)===24576){let n=t.data[((F&240)>>4)+16]|(F&15|(F&3840)>>4);t.data[((F&240)>>4)+16]=n;let e=t.data[95]&225;e|=n?0:2,e|=128&n?4:0,e|=e>>2&1^e>>3&1?16:0,t.data[95]=e}else if((F&63488)===47104)t.writeData((F&15|(F&1536)>>5)+32,t.data[(F&496)>>4]);else if((F&65039)===36879){let n=t.dataView.getUint16(93,!0)+1;t.dataView.setUint16(93,n,!0),t.data[(F&496)>>4]=t.data[n],t.cycles++}else if((F&65039)===37391){let n=t.dataView.getUint16(93,!0);t.data[n]=t.data[(F&496)>>4],t.dataView.setUint16(93,n-1,!0),t.cycles++}else if((F&61440)===53248){let n=(F&2047)-(F&2048?2048:0),e=t.pc+1,r=t.dataView.getUint16(93,!0),{pc22Bits:E}=t;t.data[r]=255&e,t.data[r-1]=e>>8&255,E&&(t.data[r-2]=e>>16&255),t.dataView.setUint16(93,r-(E?3:2),!0),t.pc+=n,t.cycles+=E?3:2}else if(F===38152){let{pc22Bits:n}=t,e=t.dataView.getUint16(93,!0)+(n?3:2);t.dataView.setUint16(93,e,!0),t.pc=(t.data[e-1]<<8)+t.data[e]-1,n&&(t.pc|=t.data[e-2]<<16),t.cycles+=n?4:3}else if(F===38168){let{pc22Bits:n}=t,e=t.dataView.getUint16(93,!0)+(n?3:2);t.dataView.setUint16(93,e,!0),t.pc=(t.data[e-1]<<8)+t.data[e]-1,n&&(t.pc|=t.data[e-2]<<16),t.cycles+=n?4:3,t.data[95]|=128}else if((F&61440)===49152)t.pc=t.pc+((F&2047)-(F&2048?2048:0)),t.cycles++;else if((F&65039)===37895){let n=t.data[(F&496)>>4],e=n>>>1|(t.data[95]&1)<<7;t.data[(F&496)>>4]=e;let r=t.data[95]&224;r|=e?0:2,r|=128&e?4:0,r|=1&n?1:0,r|=r>>2&1^r&1?8:0,r|=r>>2&1^r>>3&1?16:0,t.data[95]=r}else if((F&64512)===2048){let n=t.data[(F&496)>>4],e=t.data[F&15|(F&512)>>5],r=t.data[95],E=n-e-(r&1);t.data[(F&496)>>4]=E,r=r&192|(!E&&r>>1&1?2:0)|(e+(r&1)>n?1:0),r|=128&E?4:0,r|=(n^e)&(n^E)&128?8:0,r|=r>>2&1^r>>3&1?16:0,r|=1&(~n&e|e&E|E&~n)?32:0,t.data[95]=r}else if((F&61440)===16384){let n=t.data[((F&240)>>4)+16],e=F&15|(F&3840)>>4,r=t.data[95],E=n-e-(r&1);t.data[((F&240)>>4)+16]=E,r=r&192|(!E&&r>>1&1?2:0)|(e+(r&1)>n?1:0),r|=128&E?4:0,r|=(n^e)&(n^E)&128?8:0,r|=r>>2&1^r>>3&1?16:0,r|=1&(~n&e|e&E|E&~n)?32:0,t.data[95]=r}else if((F&65280)===39424){let n=((F&248)>>3)+32,e=1<<(F&7);t.writeData(n,t.readData(n)|e,e),t.cycles++}else if((F&65280)===39168){if(!(t.readData(((F&248)>>3)+32)&1<<(F&7))){let e=t.progMem[t.pc+1],r=L0(e)?2:1;t.cycles+=r,t.pc+=r}}else if((F&65280)===39680){if(t.readData(((F&248)>>3)+32)&1<<(F&7)){let e=t.progMem[t.pc+1],r=L0(e)?2:1;t.cycles+=r,t.pc+=r}}else if((F&65280)===38656){let n=2*((F&48)>>4)+24,e=t.dataView.getUint16(n,!0),r=F&15|(F&192)>>2,E=e-r;t.dataView.setUint16(n,E,!0);let s=t.data[95]&192;s|=E?0:2,s|=32768&E?4:0,s|=e&~E&32768?8:0,s|=s>>2&1^s>>3&1?16:0,s|=r>e?1:0,s|=1&(~e&r|r&E|E&~e)?32:0,t.data[95]=s,t.cycles++}else if((F&65032)===64512){if(!(t.data[(F&496)>>4]&1<<(F&7))){let n=t.progMem[t.pc+1],e=L0(n)?2:1;t.cycles+=e,t.pc+=e}}else if((F&65032)===65024){if(t.data[(F&496)>>4]&1<<(F&7)){let n=t.progMem[t.pc+1],e=L0(n)?2:1;t.cycles+=e,t.pc+=e}}else if(F!==38280){if(F!==38376){if(F!==38392){if((F&65039)===37376){let n=t.data[(F&496)>>4],e=t.progMem[t.pc+1];t.writeData(e,n),t.pc++,t.cycles++}else if((F&65039)===37388)t.writeData(t.dataView.getUint16(26,!0),t.data[(F&496)>>4]),t.cycles++;else if((F&65039)===37389){let n=t.dataView.getUint16(26,!0);t.writeData(n,t.data[(F&496)>>4]),t.dataView.setUint16(26,n+1,!0),t.cycles++}else if((F&65039)===37390){let n=t.data[(F&496)>>4],e=t.dataView.getUint16(26,!0)-1;t.dataView.setUint16(26,e,!0),t.writeData(e,n),t.cycles++}else if((F&65039)===33288)t.writeData(t.dataView.getUint16(28,!0),t.data[(F&496)>>4]),t.cycles++;else if((F&65039)===37385){let n=t.data[(F&496)>>4],e=t.dataView.getUint16(28,!0);t.writeData(e,n),t.dataView.setUint16(28,e+1,!0),t.cycles++}else if((F&65039)===37386){let n=t.data[(F&496)>>4],e=t.dataView.getUint16(28,!0)-1;t.dataView.setUint16(28,e,!0),t.writeData(e,n),t.cycles++}else if((F&53768)===33288&&F&7|(F&3072)>>7|(F&8192)>>8)t.writeData(t.dataView.getUint16(28,!0)+(F&7|(F&3072)>>7|(F&8192)>>8),t.data[(F&496)>>4]),t.cycles++;else if((F&65039)===33280)t.writeData(t.dataView.getUint16(30,!0),t.data[(F&496)>>4]),t.cycles++;else if((F&65039)===37377){let n=t.dataView.getUint16(30,!0);t.writeData(n,t.data[(F&496)>>4]),t.dataView.setUint16(30,n+1,!0),t.cycles++}else if((F&65039)===37378){let n=t.data[(F&496)>>4],e=t.dataView.getUint16(30,!0)-1;t.dataView.setUint16(30,e,!0),t.writeData(e,n),t.cycles++}else if((F&53768)===33280&&F&7|(F&3072)>>7|(F&8192)>>8)t.writeData(t.dataView.getUint16(30,!0)+(F&7|(F&3072)>>7|(F&8192)>>8),t.data[(F&496)>>4]),t.cycles++;else if((F&64512)===6144){let n=t.data[(F&496)>>4],e=t.data[F&15|(F&512)>>5],r=n-e;t.data[(F&496)>>4]=r;let E=t.data[95]&192;E|=r?0:2,E|=128&r?4:0,E|=(n^e)&(n^r)&128?8:0,E|=E>>2&1^E>>3&1?16:0,E|=e>n?1:0,E|=1&(~n&e|e&r|r&~n)?32:0,t.data[95]=E}else if((F&61440)===20480){let n=t.data[((F&240)>>4)+16],e=F&15|(F&3840)>>4,r=n-e;t.data[((F&240)>>4)+16]=r;let E=t.data[95]&192;E|=r?0:2,E|=128&r?4:0,E|=(n^e)&(n^r)&128?8:0,E|=E>>2&1^E>>3&1?16:0,E|=e>n?1:0,E|=1&(~n&e|e&r|r&~n)?32:0,t.data[95]=E}else if((F&65039)===37890){let n=(F&496)>>4,e=t.data[n];t.data[n]=(15&e)<<4|(240&e)>>>4}else if(F===38312)t.onWatchdogReset();else if((F&65039)===37380){let n=(F&496)>>4,e=t.data[n],r=t.data[t.dataView.getUint16(30,!0)];t.data[t.dataView.getUint16(30,!0)]=e,t.data[n]=r}}}}}t.pc=(t.pc+1)%t.progMem.length,t.cycles++}var G;(function(t){t[t.AVCC=0]="AVCC",t[t.AREF=1]="AREF",t[t.Internal1V1=2]="Internal1V1",t[t.Internal2V56=3]="Internal2V56",t[t.Reserved=4]="Reserved"})(G||(G={}));var M;(function(t){t[t.SingleEnded=0]="SingleEnded",t[t.Differential=1]="Differential",t[t.Constant=2]="Constant",t[t.Temperature=3]="Temperature"})(M||(M={}));var p9={0:{type:M.SingleEnded,channel:0},1:{type:M.SingleEnded,channel:1},2:{type:M.SingleEnded,channel:2},3:{type:M.SingleEnded,channel:3},4:{type:M.SingleEnded,channel:4},5:{type:M.SingleEnded,channel:5},6:{type:M.SingleEnded,channel:6},7:{type:M.SingleEnded,channel:7},8:{type:M.Temperature},14:{type:M.Constant,voltage:1.1},15:{type:M.Constant,voltage:0}},yF={type:M.Constant,voltage:0},_1={ADMUX:124,ADCSRA:122,ADCSRB:123,ADCL:120,ADCH:121,DIDR0:126,adcInterrupt:42,numChannels:8,muxInputMask:15,muxChannels:p9,adcReferences:[G.AREF,G.AVCC,G.Reserved,G.Internal1V1]},mF=7,bF=8,wF=16,f9=64,O1=128,SF=31,TF=32,RF=8,kF=8,vF=3,IF=6,N0=class{constructor(F,n){this.cpu=F,this.config=n,this.channelValues=new Array(this.config.numChannels),this.avcc=5,this.aref=5,this.onADCRead=e=>{var r;let E=0;switch(e.type){case M.Constant:E=e.voltage;break;case M.SingleEnded:E=(r=this.channelValues[e.channel])!==null&&r!==void 0?r:0;break;case M.Differential:E=e.gain*((this.channelValues[e.positiveChannel]||0)-(this.channelValues[e.negativeChannel]||0));break;case M.Temperature:E=.378125;break}let s=E/this.referenceVoltage*1024,i=Math.min(Math.max(Math.floor(s),0),1023);this.cpu.addClockEvent(()=>this.completeADCRead(i),this.sampleCycles)},this.converting=!1,this.conversionCycles=25,this.ADC={address:this.config.adcInterrupt,flagRegister:this.config.ADCSRA,flagMask:wF,enableRegister:this.config.ADCSRA,enableMask:bF},F.writeHooks[n.ADCSRA]=(e,r)=>{var E;if(e&O1&&!(r&O1)&&(this.conversionCycles=25),F.data[n.ADCSRA]=e,F.updateInterruptEnable(this.ADC,e),!this.converting&&e&f9){if(!(e&O1))return this.cpu.addClockEvent(()=>this.completeADCRead(0),this.sampleCycles),!0;let s=this.cpu.data[this.config.ADMUX]&SF;F.data[n.ADCSRB]&RF&&(s|=32),s&=n.muxInputMask;let i=(E=n.muxChannels[s])!==null&&E!==void 0?E:yF;return this.converting=!0,this.onADCRead(i),!0}}}completeADCRead(F){let{ADCL:n,ADCH:e,ADMUX:r,ADCSRA:E}=this.config;this.converting=!1,this.conversionCycles=13,this.cpu.data[r]&TF?(this.cpu.data[n]=F<<6&255,this.cpu.data[e]=F>>2):(this.cpu.data[n]=F&255,this.cpu.data[e]=F>>8&3),this.cpu.data[E]&=~f9,this.cpu.setInterruptFlag(this.ADC)}get prescaler(){let{ADCSRA:F}=this.config;switch(this.cpu.data[F]&mF){case 0:case 1:return 2;case 2:return 4;case 3:return 8;case 4:return 16;case 5:return 32;case 6:return 64;case 7:default:return 128}}get referenceVoltageType(){var F;let{ADMUX:n,adcReferences:e}=this.config,r=this.cpu.data[n]>>IF&vF;return e.length>4&&this.cpu.data[n]&kF&&(r|=4),(F=e[r])!==null&&F!==void 0?F:G.Reserved}get referenceVoltage(){switch(this.referenceVoltageType){case G.AVCC:return this.avcc;case G.AREF:return this.aref;case G.Internal1V1:return 1.1;case G.Internal2V56:return 2.56;default:return this.avcc}}get sampleCycles(){return this.conversionCycles*this.prescaler}};var PF=2,MF=4,UF=8,$F=16,OF=32,X8=PF|MF|UF|$F|OF;var u9={EICR:105,EIMSK:61,EIFR:60,index:0,iscOffset:0,interrupt:2},x9={EICR:105,EIMSK:61,EIFR:60,index:1,iscOffset:2,interrupt:4},g9={PCIE:0,PCICR:104,PCIFR:59,PCMSK:107,pinChangeInterrupt:6,mask:255,offset:0},y9={PCIE:1,PCICR:104,PCIFR:59,PCMSK:108,pinChangeInterrupt:8,mask:255,offset:0},m9={PCIE:2,PCICR:104,PCIFR:59,PCMSK:109,pinChangeInterrupt:10,mask:255,offset:0};var h0={PIN:35,DDR:36,PORT:37,pinChange:g9,externalInterrupts:[]},L1={PIN:38,DDR:39,PORT:40,pinChange:y9,externalInterrupts:[]},s0={PIN:41,DDR:42,PORT:43,pinChange:m9,externalInterrupts:[null,null,u9,x9]};var K;(function(t){t[t.Low=0]="Low",t[t.High=1]="High",t[t.Input=2]="Input",t[t.InputPullUp=3]="InputPullUp"})(K||(K={}));var b;(function(t){t[t.None=0]="None",t[t.Enable=1]="Enable",t[t.Set=2]="Set",t[t.Clear=3]="Clear",t[t.Toggle=4]="Toggle"})(b||(b={}));var c0;(function(t){t[t.LowLevel=0]="LowLevel",t[t.Change=1]="Change",t[t.FallingEdge=2]="FallingEdge",t[t.RisingEdge=3]="RisingEdge"})(c0||(c0={}));var W0=class{constructor(F,n){var e,r,E,s;this.cpu=F,this.portConfig=n,this.externalClockListeners=[],this.listeners=[],this.pinValue=0,this.overrideMask=255,this.overrideValue=0,this.lastValue=0,this.lastDdr=0,this.lastPin=0,this.openCollector=0,F.gpioPorts.add(this),F.gpioByPort[n.PORT]=this,F.writeHooks[n.DDR]=D=>{let c=F.data[n.PORT];return F.data[n.DDR]=D,this.writeGpio(c,D),this.updatePinRegister(D),!0},F.writeHooks[n.PORT]=D=>{let c=F.data[n.DDR];return F.data[n.PORT]=D,this.writeGpio(D,c),this.updatePinRegister(c),!0},F.writeHooks[n.PIN]=(D,c,p,T)=>{let R=F.data[n.PORT],h=F.data[n.DDR],u=R^D&T;return F.data[n.PORT]=u,this.writeGpio(u,h),this.updatePinRegister(h),!0};let{externalInterrupts:i}=n;this.externalInts=i.map(D=>D?{address:D.interrupt,flagRegister:D.EIFR,flagMask:1<<D.index,enableRegister:D.EIMSK,enableMask:1<<D.index}:null);let C=new Set(i.map(D=>D==null?void 0:D.EICR));for(let D of C)this.attachInterruptHook(D||0);let o=(r=(e=i.find(D=>D&&D.EIMSK))===null||e===void 0?void 0:e.EIMSK)!==null&&r!==void 0?r:0;this.attachInterruptHook(o,"mask");let B=(s=(E=i.find(D=>D&&D.EIFR))===null||E===void 0?void 0:E.EIFR)!==null&&s!==void 0?s:0;this.attachInterruptHook(B,"flag");let{pinChange:a}=n;if(this.PCINT=a?{address:a.pinChangeInterrupt,flagRegister:a.PCIFR,flagMask:1<<a.PCIE,enableRegister:a.PCICR,enableMask:1<<a.PCIE}:null,a){let{PCIFR:D,PCMSK:c}=a;F.writeHooks[D]=p=>{for(let T of this.cpu.gpioPorts){let{PCINT:R}=T;R&&F.clearInterruptByFlag(R,p)}return!0},F.writeHooks[c]=p=>{F.data[c]=p;for(let T of this.cpu.gpioPorts){let{PCINT:R}=T;R&&F.updateInterruptEnable(R,p)}return!0}}}addListener(F){this.listeners.push(F)}removeListener(F){this.listeners=this.listeners.filter(n=>n!==F)}pinState(F){let n=this.cpu.data[this.portConfig.DDR],e=this.cpu.data[this.portConfig.PORT],r=1<<F,E=e&r?K.InputPullUp:K.Input,s=this.openCollector&r?E:K.High;return n&r?this.lastValue&r?s:K.Low:E}setPin(F,n){let e=1<<F;this.pinValue&=~e,n&&(this.pinValue|=e),this.updatePinRegister(this.cpu.data[this.portConfig.DDR])}timerOverridePin(F,n){let{cpu:e,portConfig:r}=this,E=1<<F;if(n===b.None)this.overrideMask|=E,this.overrideValue&=~E;else switch(this.overrideMask&=~E,n){case b.Enable:this.overrideValue&=~E,this.overrideValue|=e.data[r.PORT]&E;break;case b.Set:this.overrideValue|=E;break;case b.Clear:this.overrideValue&=~E;break;case b.Toggle:this.overrideValue^=E;break}let s=e.data[r.DDR];this.writeGpio(e.data[r.PORT],s),this.updatePinRegister(s)}updatePinRegister(F){var n,e;let r=this.pinValue&~F|this.lastValue&F;if(this.cpu.data[this.portConfig.PIN]=r,this.lastPin!==r){for(let E=0;E<8;E++)if((r&1<<E)!==(this.lastPin&1<<E)){let s=!!(r&1<<E);this.toggleInterrupt(E,s),(e=(n=this.externalClockListeners)[E])===null||e===void 0||e.call(n,s)}this.lastPin=r}}toggleInterrupt(F,n){let{cpu:e,portConfig:r,externalInts:E,PCINT:s}=this,{externalInterrupts:i,pinChange:C}=r,o=i[F],B=E[F];if(B&&o){let{EIMSK:a,index:D,EICR:c,iscOffset:p}=o;if(e.data[a]&1<<D){let T=e.data[c]>>p&3,R=!1;switch(B.constant=!1,T){case c0.LowLevel:R=!n,B.constant=!0;break;case c0.Change:R=!0;break;case c0.FallingEdge:R=!n;break;case c0.RisingEdge:R=n;break}R?e.setInterruptFlag(B):B.constant&&e.clearInterrupt(B,!0)}}if(C&&s&&C.mask&1<<F){let{PCMSK:a}=C;e.data[a]&1<<F+C.offset&&e.setInterruptFlag(s)}}attachInterruptHook(F,n="other"){if(!F)return;let{cpu:e}=this;e.writeHooks[F]=r=>{n!=="flag"&&(e.data[F]=r);for(let E of e.gpioPorts){for(let s of E.externalInts)s&&n==="mask"&&e.updateInterruptEnable(s,r),s&&!s.constant&&n==="flag"&&e.clearInterruptByFlag(s,r);E.checkExternalInterrupts()}return!0}}checkExternalInterrupts(){let{cpu:F}=this,{externalInterrupts:n}=this.portConfig;for(let e=0;e<8;e++){let r=n[e];if(!r)continue;let E=!!(this.lastPin&1<<e),{EIFR:s,EIMSK:i,index:C,EICR:o,iscOffset:B,interrupt:a}=r;if(!(F.data[i]&1<<C)||E)continue;(F.data[o]>>B&3)===c0.LowLevel&&F.queueInterrupt({address:a,flagRegister:s,flagMask:1<<C,enableRegister:i,enableMask:1<<C,constant:!0})}}writeGpio(F,n){let e=(F&this.overrideMask|this.overrideValue)&n|F&~n,r=this.lastValue;if(e!==r||n!==this.lastDdr){this.lastValue=e,this.lastDdr=n;for(let E of this.listeners)E(e,r)}}};var S9={0:0,1:1,2:8,3:64,4:256,5:1024,6:0,7:0},V0;(function(t){t[t.FallingEdge=6]="FallingEdge",t[t.RisingEdge=7]="RisingEdge"})(V0||(V0={}));var W1={TOV:1,OCFA:2,OCFB:4,OCFC:0,TOIE:1,OCIEA:2,OCIEB:4,OCIEC:0},V1=Object.assign({bits:8,captureInterrupt:0,compAInterrupt:28,compBInterrupt:30,compCInterrupt:0,ovfInterrupt:32,TIFR:53,OCRA:71,OCRB:72,OCRC:0,ICR:0,TCNT:70,TCCRA:68,TCCRB:69,TCCRC:0,TIMSK:110,dividers:S9,compPortA:s0.PORT,compPinA:6,compPortB:s0.PORT,compPinB:5,compPortC:0,compPinC:0,externalClockPort:s0.PORT,externalClockPin:4},W1),H1=Object.assign({bits:16,captureInterrupt:20,compAInterrupt:22,compBInterrupt:24,compCInterrupt:0,ovfInterrupt:26,TIFR:54,OCRA:136,OCRB:138,OCRC:0,ICR:134,TCNT:132,TCCRA:128,TCCRB:129,TCCRC:130,TIMSK:111,dividers:S9,compPortA:h0.PORT,compPinA:1,compPortB:h0.PORT,compPinB:2,compPortC:0,compPinC:0,externalClockPort:s0.PORT,externalClockPin:5},W1),G1=Object.assign({bits:8,captureInterrupt:0,compAInterrupt:14,compBInterrupt:16,compCInterrupt:0,ovfInterrupt:18,TIFR:55,OCRA:179,OCRB:180,OCRC:0,ICR:0,TCNT:178,TCCRA:176,TCCRB:177,TCCRC:0,TIMSK:112,dividers:{0:0,1:1,2:8,3:32,4:64,5:128,6:256,7:1024},compPortA:h0.PORT,compPinA:3,compPortB:s0.PORT,compPinB:3,compPortC:0,compPinC:0,externalClockPort:0,externalClockPin:0},W1),m0;(function(t){t[t.Normal=0]="Normal",t[t.PWMPhaseCorrect=1]="PWMPhaseCorrect",t[t.CTC=2]="CTC",t[t.FastPWM=3]="FastPWM",t[t.PWMPhaseFrequencyCorrect=4]="PWMPhaseFrequencyCorrect",t[t.Reserved=5]="Reserved"})(m0||(m0={}));var w;(function(t){t[t.Max=0]="Max",t[t.Top=1]="Top",t[t.Bottom=2]="Bottom"})(w||(w={}));var x;(function(t){t[t.Immediate=0]="Immediate",t[t.Top=1]="Top",t[t.Bottom=2]="Bottom"})(x||(x={}));var i0=1,y0=2,d0=1,{Normal:q1,PWMPhaseCorrect:Z,CTC:s1,FastPWM:F0,Reserved:N1,PWMPhaseFrequencyCorrect:H0}=m0,_F=[[q1,255,x.Immediate,w.Max,0],[Z,255,x.Top,w.Bottom,0],[s1,i0,x.Immediate,w.Max,0],[F0,255,x.Bottom,w.Max,0],[N1,255,x.Immediate,w.Max,0],[Z,i0,x.Top,w.Bottom,d0],[N1,255,x.Immediate,w.Max,0],[F0,i0,x.Bottom,w.Top,d0]],LF=[[q1,65535,x.Immediate,w.Max,0],[Z,255,x.Top,w.Bottom,0],[Z,511,x.Top,w.Bottom,0],[Z,1023,x.Top,w.Bottom,0],[s1,i0,x.Immediate,w.Max,0],[F0,255,x.Bottom,w.Top,0],[F0,511,x.Bottom,w.Top,0],[F0,1023,x.Bottom,w.Top,0],[H0,y0,x.Bottom,w.Bottom,0],[H0,i0,x.Bottom,w.Bottom,d0],[Z,y0,x.Top,w.Bottom,0],[Z,i0,x.Top,w.Bottom,d0],[s1,y0,x.Immediate,w.Max,0],[N1,65535,x.Immediate,w.Max,0],[F0,y0,x.Bottom,w.Top,d0],[F0,i0,x.Bottom,w.Top,d0]];function NF(t){switch(t){case 1:return b.Toggle;case 2:return b.Clear;case 3:return b.Set;default:return b.Enable}}var b9=128,w9=64,WF=32,f0=class{constructor(F,n){if(this.cpu=F,this.config=n,this.MAX=this.config.bits===16?65535:255,this.lastCycle=0,this.ocrA=0,this.nextOcrA=0,this.ocrB=0,this.nextOcrB=0,this.hasOCRC=this.config.OCRC>0,this.ocrC=0,this.nextOcrC=0,this.ocrUpdateMode=x.Immediate,this.tovUpdateMode=w.Max,this.icr=0,this.tcnt=0,this.tcntNext=0,this.tcntUpdated=!1,this.updateDivider=!1,this.countingUp=!0,this.divider=0,this.externalClockRisingEdge=!1,this.highByteTemp=0,this.OVF={address:this.config.ovfInterrupt,flagRegister:this.config.TIFR,flagMask:this.config.TOV,enableRegister:this.config.TIMSK,enableMask:this.config.TOIE},this.OCFA={address:this.config.compAInterrupt,flagRegister:this.config.TIFR,flagMask:this.config.OCFA,enableRegister:this.config.TIMSK,enableMask:this.config.OCIEA},this.OCFB={address:this.config.compBInterrupt,flagRegister:this.config.TIFR,flagMask:this.config.OCFB,enableRegister:this.config.TIMSK,enableMask:this.config.OCIEB},this.OCFC={address:this.config.compCInterrupt,flagRegister:this.config.TIFR,flagMask:this.config.OCFC,enableRegister:this.config.TIMSK,enableMask:this.config.OCIEC},this.count=(e=!0,r=!1)=>{let{divider:E,lastCycle:s,cpu:i}=this,{cycles:C}=i,o=C-s;if(E&&o>=E||r){let B=r?1:Math.floor(o/E);this.lastCycle+=B*E;let a=this.tcnt,{timerMode:D,TOP:c}=this,p=D===Z||D===H0,T=p?this.phasePwmCount(a,B):(a+B)%(c+1),R=a+B>c;if(this.tcntUpdated||(this.tcnt=T,p||this.timerUpdated(T,a)),!p){if(D===F0&&R){let{compA:h,compB:u}=this;h&&this.updateCompPin(h,"A",!0),u&&this.updateCompPin(u,"B",!0)}this.ocrUpdateMode==x.Bottom&&R&&(this.ocrA=this.nextOcrA,this.ocrB=this.nextOcrB,this.ocrC=this.nextOcrC),R&&(this.tovUpdateMode==w.Top||c===this.MAX)&&i.setInterruptFlag(this.OVF)}}if(this.tcntUpdated&&(this.tcnt=this.tcntNext,this.tcntUpdated=!1,(this.tcnt===0&&this.ocrUpdateMode===x.Bottom||this.tcnt===this.TOP&&this.ocrUpdateMode===x.Top)&&(this.ocrA=this.nextOcrA,this.ocrB=this.nextOcrB,this.ocrC=this.nextOcrC)),this.updateDivider){let{CS:B}=this,{externalClockPin:a}=this.config,D=this.config.dividers[B];this.lastCycle=D?this.cpu.cycles:0,this.updateDivider=!1,this.divider=D,this.config.externalClockPort&&!this.externalClockPort&&(this.externalClockPort=this.cpu.gpioByPort[this.config.externalClockPort]),this.externalClockPort&&(this.externalClockPort.externalClockListeners[a]=null),D?i.addClockEvent(this.count,this.lastCycle+D-i.cycles):this.externalClockPort&&(B===V0.FallingEdge||B===V0.RisingEdge)&&(this.externalClockPort.externalClockListeners[a]=this.externalClockCallback,this.externalClockRisingEdge=B===V0.RisingEdge);return}e&&E&&i.addClockEvent(this.count,this.lastCycle+E-i.cycles)},this.externalClockCallback=e=>{e===this.externalClockRisingEdge&&this.count(!1,!0)},this.updateWGMConfig(),this.cpu.readHooks[n.TCNT]=e=>(this.count(!1),this.config.bits===16&&(this.cpu.data[e+1]=this.tcnt>>8),this.cpu.data[e]=this.tcnt&255),this.cpu.writeHooks[n.TCNT]=e=>{this.tcntNext=this.highByteTemp<<8|e,this.countingUp=!0,this.tcntUpdated=!0,this.cpu.updateClockEvent(this.count,0),this.divider&&this.timerUpdated(this.tcntNext,this.tcntNext)},this.cpu.writeHooks[n.OCRA]=e=>{this.nextOcrA=this.highByteTemp<<8|e,this.ocrUpdateMode===x.Immediate&&(this.ocrA=this.nextOcrA)},this.cpu.writeHooks[n.OCRB]=e=>{this.nextOcrB=this.highByteTemp<<8|e,this.ocrUpdateMode===x.Immediate&&(this.ocrB=this.nextOcrB)},this.hasOCRC&&(this.cpu.writeHooks[n.OCRC]=e=>{this.nextOcrC=this.highByteTemp<<8|e,this.ocrUpdateMode===x.Immediate&&(this.ocrC=this.nextOcrC)}),this.config.bits===16){this.cpu.writeHooks[n.ICR]=E=>{this.icr=this.highByteTemp<<8|E};let e=E=>{this.highByteTemp=E},r=(E,s,i)=>(this.highByteTemp=E&this.ocrMask>>8,F.data[i]=this.highByteTemp,!0);this.cpu.writeHooks[n.TCNT+1]=e,this.cpu.writeHooks[n.OCRA+1]=r,this.cpu.writeHooks[n.OCRB+1]=r,this.hasOCRC&&(this.cpu.writeHooks[n.OCRC+1]=r),this.cpu.writeHooks[n.ICR+1]=e}F.writeHooks[n.TCCRA]=e=>(this.cpu.data[n.TCCRA]=e,this.updateWGMConfig(),!0),F.writeHooks[n.TCCRB]=e=>(n.TCCRC||(this.checkForceCompare(e),e&=~(b9|w9)),this.cpu.data[n.TCCRB]=e,this.updateDivider=!0,this.cpu.clearClockEvent(this.count),this.cpu.addClockEvent(this.count,0),this.updateWGMConfig(),!0),n.TCCRC&&(F.writeHooks[n.TCCRC]=e=>{this.checkForceCompare(e)}),F.writeHooks[n.TIFR]=e=>(this.cpu.data[n.TIFR]=e,this.cpu.clearInterruptByFlag(this.OVF,e),this.cpu.clearInterruptByFlag(this.OCFA,e),this.cpu.clearInterruptByFlag(this.OCFB,e),!0),F.writeHooks[n.TIMSK]=e=>{this.cpu.updateInterruptEnable(this.OVF,e),this.cpu.updateInterruptEnable(this.OCFA,e),this.cpu.updateInterruptEnable(this.OCFB,e)}}reset(){this.divider=0,this.lastCycle=0,this.ocrA=0,this.nextOcrA=0,this.ocrB=0,this.nextOcrB=0,this.ocrC=0,this.nextOcrC=0,this.icr=0,this.tcnt=0,this.tcntNext=0,this.tcntUpdated=!1,this.countingUp=!1,this.updateDivider=!0}get TCCRA(){return this.cpu.data[this.config.TCCRA]}get TCCRB(){return this.cpu.data[this.config.TCCRB]}get TIMSK(){return this.cpu.data[this.config.TIMSK]}get CS(){return this.TCCRB&7}get WGM(){let F=this.config.bits===16?24:8;return(this.TCCRB&F)>>1|this.TCCRA&3}get TOP(){switch(this.topValue){case i0:return this.ocrA;case y0:return this.icr;default:return this.topValue}}get ocrMask(){switch(this.topValue){case i0:case y0:return 65535;default:return this.topValue}}get debugTCNT(){return this.tcnt}updateWGMConfig(){let{config:F,WGM:n}=this,e=F.bits===16?LF:_F,r=this.cpu.data[F.TCCRA],[E,s,i,C,o]=e[n];this.timerMode=E,this.topValue=s,this.ocrUpdateMode=i,this.tovUpdateMode=C;let B=E===F0||E===Z||E===H0,a=this.compA;this.compA=r>>6&3,this.compA===1&&B&&!(o&d0)&&(this.compA=0),!!a!=!!this.compA&&this.updateCompA(this.compA?b.Enable:b.None);let D=this.compB;if(this.compB=r>>4&3,this.compB===1&&B&&(this.compB=0),!!D!=!!this.compB&&this.updateCompB(this.compB?b.Enable:b.None),this.hasOCRC){let c=this.compC;this.compC=r>>2&3,this.compC===1&&B&&(this.compC=0),!!c!=!!this.compC&&this.updateCompC(this.compC?b.Enable:b.None)}}phasePwmCount(F,n){let{ocrA:e,ocrB:r,ocrC:E,hasOCRC:s,TOP:i,MAX:C,tcntUpdated:o}=this;for(!F&&!i&&(n=0,this.ocrUpdateMode===x.Top&&(this.ocrA=this.nextOcrA,this.ocrB=this.nextOcrB,this.ocrC=this.nextOcrC));n>0;)this.countingUp?(F++,F===i&&!o&&(this.countingUp=!1,this.ocrUpdateMode===x.Top&&(this.ocrA=this.nextOcrA,this.ocrB=this.nextOcrB,this.ocrC=this.nextOcrC))):(F--,!F&&!o&&(this.countingUp=!0,this.cpu.setInterruptFlag(this.OVF),this.ocrUpdateMode===x.Bottom&&(this.ocrA=this.nextOcrA,this.ocrB=this.nextOcrB,this.ocrC=this.nextOcrC))),o||(F===e&&(this.cpu.setInterruptFlag(this.OCFA),this.compA&&this.updateCompPin(this.compA,"A")),F===r&&(this.cpu.setInterruptFlag(this.OCFB),this.compB&&this.updateCompPin(this.compB,"B")),s&&F===E&&(this.cpu.setInterruptFlag(this.OCFC),this.compC&&this.updateCompPin(this.compC,"C"))),n--;return F&C}timerUpdated(F,n){let{ocrA:e,ocrB:r,ocrC:E,hasOCRC:s}=this,i=n>F;((n<e||i)&&F>=e||n<e&&i)&&(this.cpu.setInterruptFlag(this.OCFA),this.compA&&this.updateCompPin(this.compA,"A")),((n<r||i)&&F>=r||n<r&&i)&&(this.cpu.setInterruptFlag(this.OCFB),this.compB&&this.updateCompPin(this.compB,"B")),s&&((n<E||i)&&F>=E||n<E&&i)&&(this.cpu.setInterruptFlag(this.OCFC),this.compC&&this.updateCompPin(this.compC,"C"))}checkForceCompare(F){this.timerMode==m0.FastPWM||this.timerMode==m0.PWMPhaseCorrect||this.timerMode==m0.PWMPhaseFrequencyCorrect||(F&b9&&this.updateCompPin(this.compA,"A"),F&w9&&this.updateCompPin(this.compB,"B"),this.config.compPortC&&F&WF&&this.updateCompPin(this.compC,"C"))}updateCompPin(F,n,e=!1){let r=b.None,E=F===3,s=this.countingUp===E;switch(this.timerMode){case q1:case s1:r=NF(F);break;case F0:F===1?r=e?b.None:b.Toggle:r=E!==e?b.Set:b.Clear;break;case Z:case H0:F===1?r=b.Toggle:r=s?b.Set:b.Clear;break}r!==b.None&&(n==="A"?this.updateCompA(r):n==="B"?this.updateCompB(r):this.updateCompC(r))}updateCompA(F){let{compPortA:n,compPinA:e}=this.config,r=this.cpu.gpioByPort[n];r==null||r.timerOverridePin(e,F)}updateCompB(F){let{compPortB:n,compPinB:e}=this.config,r=this.cpu.gpioByPort[n];r==null||r.timerOverridePin(e,F)}updateCompC(F){let{compPortC:n,compPinC:e}=this.config,r=this.cpu.gpioByPort[n];r==null||r.timerOverridePin(e,F)}};var T9={twiInterrupt:48,TWBR:184,TWSR:185,TWAR:186,TWDR:187,TWCR:188,TWAMR:189},z1=class{constructor(F){this.twi=F}start(){this.twi.completeStart()}stop(){this.twi.completeStop()}connectToSlave(){this.twi.completeConnect(!1)}writeByte(){this.twi.completeWrite(!1)}readByte(){this.twi.completeRead(255)}},i1=class{constructor(F,n,e){this.cpu=F,this.config=n,this.freqHz=e,this.eventHandler=new z1(this),this.busy=!1,this.TWI={address:this.config.twiInterrupt,flagRegister:this.config.TWCR,flagMask:128,enableRegister:this.config.TWCR,enableMask:1},this.updateStatus(248),this.cpu.writeHooks[n.TWCR]=r=>{this.cpu.data[n.TWCR]=r;let E=r&128;this.cpu.clearInterruptByFlag(this.TWI,r),this.cpu.updateInterruptEnable(this.TWI,r);let{status:s}=this;if(E&&r&4&&!this.busy){let i=this.cpu.data[this.config.TWDR];return this.cpu.addClockEvent(()=>{if(r&32)this.busy=!0,this.eventHandler.start(s!==248);else if(r&16)this.busy=!0,this.eventHandler.stop();else if(s===8||s===16)this.busy=!0,this.eventHandler.connectToSlave(i>>1,!(i&1));else if(s===24||s===40)this.busy=!0,this.eventHandler.writeByte(i);else if(s===64||s===80){this.busy=!0;let C=!!(r&64);this.eventHandler.readByte(C)}},0),!0}}}get prescaler(){switch(this.cpu.data[this.config.TWSR]&3){case 0:return 1;case 1:return 4;case 2:return 16;case 3:return 64}throw new Error("Invalid prescaler value!")}get sclFrequency(){return this.freqHz/(16+2*this.cpu.data[this.config.TWBR]*this.prescaler)}completeStart(){this.busy=!1,this.updateStatus(this.status===248?8:16)}completeStop(){this.busy=!1,this.cpu.data[this.config.TWCR]&=-17,this.updateStatus(248)}completeConnect(F){this.busy=!1,this.cpu.data[this.config.TWDR]&1?this.updateStatus(F?64:72):this.updateStatus(F?24:32)}completeWrite(F){this.busy=!1,this.updateStatus(F?40:48)}completeRead(F){this.busy=!1;let n=!!(this.cpu.data[this.config.TWCR]&64);this.cpu.data[this.config.TWDR]=F,this.updateStatus(n?80:88)}get status(){return this.cpu.data[this.config.TWSR]&248}updateStatus(F){let{TWSR:n}=this.config;this.cpu.data[n]=this.cpu.data[n]&-249|F,this.cpu.setInterruptFlag(this.TWI)}};var j1={rxCompleteInterrupt:36,dataRegisterEmptyInterrupt:38,txCompleteInterrupt:40,UCSRA:192,UCSRB:193,UCSRC:194,UBRRL:196,UBRRH:197,UDR:198},VF=128,HF=64,R9=32;var K1=2,GF=1,k9=K1,qF=128,zF=64,KF=32,C1=16,o1=8,M9=4;var v9=M9|C1|o1;var jF=32,XF=16,YF=8,I9=4,P9=2;var QF={5:31,6:63,7:127,8:255,9:255},G0=class{constructor(F,n,e){this.cpu=F,this.config=n,this.freqHz=e,this.onByteTransmit=null,this.onLineTransmit=null,this.onRxComplete=null,this.onConfigurationChange=null,this.rxBusyValue=!1,this.rxByte=0,this.lineBuffer="",this.RXC={address:this.config.rxCompleteInterrupt,flagRegister:this.config.UCSRA,flagMask:VF,enableRegister:this.config.UCSRB,enableMask:qF,constant:!0},this.UDRE={address:this.config.dataRegisterEmptyInterrupt,flagRegister:this.config.UCSRA,flagMask:R9,enableRegister:this.config.UCSRB,enableMask:KF},this.TXC={address:this.config.txCompleteInterrupt,flagRegister:this.config.UCSRA,flagMask:HF,enableRegister:this.config.UCSRB,enableMask:zF},this.reset(),this.cpu.writeHooks[n.UCSRA]=(r,E)=>{var s;return F.data[n.UCSRA]=r&(GF|K1),F.clearInterruptByFlag(this.TXC,r),(r&k9)!==(E&k9)&&((s=this.onConfigurationChange)===null||s===void 0||s.call(this)),!0},this.cpu.writeHooks[n.UCSRB]=(r,E)=>{var s;return F.updateInterruptEnable(this.RXC,r),F.updateInterruptEnable(this.UDRE,r),F.updateInterruptEnable(this.TXC,r),r&C1&&E&C1&&F.clearInterrupt(this.RXC),r&o1&&!(E&o1)&&F.setInterruptFlag(this.UDRE),F.data[n.UCSRB]=r,(r&v9)!==(E&v9)&&((s=this.onConfigurationChange)===null||s===void 0||s.call(this)),!0},this.cpu.writeHooks[n.UCSRC]=r=>{var E;return F.data[n.UCSRC]=r,(E=this.onConfigurationChange)===null||E===void 0||E.call(this),!0},this.cpu.readHooks[n.UDR]=()=>{var r;let E=(r=QF[this.bitsPerChar])!==null&&r!==void 0?r:255,s=this.rxByte&E;return this.rxByte=0,this.cpu.clearInterrupt(this.RXC),s},this.cpu.writeHooks[n.UDR]=r=>{if(this.onByteTransmit&&this.onByteTransmit(r),this.onLineTransmit){let E=String.fromCharCode(r);E===`
+`?(this.onLineTransmit(this.lineBuffer),this.lineBuffer=""):this.lineBuffer+=E}this.cpu.addClockEvent(()=>{F.setInterruptFlag(this.UDRE),F.setInterruptFlag(this.TXC)},this.cyclesPerChar),this.cpu.clearInterrupt(this.TXC),this.cpu.clearInterrupt(this.UDRE)},this.cpu.writeHooks[n.UBRRH]=r=>{var E;return this.cpu.data[n.UBRRH]=r,(E=this.onConfigurationChange)===null||E===void 0||E.call(this),!0},this.cpu.writeHooks[n.UBRRL]=r=>{var E;return this.cpu.data[n.UBRRL]=r,(E=this.onConfigurationChange)===null||E===void 0||E.call(this),!0}}reset(){this.cpu.data[this.config.UCSRA]=R9,this.cpu.data[this.config.UCSRB]=0,this.cpu.data[this.config.UCSRC]=I9|P9,this.rxBusyValue=!1,this.rxByte=0,this.lineBuffer=""}get rxBusy(){return this.rxBusyValue}writeByte(F,n=!1){var e;let{cpu:r}=this;if(this.rxBusyValue||!this.rxEnable)return!1;if(n)this.rxByte=F,r.setInterruptFlag(this.RXC),(e=this.onRxComplete)===null||e===void 0||e.call(this);else return this.rxBusyValue=!0,r.addClockEvent(()=>{this.rxBusyValue=!1,this.writeByte(F,!0)},this.cyclesPerChar),!0}get cyclesPerChar(){let F=1+this.bitsPerChar+this.stopBits+(this.parityEnabled?1:0);return(this.UBRR+1)*this.multiplier*F}get UBRR(){let{UBRRH:F,UBRRL:n}=this.config;return this.cpu.data[F]<<8|this.cpu.data[n]}get multiplier(){return this.cpu.data[this.config.UCSRA]&K1?8:16}get rxEnable(){return!!(this.cpu.data[this.config.UCSRB]&C1)}get txEnable(){return!!(this.cpu.data[this.config.UCSRB]&o1)}get baudRate(){return Math.floor(this.freqHz/(this.multiplier*(1+this.UBRR)))}get bitsPerChar(){switch((this.cpu.data[this.config.UCSRC]&(I9|P9))>>1|this.cpu.data[this.config.UCSRB]&M9){case 0:return 5;case 1:return 6;case 2:return 7;case 3:return 8;default:case 7:return 9}}get stopBits(){return this.cpu.data[this.config.UCSRC]&YF?2:1}get parityEnabled(){return!!(this.cpu.data[this.config.UCSRC]&jF)}get parityOdd(){return!!(this.cpu.data[this.config.UCSRC]&XF)}};var b0=16e6;function B1(t){let F=new Uint8Array(32768).fill(255),n=0,e=0,r=!1,E=t.split(/\r?\n/);for(let s=0;s<E.length;s++){let i=E[s].trim();if(!i)continue;if(i[0]!==":")throw new Error(`HEX line ${s+1}: expected ':'`);let C=[];for(let D=1;D+1<i.length;D+=2)C.push(parseInt(i.substr(D,2),16));if(C.some(D=>Number.isNaN(D)))throw new Error(`HEX line ${s+1}: invalid characters`);let o=C[0];if(C.length!==o+5)throw new Error(`HEX line ${s+1}: wrong length`);if(C.reduce((D,c)=>D+c,0)&255)throw new Error(`HEX line ${s+1}: checksum mismatch`);let B=C[1]<<8|C[2],a=C[3];if(a===0)for(let D=0;D<o;D++){let c=n+B+D;if(c>=F.length)throw new Error("HEX file is larger than the ATmega328P flash (32 KB)");F[c]=C[4+D],e=Math.max(e,c+1)}else if(a===1){r=!0;break}else a===2?n=(C[4]<<8|C[5])<<4:a===4&&(n=(C[4]<<8|C[5])<<16)}if(!r)throw new Error("HEX file has no end-of-file record");if(!e)throw new Error("HEX file is empty");return F}var JF=[{cfg:s0,base:0,n:8},{cfg:h0,base:8,n:6},{cfg:L1,base:14,n:6}],a1=class{constructor(F,n,e,{onSerial:r,i2c:E}={}){this.board=n,this.circuit=e,this.onSerial=r||(()=>{});let s=B1(F),i=new Uint16Array(s.buffer.slice(0)),C=this.cpu=new _0(i);this.timers=[new f0(C,V1),new f0(C,H1),new f0(C,G1)],this.adc=new N0(C,_1),this.usart=new G0(C,j1,b0),this.usart.onByteTransmit=B=>this.onSerial(String.fromCharCode(B)),this.twi=new i1(C,T9,b0);let o=this.twi;this.twi.eventHandler={addr:-1,start(){o.completeStart()},stop(){o.completeStop()},connectToSlave:(B,a)=>{let D=!!(E&&a&&E.has(B));this.twi.eventHandler.addr=D?B:-1,D&&E.start(B),o.completeConnect(D)},writeByte:B=>{let a=this.twi.eventHandler.addr;a>=0&&E.byte(a,B),o.completeWrite(a>=0)},readByte:()=>{o.completeRead(255)}},this.i2c=E,this.rx=[],this.stat=Array.from({length:22},()=>({level:!1,last:0,high:0,rise:0,edges:0,fwin:0})),this.ports=JF.map(B=>({...B,port:new W0(C,B.cfg)}));for(let B of this.ports)B.port.addListener(()=>this.pinsChanged(B));this.winStart=0,this.events=[],this.evMin=1/0,n.reset()}refreshInputs(){let{board:F,circuit:n}=this;for(let e of this.ports)for(let r=0;r<e.n;r++){let E=e.base+r;if(F.mode[E]!==1){let s="uno."+(E<14?"D"+E:"A"+(E-14));e.port.setPin(r,n.voltage(F,s)>2.5)}}}pinsChanged(F){let n=this.cpu.cycles,e=!1;for(let r=0;r<F.n;r++){let E=F.base+r,s=F.port.pinState(r),i=this.stat[E],C=s===K.Input?0:s===K.InputPullUp?2:1,o=this.board.mode[E],B=o===1&&!i.level;this.board.setMode(E,C),B&&C!==1&&this.board.onRelease&&this.board.onRelease(E,n);let a=s===K.High;if(C===1&&a!==i.level){i.level&&(i.high+=n-i.last),i.last=n,i.level=a,this.board.writeLevel(E,a,n),e=!0;let D=this.board.neoDec&&this.board.neoDec[E];if(D)for(let c of D)c.edge(a,n);if(a)i.rise=n,i.edges++;else if(i.rise){let c=(n-i.rise)/(b0/1e6);c>300&&c<2800&&(this.board.pulseUs[E]=c)}}else C!==1&&i.level&&(i.high+=n-i.last,i.last=n,i.level=!1);o!==C&&(e=!0)}if(e&&this.board.liveInputs&&!this._refreshing){this._refreshing=!0;try{this.refreshInputs()}finally{this._refreshing=!1}}}schedule(F,n){let e=this.cpu.cycles+F;this.events.push({at:e,fn:n}),this.evMin=Math.min(this.evMin,e)}runEvents(){let F=this.cpu.cycles,n=this.events.filter(e=>e.at<=F).sort((e,r)=>e.at-r.at);this.events=this.events.filter(e=>e.at>F),this.evMin=this.events.reduce((e,r)=>Math.min(e,r.at),1/0);for(let e of n)e.fn()}forcePin(F,n){if(this.board.mode[F]!==1)for(let e of this.ports)F>=e.base&&F<e.base+e.n&&e.port.setPin(F-e.base,!!n)}sendSerial(F){for(let n of F)this.rx.push(n.charCodeAt(0))}step(F){let{cpu:n,board:e,circuit:r}=this;this.refreshInputs();for(let o=0;o<8;o++)this.adc.channelValues[o]=r.voltage(e,"uno.A"+o);for(;this.rx.length&&!this.usart.rxBusy&&this.usart.writeByte(this.rx[0])!==!1;)this.rx.shift();let E=n.cycles,s=E+Math.round(F*(b0/1e3)),i=this.winStart||E;for(let o of this.stat)o.high=0,o.last=E;for(let o of this.ports)this.pinsChanged(o);for(let o of this.stat)o.high=0,o.last=E;for(;n.cycles<s;)$1(n),n.tick(),n.cycles>=this.evMin&&this.runEvents();if(e.neoDec)for(let o in e.neoDec)for(let B of e.neoDec[o])B.flush(n.cycles);let C=n.cycles-E||1;for(let o=0;o<22;o++){let B=this.stat[o];if(B.level&&(B.high+=n.cycles-B.last,B.last=n.cycles),e.mode[o]===1){let a=Math.round(B.high/C*100)/100;e.setDuty(o,a)}if(B.fwin+=C,B.fwin>b0*.08){let a=Math.round(B.edges/(B.fwin/b0));e.freq[o]=B.edges>=3?a:0,B.edges=0,B.fwin=0}}this.winStart=n.cycles,e.dirty=!0}};var D1=class{constructor(F=16,n=2){this.cols=F,this.rows=n,this.reset()}reset(){this.ddram=new Array(128).fill(32),this.cgram=new Array(64).fill(0),this.addr=0,this.inCg=!1,this.inc=1,this.shift=0,this.displayOn=!0,this.cursorOn=!1,this.blinkOn=!1,this.fourBit=!1,this.hi=null,this.lines=2,this.dirty=!0}nibble(F,n){if(n&=15,!this.fourBit){!F&&n===2&&(this.fourBit=!0,this.hi=null);return}if(this.hi===null){this.hi=n;return}let e=this.hi<<4|n;this.hi=null,this.byte(F,e)}byte(F,n){if(this.dirty=!0,F){this.inCg?(this.cgram[this.addr&63]=n,this.addr=this.addr+this.inc&63):(this.ddram[this.addr&127]=n,this.addr=this.addr+this.inc&127);return}if(n===1)this.ddram.fill(32),this.addr=0,this.inCg=!1,this.inc=1,this.shift=0;else if(n===2)this.addr=0,this.inCg=!1,this.shift=0;else if((n&252)===4)this.inc=n&2?1:-1;else if((n&248)===8)this.displayOn=!!(n&4),this.cursorOn=!!(n&2),this.blinkOn=!!(n&1);else if((n&240)===16){let e=n&4;n&8?this.shift+=e?1:-1:this.addr=this.addr+(e?1:-1)&127}else(n&224)===32?this.lines=n&8?2:1:(n&192)===64?(this.inCg=!0,this.addr=n&63):n&128&&(this.inCg=!1,this.addr=n&127)}text(){let F=[];for(let n=0;n<this.rows;n++){let e="",r=this.lines===1||n===0?0:64;for(let E=0;E<this.cols;E++){let s=r+((E-this.shift)%40+40)%40&127,i=this.ddram[s];e+=this.displayOn?i>=32&&i<127?String.fromCharCode(i):i<8?"\u25A0":"?":" "}F.push(e)}return F}},U9=["RS","E","D4","D5","D6","D7"];var ZF=16,$9=30*ZF,F8=9,A1=class{constructor(F){this.onFrame=F,this.reset()}reset(){this.bytes=[],this.cur=0,this.nb=0,this.rise=0,this.lastFall=0,this.pending=!1}edge(F,n){F?(this.pending&&n-this.lastFall>$9&&this.commit(),this.rise=n):(this.lastFall=n,this.pending=!0,this.cur=this.cur<<1|(n-this.rise>F8?1:0),++this.nb===8&&(this.bytes.push(this.cur&255),this.cur=0,this.nb=0))}flush(F){this.pending&&F-this.lastFall>$9&&this.commit()}commit(){let F=[];for(let n=0;n+2<this.bytes.length;n+=3)F.push([this.bytes[n+1],this.bytes[n],this.bytes[n+2]]);this.bytes=[],this.cur=0,this.nb=0,this.pending=!1,F.length&&this.onFrame(F)}};function O9(t){return t=+t,!(t>0)||t>400?null:Math.round(Math.max(t,2)*58.3)}function _9(t,F,n=22){let e;if(n===11)e=[Math.round(Math.min(100,Math.max(0,F))),0,Math.round(Math.min(50,Math.max(0,t))),0];else{let s=Math.round(Math.min(100,Math.max(0,F))*10),i=Math.round(Math.abs(t)*10)|(t<0?32768:0);e=[s>>8,s&255,i>>8,i&255]}e.push(e[0]+e[1]+e[2]+e[3]&255);let r=[[60,1],[140,0]],E=220;for(let s of e)for(let i=7;i>=0;i--)r.push([E,1],[E+50,0]),E+=50+(s>>i&1?70:26);return r.push([E,1],[E+50,0]),r}var l1=class{constructor(F=128,n=64){this.w=F,this.h=n,this.reset()}reset(){this.gddram=new Uint8Array(this.w*(this.h/8)),this.on=!1,this.invert=!1,this.allOn=!1,this.contrast=127,this.remap=!1,this.comDec=!1,this.mode=2,this.col=0,this.page=0,this.colStart=0,this.colEnd=this.w-1,this.pageStart=0,this.pageEnd=this.h/8-1,this.ctl=null,this.isData=!1,this.co=!1,this.args=[],this.need=0,this.op=0,this.version=0,this.frames=0,this.bytes=0}start(){this.ctl=null}stop(){this.ctl=null}i2cByte(F){if(F&=255,this.bytes++,this.ctl===null){this.ctl=F,this.isData=!!(F&64),this.co=!!(F&128);return}this.isData?this.data(F):this.cmd(F),this.co&&(this.ctl=null)}data(F){this.gddram[this.page*this.w+this.col]=F,this.version++,this.mode===1?++this.page>this.pageEnd&&(this.page=this.pageStart,++this.col>this.colEnd&&(this.col=this.colStart)):this.mode===0?++this.col>this.colEnd&&(this.col=this.colStart,++this.page>this.pageEnd&&(this.page=this.pageStart,this.frames++)):this.col=(this.col+1)%this.w}cmd(F){if(this.need>0){this.args.push(F),--this.need===0&&this.apply(this.op,this.args);return}let n={129:1,168:1,211:1,141:1,213:1,217:1,218:1,219:1,32:1,33:2,34:2,163:2,38:6,39:6,41:5,42:5}[F];if(n){this.op=F,this.need=n,this.args=[];return}F===174?(this.on=!1,this.version++):F===175?(this.on=!0,this.version++):F===166?(this.invert=!1,this.version++):F===167?(this.invert=!0,this.version++):F===164?(this.allOn=!1,this.version++):F===165?(this.allOn=!0,this.version++):F===160?(this.remap=!1,this.version++):F===161?(this.remap=!0,this.version++):F===192?(this.comDec=!1,this.version++):F===200?(this.comDec=!0,this.version++):F<16?this.col=this.col&240|F&15:F<32?this.col=this.col&15|(F&15)<<4:F>=176&&F<=183&&(this.page=F&7)}apply(F,n){F===129?this.contrast=n[0]:F===32?this.mode=n[0]&3:F===33?(this.colStart=n[0]&127,this.colEnd=n[1]&127,this.col=this.colStart):F===34&&(this.pageStart=n[0]&7,this.pageEnd=n[1]&7,this.page=this.pageStart),this.version++}loadLinear(F){this.gddram.fill(0);for(let n=0;n<this.h;n++)for(let e=0;e<this.w;e++)F[n*this.w+e]&&(this.gddram[(n>>3)*this.w+e]|=1<<(n&7));this.on=!0,this.remap=!0,this.comDec=!0,this.version++,this.frames++}pixels(){let F=new Uint8Array(this.w*this.h);if(!this.on)return F;for(let n=0;n<this.h;n++)for(let e=0;e<this.w;e++){let r=this.remap?e:this.w-1-e,E=this.comDec?n:this.h-1-n,s=this.allOn?1:this.gddram[(E>>3)*this.w+r]>>(E&7)&1;this.invert&&(s^=1),F[n*this.w+e]=s}return F}ascii(F=0,n=0,e=this.w,r=this.h){let E=this.pixels(),s=[];for(let i=n;i<n+r;i++){let C="";for(let o=F;o<F+e;o++)C+=E[i*this.w+o]?"#":".";s.push(C)}return s.join(`
+`)}},c1=class{constructor(){this.sr=0,this.q=0}clock(F){this.sr=(this.sr<<1|(F?1:0))&255}latch(){this.q=this.sr}get q7s(){return this.sr>>7&1}},t8={1:0,3:1,2:2,6:3,4:4,12:5,8:6,9:7},n8=4096,h1=class{constructor(){this.phase=null,this.pos=0}update(F){let n=t8[F&15];if(n!==void 0){if(this.phase!==null){let e=(n-this.phase+8)%8;e>4&&(e-=8),e!==4&&(this.pos+=e)}this.phase=n}}get degrees(){return this.pos*360/n8}};var d1=class{constructor(){this.board=new F1,this.circuit=new n1,this.parts=[],this.wires=[],this.running=!1,this.engine=null,this.time=0,this.onSerial=()=>{},this.error=null,this.speed=1,this.lcds=new Map,this.neos=new Map,this.sonars=[],this.dhts=[],this.oleds=new Map,this.srs=[],this.steppers=new Map}setCircuit(F,n){this.parts=F,this.wires=n,this.circuit.load(F,n),this.board.dirty=!0}touch(){this.board.dirty=!0}solve(){return this.circuit.solve(this.board)}voltage(F){return this.circuit.voltage(this.board,F)}start({engine:F,code:n,hex:e}){this.stop(),this.board.reset(),this.time=0,this.error=null;let r=this.board;this.attachDevices();let E=s=>this.voltage("uno."+(s<14?"D"+s:"A"+(s-14)));if(F==="avr")this.avr=new a1(e,r,this.circuit,{onSerial:s=>this.onSerial(s),i2c:this.i2cBus()});else{let s={pinMode:(C,o)=>r.setMode(C,o),digitalWrite:(C,o)=>{r.mode[C]===1?(r.setDuty(C,o),r.writeLevel(C,o)):r.mode[C]===0&&o?r.setMode(C,2):r.mode[C]===2&&!o&&r.setMode(C,0)},digitalRead:C=>E(C)>2.5,analogRead:C=>Math.max(0,Math.min(1023,Math.round(E(C)/5*1023))),analogWrite:(C,o)=>{r.setMode(C,1),r.setDuty(C,Math.round(o/255*1e3)/1e3)},tone:(C,o)=>{r.setMode(C,1),r.freq[C]=o,r.setDuty(C,.5)},noTone:C=>{r.freq[C]=0,r.setDuty(C,0)},neoShow:(C,o)=>{for(let B of this.neos.values())B.pins.includes(C)&&(B.pixels=o)},dhtRead:C=>{let o=this.dhts.find(D=>D.data.includes(C));if(!o||!this.powered(o.part,3))return null;let B=+o.part.props.temp,a=+o.part.props.hum;return o.kind===11?{temp:Math.round(Math.min(50,Math.max(0,B))),hum:Math.round(Math.min(100,Math.max(0,a)))}:{temp:B,hum:a}},oledInit:C=>{let o=this.oleds.get(this.oledPartFor(C));return o?(C.part=o.part,this.oledWired(o.part)):!1},oledShow:C=>{let o=C.part&&this.oleds.get(C.part.id);o&&this.oledWired(o.part)&&o.dev.loadLinear(C.buf)},oledInvert:(C,o)=>{let B=C.part&&this.oleds.get(C.part.id);B&&(B.dev.invert=o,B.dev.version++)},pulseIn:(C,o,B)=>this.pulseIn(C,o,B),servoPulse:(C,o)=>{r.setMode(C,1),r.pulseUs[C]=o,r.setDuty(C,o?.07:0)}},i=d9(n);this.rt=new E1(s,C=>this.onSerial(C)),this.rt.load(i),this.rt.start().then(()=>{this.rt&&this.rt.error&&(this.error=this.rt.error,this.running=!1)})}this.engine=F,this.running=!0}powered(F,n=3){return this.voltage(F.id+".VCC")-this.voltage(F.id+".GND")>=n}nowUs(){return this.avr?this.avr.cpu.cycles/16:this.rt?this.rt.now*1e3:0}at(F,n){this.avr?this.avr.schedule(Math.round(F*16),n):this.rt&&this.rt.schedule(F/1e3,n)}attachDevices(){this.lcds=new Map,this.neos=new Map,this.sonars=[],this.dhts=[],this.oleds=new Map,this.srs=[],this.steppers=new Map;let F=[],n={};for(let E of this.parts)if(E.state&&(E.state.echo=0,E.state.line=0),E.type==="lcd1602"){let s=new D1(16,2);this.lcds.set(E.id,s);let i={};for(let C of U9)i[C]=this.circuit.unoPinsOn(E.id+"."+C);F.push({lcd:s,pins:i})}else if(E.type==="neo"){let s={part:E,pins:this.circuit.unoPinsOn(E.id+".DIN"),pixels:[]};this.neos.set(E.id,s);for(let i of s.pins)n[i]=(n[i]||[]).concat(new A1(C=>{s.pixels=C}))}else if(E.type==="hcsr04")this.sonars.push({part:E,trig:this.circuit.unoPinsOn(E.id+".TRIG"),echo:this.circuit.unoPinsOn(E.id+".ECHO"),rise:0,busy:!1,wave:null});else if(E.type==="dht22"||E.type==="dht11")this.dhts.push({part:E,kind:E.type==="dht11"?11:22,data:this.circuit.unoPinsOn(E.id+".DATA"),fall:1/0});else if(E.type==="oled")this.oleds.set(E.id,{part:E,dev:new l1(128,64)});else if(E.type==="sr595"){E.state=E.state||{},E.state.q=0,E.state.q7s=0;let s=i=>this.circuit.unoPinsOn(E.id+"."+i);this.srs.push({part:E,chip:new c1,ds:s("DS"),shcp:s("SHCP"),stcp:s("STCP"),mr:s("MR"),dsNet:this.circuit.netOf(E.id+".DS")})}else E.type==="stepper"&&this.steppers.set(E.id,{part:E,dec:new h1,pins:[1,2,3,4].map(s=>this.circuit.unoPinsOn(E.id+".IN"+s))});this.board.neoDec=Object.keys(n).length?n:null,this.board.liveInputs=this.parts.some(E=>E.type==="keypad"),this.board.onRelease=this.dhts.length?(E,s)=>{for(let i of this.dhts)i.data.includes(E)&&this.dhtEdge(i,1,s/16,!0)}:null;let e=E=>E.some(s=>this.board.level[s])?1:0,r=F.length||this.sonars.length||this.dhts.length||this.srs.length||this.steppers.size;this.board.onEdge=r?(E,s,i)=>{let C=i!==void 0?i/16:this.nowUs();for(let o of this.sonars)o.trig.includes(E)&&this.sonarEdge(o,s,C);for(let o of this.dhts)o.data.includes(E)&&this.dhtEdge(o,s,C);this.srs.length&&this.srEdge(E,s);for(let o of this.steppers.values())o.pend||!o.pins.some(B=>B.includes(E))||(o.pend=!0,this.at(100,()=>{o.pend=!1,o.dec.update(o.pins.reduce((B,a,D)=>B|e(a)<<D,0))}));if(!s)for(let{lcd:o,pins:B}of F)B.E.includes(E)&&(!B.RS.length||B.D4.length+B.D5.length+B.D6.length+B.D7.length===0||o.nibble(e(B.RS),e(B.D4)|e(B.D5)<<1|e(B.D6)<<2|e(B.D7)<<3))}:null}isLow(F,n,e){return this.circuit.netOf(n.id+"."+e)===this.circuit.netOf("GND")?!0:F.some(r=>this.board.mode[r]===1&&!this.board.level[r])}srEdge(F,n){if(!n)return;let e=s=>s.some(i=>this.board.level[i])?1:0,r=this.srs.filter(s=>s.shcp.includes(F)),E=r.map(s=>{if(s.ds.length)return e(s.ds);let i=this.srs.find(C=>C!==s&&this.circuit.netOf(C.part.id+".Q7S")===s.dsNet);return i?i.chip.q7s:0});r.forEach((s,i)=>{this.isLow(s.mr,s.part,"MR")?s.chip.sr=0:s.chip.clock(E[i]),s.part.state.q7s=s.chip.q7s});for(let s of this.srs)s.stcp.includes(F)&&(s.chip.latch(),s.part.state.q=s.chip.q);this.srs.some(s=>s.shcp.includes(F)||s.stcp.includes(F))&&(this.board.dirty=!0)}i2cBus(){return{has:F=>[...this.oleds.values()].some(n=>+n.part.props.addr===F&&this.oledWired(n.part)),start:F=>{for(let n of this.oleds.values())+n.part.props.addr===F&&n.dev.start()},byte:(F,n)=>{for(let e of this.oleds.values())+e.part.props.addr===F&&this.oledWired(e.part)&&e.dev.i2cByte(n)}}}oledWired(F){return this.circuit.unoPinsOn(F.id+".SDA").includes(18)&&this.circuit.unoPinsOn(F.id+".SCL").includes(19)&&this.powered(F,2.7)}oledPartFor(){return[...this.oleds.keys()][0]}setLine(F,n,e,r){if(F.state[n]=e,this.board.dirty=!0,this.avr)for(let E of r)this.avr.forcePin(E,n==="echo"?!!e:!e)}sonarEdge(F,n,e){if(n){F.rise=e;return}if(F.busy||e-F.rise<5||!this.powered(F.part,4))return;let r=O9(F.part.props.cm);if(r===null)return;F.busy=!0;let E=e+250;F.wave={start:E,end:E+r},this.at(250,()=>this.setLine(F.part,"echo",1,F.echo)),this.at(250+r,()=>{this.setLine(F.part,"echo",0,F.echo),F.busy=!1})}dhtEdge(F,n,e,r=!1){if(!r&&!n){F.fall=e;return}if(F.busy||e-F.fall<700||!this.powered(F.part,3))return;F.busy=!0,F.fall=1/0;let E=r?20:60,s=_9(+F.part.props.temp,+F.part.props.hum,F.kind);for(let[i,C]of s)this.at(E+i-60,()=>this.setLine(F.part,"line",C,F.data));this.at(E+s[s.length-1][0]+60,()=>{F.busy=!1})}async pulseIn(F,n,e){let r=this.rt,E=r.now*1e3,s=this.sonars.find(D=>D.echo.includes(F)&&D.wave),i=async()=>(await r.delay(e/1e3),0);if(!s||n!==1)return i();let{start:C,end:o}=s.wave;if(o<=E)return i();let B=Math.max(0,C-E),a=o-Math.max(C,E);return B+a>e?i():(await r.delay((B+a)/1e3),Math.round(a))}stop(){this.rt&&this.rt.stop(),this.rt=null,this.avr=null,this.running=!1}sendSerial(F){this.rt&&this.rt.pushSerialIn(F),this.avr&&this.avr.sendSerial(F)}async tick(F){this.running&&(F*=this.speed,this.board.dirty=!0,this.avr?this.avr.step(F):this.rt&&(await this.rt.advance(F),this.rt&&!this.rt.running&&(this.running=!1)),this.time+=F)}ledLevel(F,n="L"){(!this.circuit.result||this.board.dirty)&&this.solve();let e=this.circuit.result.current[F+":"+n]||0;return Math.min(1,Math.sqrt(e/.012))}freqOn(F){let n=this.circuit.unoPinsOn(F);return Math.max(0,...n.map(e=>this.board.mode[e]===1?this.board.freq[e]:0))}servoAngle(F){let n=this.circuit.unoPinsOn(F);for(let e of n){let r=this.board.pulseUs[e];if(r&&this.board.mode[e]===1)return Math.max(0,Math.min(180,(r-544)*180/1856))}return null}};var r8={red:"#ff3b3b",green:"#27e06b",blue:"#3b82ff",yellow:"#ffd23b",white:"#f4f4f4",orange:"#ff9b3b"},Y1=t=>r8[t]||t,X1=["#000","#8b4513","#e22","#f90","#ee0","#2a2","#22d","#92d","#888","#fff"];function e8(t){let F=Math.max(1,Math.round(+t||1)),n=0;for(;F>=100;)F=Math.round(F/10),n++;F<10&&(F*=10,n--);let e=String(F),r=n<0?"#c9b037":X1[Math.min(n,9)];return[X1[+e[0]],X1[+e[1]],r]}function E8(t){return t=+t,t>=1e6?+(t/1e6).toFixed(2)+"M":t>=1e3?+(t/1e3).toFixed(2)+"k":t+""}var y=(t,F,n)=>`<line x1="${t}" y1="${F}" x2="${t}" y2="${n}" stroke="#c9ced3" stroke-width="2"/>`,w0=(t,F,n,e)=>`<rect x="${t}" y="${F}" width="${n}" height="${e}" fill="transparent" data-drag="1"/>`;function S0(t){let F=t.type,n=t.props||{};switch(F){case"led":{let e=Y1(n.color);return`${y(-6,12,34)}${y(6,12,34)}<g data-drag="1">
+        <circle class="lg" r="24" fill="${e}" opacity="0" style="filter:blur(5px)"/>
+        <rect x="-11" y="0" width="22" height="13" fill="${e}" opacity=".5"/>
+        <circle r="11" cy="0" fill="${e}" opacity=".55"/><circle class="lb" r="11" fill="#fff" opacity="0"/>
+        <rect x="-13" y="10" width="26" height="4" rx="1" fill="${e}" opacity=".7"/></g>${w0(-14,-14,28,30)}
+        <text class="partname" y="-18">${t.id}</text>`}case"rgb":return`${y(-18,12,34)}${y(-6,12,34)}${y(6,12,34)}${y(18,12,34)}<g data-drag="1">
         <circle class="lgR" r="26" fill="#ff2020" opacity="0" style="filter:blur(6px);mix-blend-mode:screen"/>
         <circle class="lgG" r="26" fill="#20ff40" opacity="0" style="filter:blur(6px);mix-blend-mode:screen"/>
         <circle class="lgB" r="26" fill="#2050ff" opacity="0" style="filter:blur(6px);mix-blend-mode:screen"/>
         <rect x="-14" y="0" width="28" height="13" fill="#dfe6ee" opacity=".45"/><circle r="14" fill="#dfe6ee" opacity=".5"/>
-        <circle class="lbR" r="9" fill="#f33" opacity="0" style="mix-blend-mode:screen"/><circle class="lbG" r="9" fill="#3f4" opacity="0" style="mix-blend-mode:screen"/><circle class="lbB" r="9" fill="#35f" opacity="0" style="mix-blend-mode:screen"/></g>${m0(-18,-16,36,32)}
-        <text class="partname" y="-20">${e.id}</text>`;case"resistor":{let r=K9(n.ohms);return`        <line x1="-36" y1="0" x2="36" y2="0" stroke="#c9ced3" stroke-width="2"/>
+        <circle class="lbR" r="9" fill="#f33" opacity="0" style="mix-blend-mode:screen"/><circle class="lbG" r="9" fill="#3f4" opacity="0" style="mix-blend-mode:screen"/><circle class="lbB" r="9" fill="#35f" opacity="0" style="mix-blend-mode:screen"/></g>${w0(-18,-16,36,32)}
+        <text class="partname" y="-20">${t.id}</text>`;case"resistor":{let e=e8(n.ohms);return`        <line x1="-36" y1="0" x2="36" y2="0" stroke="#c9ced3" stroke-width="2"/>
         <rect x="-22" y="-7" width="44" height="14" rx="6" fill="#d9b98a" data-drag="1"/>
-        <rect x="-14" y="-7" width="4" height="14" fill="${r[0]}"/><rect x="-6" y="-7" width="4" height="14" fill="${r[1]}"/><rect x="2" y="-7" width="4" height="14" fill="${r[2]}"/><rect x="12" y="-7" width="3" height="14" fill="#c9b037"/>
-        ${m0(-24,-9,48,18)}<text class="partname" y="-14">${z9(n.ohms)}&#937;</text>`}case"button":return`<line x1="-36" y1="0" x2="-16" y2="0" stroke="#c9ced3" stroke-width="2"/><line x1="16" y1="0" x2="36" y2="0" stroke="#c9ced3" stroke-width="2"/>
+        <rect x="-14" y="-7" width="4" height="14" fill="${e[0]}"/><rect x="-6" y="-7" width="4" height="14" fill="${e[1]}"/><rect x="2" y="-7" width="4" height="14" fill="${e[2]}"/><rect x="12" y="-7" width="3" height="14" fill="#c9b037"/>
+        ${w0(-24,-9,48,18)}<text class="partname" y="-14">${E8(n.ohms)}&#937;</text>`}case"button":return`<line x1="-36" y1="0" x2="-16" y2="0" stroke="#c9ced3" stroke-width="2"/><line x1="16" y1="0" x2="36" y2="0" stroke="#c9ced3" stroke-width="2"/>
         <rect x="-17" y="-17" width="34" height="34" rx="5" fill="#3a3f46" data-drag="1"/>
         <circle class="bcap" r="10" fill="#d33" stroke="#711" stroke-width="2" data-act="press" style="cursor:pointer"/>
-        <text class="partname" y="-22">${e.id}</text>`;case"switch":return`${y(-12,10,24)}${y(0,10,24)}${y(12,10,24)}
+        <text class="partname" y="-22">${t.id}</text>`;case"switch":return`${y(-12,10,24)}${y(0,10,24)}${y(12,10,24)}
         <rect x="-18" y="-10" width="36" height="22" rx="3" fill="#2d3238" data-drag="1"/>
         <rect x="-12" y="-4" width="24" height="8" rx="2" fill="#111"/>
         <rect class="lever" x="${n.on?2:-12}" y="-8" width="10" height="16" rx="2" fill="#ccd" data-act="toggle" style="cursor:pointer"/>
-        <text class="partname" y="-15">${e.id}</text>`;case"pot":return`${y(-12,18,36)}${y(0,18,36)}${y(12,18,36)}
+        <text class="partname" y="-15">${t.id}</text>`;case"pot":return`${y(-12,18,36)}${y(0,18,36)}${y(12,18,36)}
         <rect x="-24" y="-24" width="48" height="44" rx="6" fill="#2f5d94" data-drag="1"/>
         <circle r="15" fill="#d9dee3" stroke="#8b96a1" stroke-width="2" data-act="turn" style="cursor:grab"/>
         <line class="pk" x1="0" y1="0" x2="0" y2="-12" stroke="#2f5d94" stroke-width="3" stroke-linecap="round" data-act="turn" transform="rotate(${-135+270*(+n.pos||0)})"/>
-        <text class="partname" y="-29">${e.id}</text>`;case"buzzer":return`${y(-6,10,32)}${y(6,10,32)}
+        <text class="partname" y="-29">${t.id}</text>`;case"buzzer":return`${y(-6,10,32)}${y(6,10,32)}
         <circle r="19" fill="#1b1d20" stroke="#444" stroke-width="2" data-drag="1"/><circle r="4" fill="#000"/>
         <g class="bw" opacity="0" fill="none" stroke="#9fe" stroke-width="2"><path d="M22 -8 a14 14 0 0 1 0 16"/><path d="M28 -13 a22 22 0 0 1 0 26"/></g>
-        <text x="-8" y="-6" fill="#aaa" font-size="8" text-anchor="middle">+</text><text class="partname" y="-25">${e.id}</text>`;case"servo":return`${y(-12,16,26)}${y(0,16,26)}${y(12,16,26)}
+        <text x="-8" y="-6" fill="#aaa" font-size="8" text-anchor="middle">+</text><text class="partname" y="-25">${t.id}</text>`;case"servo":return`${y(-12,16,26)}${y(0,16,26)}${y(12,16,26)}
         <rect x="-38" y="-16" width="76" height="32" rx="4" fill="#2c3e50" data-drag="1"/>
         <rect x="-44" y="-4" width="8" height="8" fill="#2c3e50"/>
         <circle cx="-20" cy="0" r="9" fill="#1a252f"/>
         <g class="horn" transform="translate(-20 0) rotate(-90)"><rect x="-3" y="-3" width="30" height="6" rx="3" fill="#eee"/><circle r="4" fill="#bbb"/></g>
-        <text class="partname" y="-22">${e.id}</text>`;case"seg7":return`<rect x="-58" y="-46" width="116" height="92" rx="6" fill="#16181b" data-drag="1"/>
-        ${Object.entries({a:[-14,-32,28,6],g:[-14,-3,28,6],d:[-14,26,28,6],f:[-20,-28,6,28],b:[14,-28,6,28],e:[-20,2,6,28],c:[14,2,6,28]}).map(([F,[s,i,o,E]])=>`<rect class="sg-${F}" x="${s}" y="${i}" width="${o}" height="${E}" rx="2" fill="#3a1717"/>`).join("")}
+        <text class="partname" y="-22">${t.id}</text>`;case"seg7":return`<rect x="-58" y="-46" width="116" height="92" rx="6" fill="#16181b" data-drag="1"/>
+        ${Object.entries({a:[-14,-32,28,6],g:[-14,-3,28,6],d:[-14,26,28,6],f:[-20,-28,6,28],b:[14,-28,6,28],e:[-20,2,6,28],c:[14,2,6,28]}).map(([r,[E,s,i,C]])=>`<rect class="sg-${r}" x="${E}" y="${s}" width="${i}" height="${C}" rx="2" fill="#3a1717"/>`).join("")}
         <circle class="sg-dp" cx="28" cy="29" r="3.5" fill="#3a1717"/>
-        <line x1="-48" y1="46" x2="-48" y2="52" stroke="#c9ced3" stroke-width="2"/>${[-36,-24,-12,0,12,24,36,48].map(F=>`<line x1="${F}" y1="46" x2="${F}" y2="52" stroke="#c9ced3" stroke-width="2"/>`).join("")}
-        <text class="partname" y="-52">${e.id}</text>`;case"ldr":return`${y(-6,12,34)}${y(6,12,34)}
+        <line x1="-48" y1="46" x2="-48" y2="52" stroke="#c9ced3" stroke-width="2"/>${[-36,-24,-12,0,12,24,36,48].map(r=>`<line x1="${r}" y1="46" x2="${r}" y2="52" stroke="#c9ced3" stroke-width="2"/>`).join("")}
+        <text class="partname" y="-52">${t.id}</text>`;case"ldr":return`${y(-6,12,34)}${y(6,12,34)}
         <circle r="17" fill="#c9a24a" stroke="#7a5d1c" stroke-width="2" data-drag="1"/>
         <path d="M-10 -6 h20 M-10 0 h20 M-10 6 h20" stroke="#7a5d1c" stroke-width="2" fill="none" stroke-dasharray="6 3"/>
-        <text class="partname" y="-22">${e.id}</text>${m0(-18,-18,36,36)}`;case"lcd1602":return`<rect x="-100" y="-34" width="200" height="72" rx="5" fill="#1c3b2a" data-drag="1"/>
+        <text class="partname" y="-22">${t.id}</text>${w0(-18,-18,36,36)}`;case"lcd1602":return`<rect x="-100" y="-34" width="200" height="72" rx="5" fill="#1c3b2a" data-drag="1"/>
         <rect x="-92" y="-26" width="184" height="46" rx="3" fill="#7fbf3f"/>
         <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" fill="#10250a" style="white-space:pre">
           <text class="lcdr0" x="-88" y="-6" textLength="176" lengthAdjust="spacingAndGlyphs" xml:space="preserve">                </text>
           <text class="lcdr1" x="-88" y="14" textLength="176" lengthAdjust="spacingAndGlyphs" xml:space="preserve">                </text></g>
         <text x="-96" y="32" fill="#9fb0c0" font-size="7">LCD1602 (power pins are decorative)</text>
-        ${[-48,-36,-24,-12,0,12,24,36,48].map(r=>`<line x1="${r}" y1="38" x2="${r}" y2="44" stroke="#c9ced3" stroke-width="2"/>`).join("")}
-        <text class="partname" y="-40">${e.id}</text>`;case"bb":{let r=I.bb.pins.map(o=>`<rect x="${o.x-2.5}" y="${o.y-2.5}" width="5" height="5" rx="1" fill="#4a4f55"/>`).join(""),F=Array.from({length:6},(o,E)=>{let C=E===0?1:E*5,c=(C-15.5)*12;return`<text x="${c}" y="-56" fill="#8a8f95" font-size="6" text-anchor="middle">${C}</text><text x="${c}" y="84" fill="#8a8f95" font-size="6" text-anchor="middle">${C}</text>`}).join(""),s=Object.entries(k0).map(([o,E])=>`<text x="-186" y="${E+2}" fill="#8a8f95" font-size="6" text-anchor="middle">${o}</text><text x="186" y="${E+2}" fill="#8a8f95" font-size="6" text-anchor="middle">${o}</text>`).join("");return`<rect x="-194" y="-98" width="388" height="218" rx="8" fill="#e9e5d8" stroke="#bdb8a8" stroke-width="2" data-drag="1"/>
-        <rect x="-186" y="9" width="372" height="12" fill="#cfcabb" data-drag="1"/><text x="0" y="18" fill="#9a957f" font-size="7" text-anchor="middle" pointer-events="none">drag the board here</text>${Object.entries(v0).map(([o,E])=>`<line x1="-156" y1="${E+(E<0?-7:7)}" x2="156" y2="${E+(E<0?-7:7)}" stroke="${o[1]==="+"?"#e74c3c":"#3b82f6"}" stroke-width="1.5"/><text x="-166" y="${E+2}" fill="${o[1]==="+"?"#e74c3c":"#3b82f6"}" font-size="8" text-anchor="middle">${o[1]}</text>`).join("")}${F}${s}${r}
-        <text class="partname" y="-104">${e.id}</text>`}case"neo":{let r=Math.max(1,Math.min(16,+n.n||8)),F="";for(let s=0;s<r;s++)F+=`<rect x="${s*20-8}" y="-8" width="16" height="16" rx="2" fill="#d8d8d8"/><circle class="ng${s}" cx="${s*20}" cy="0" r="14" fill="#fff" opacity="0" style="filter:blur(5px)"/><circle class="np${s}" cx="${s*20}" cy="0" r="5.5" fill="#222" stroke="#999" stroke-width=".8"/>`;return`${y(-12,14,30)}${y(0,14,30)}${y(12,14,30)}
-        <rect x="-16" y="-14" width="${r*20+4}" height="28" rx="3" fill="#20242a" data-drag="1"/>${F}
-        <text class="partname" y="-20">${e.id}</text>`}case"hcsr04":return`${y(-18,20,34)}${y(-6,20,34)}${y(6,20,34)}${y(18,20,34)}
+        ${[-48,-36,-24,-12,0,12,24,36,48].map(e=>`<line x1="${e}" y1="38" x2="${e}" y2="44" stroke="#c9ced3" stroke-width="2"/>`).join("")}
+        <text class="partname" y="-40">${t.id}</text>`;case"bb":{let e=k.bb.pins.map(i=>`<rect x="${i.x-2.5}" y="${i.y-2.5}" width="5" height="5" rx="1" fill="#4a4f55"/>`).join(""),r=Array.from({length:6},(i,C)=>{let o=C===0?1:C*5,B=(o-15.5)*12;return`<text x="${B}" y="-56" fill="#8a8f95" font-size="6" text-anchor="middle">${o}</text><text x="${B}" y="84" fill="#8a8f95" font-size="6" text-anchor="middle">${o}</text>`}).join(""),E=Object.entries(P0).map(([i,C])=>`<text x="-186" y="${C+2}" fill="#8a8f95" font-size="6" text-anchor="middle">${i}</text><text x="186" y="${C+2}" fill="#8a8f95" font-size="6" text-anchor="middle">${i}</text>`).join("");return`<rect x="-194" y="-98" width="388" height="218" rx="8" fill="#e9e5d8" stroke="#bdb8a8" stroke-width="2" data-drag="1"/>
+        <rect x="-186" y="9" width="372" height="12" fill="#cfcabb" data-drag="1"/><text x="0" y="18" fill="#9a957f" font-size="7" text-anchor="middle" pointer-events="none">drag the board here</text>${Object.entries(M0).map(([i,C])=>`<line x1="-156" y1="${C+(C<0?-7:7)}" x2="156" y2="${C+(C<0?-7:7)}" stroke="${i[1]==="+"?"#e74c3c":"#3b82f6"}" stroke-width="1.5"/><text x="-166" y="${C+2}" fill="${i[1]==="+"?"#e74c3c":"#3b82f6"}" font-size="8" text-anchor="middle">${i[1]}</text>`).join("")}${r}${E}${e}
+        <text class="partname" y="-104">${t.id}</text>`}case"neo":{let e=Math.max(1,Math.min(16,+n.n||8)),r="";for(let E=0;E<e;E++)r+=`<rect x="${E*20-8}" y="-8" width="16" height="16" rx="2" fill="#d8d8d8"/><circle class="ng${E}" cx="${E*20}" cy="0" r="14" fill="#fff" opacity="0" style="filter:blur(5px)"/><circle class="np${E}" cx="${E*20}" cy="0" r="5.5" fill="#222" stroke="#999" stroke-width=".8"/>`;return`${y(-12,14,30)}${y(0,14,30)}${y(12,14,30)}
+        <rect x="-16" y="-14" width="${e*20+4}" height="28" rx="3" fill="#20242a" data-drag="1"/>${r}
+        <text class="partname" y="-20">${t.id}</text>`}case"hcsr04":return`${y(-18,20,34)}${y(-6,20,34)}${y(6,20,34)}${y(18,20,34)}
         <rect x="-36" y="-22" width="72" height="42" rx="3" fill="#1f6fb5" data-drag="1"/>
         <circle cx="-17" cy="-3" r="13" fill="#c8ccd0" stroke="#7b8087" stroke-width="2"/><circle cx="-17" cy="-3" r="8" fill="#555"/>
         <circle cx="17" cy="-3" r="13" fill="#c8ccd0" stroke="#7b8087" stroke-width="2"/><circle cx="17" cy="-3" r="8" fill="#555"/>
         <text x="0" y="15" fill="#cfe6ff" font-size="7" text-anchor="middle">HC-SR04</text>
-        <text class="partname" y="-28">${e.id} ${n.cm} cm</text>`;case"dht22":return`${y(-18,14,34)}${y(-6,14,34)}${y(6,14,34)}${y(18,14,34)}
+        <text class="partname" y="-28">${t.id} ${n.cm} cm</text>`;case"dht22":return`${y(-18,14,34)}${y(-6,14,34)}${y(6,14,34)}${y(18,14,34)}
         <rect x="-24" y="-36" width="48" height="50" rx="4" fill="#e8ecef" stroke="#aab" data-drag="1"/>
-        ${[-28,-22,-16,-10,-4,2].map(r=>`<line x1="-16" y1="${r}" x2="16" y2="${r}" stroke="#b9c0c6" stroke-width="2"/>`).join("")}
+        ${[-28,-22,-16,-10,-4,2].map(e=>`<line x1="-16" y1="${e}" x2="16" y2="${e}" stroke="#b9c0c6" stroke-width="2"/>`).join("")}
         <text x="0" y="10" fill="#334" font-size="7" text-anchor="middle">DHT22</text>
-        <text class="partname" y="-42">${e.id} ${n.temp}&deg;C ${n.hum}%</text>`;case"gnd":return`<line x1="0" y1="0" x2="0" y2="8" stroke="#ccc" stroke-width="2"/><line x1="-10" y1="8" x2="10" y2="8" stroke="#ccc" stroke-width="2"/><line x1="-6" y1="12" x2="6" y2="12" stroke="#ccc" stroke-width="2"/><line x1="-2" y1="16" x2="2" y2="16" stroke="#ccc" stroke-width="2"/>${m0(-12,0,24,18)}`;case"vcc":return`<line x1="0" y1="0" x2="0" y2="-8" stroke="#e74c3c" stroke-width="2"/><line x1="-8" y1="-8" x2="8" y2="-8" stroke="#e74c3c" stroke-width="2"/><text y="-14" fill="#e74c3c" font-size="9" text-anchor="middle">5V</text>${m0(-12,-18,24,18)}`;case"uno":{let r=I.uno.pins,F=s=>s.startsWith("D")?s.slice(1):s==="AREF"?"AR":s.startsWith("GND")?"G":s==="3V3"?"3V":s==="RESET"?"RS":s;return`<rect width="270" height="180" rx="10" fill="#0e7490" data-drag="1"/>
+        <text class="partname" y="-42">${t.id} ${n.temp}&deg;C ${n.hum}%</text>`;case"nano":{let e=k.nano.pins,r=E=>E.startsWith("D")?E.slice(1):E==="AREF"?"AR":E.startsWith("GND")?"G":E==="3V3"?"3V":E==="RESET"?"RS":E;return`<rect width="250" height="76" rx="6" fill="#1b4f8f" data-drag="1"/>
+        <rect x="-14" y="22" width="34" height="32" rx="3" fill="#aab" opacity=".9"/>
+        <rect x="22" y="3" width="212" height="14" rx="2" fill="#111"/><rect x="22" y="59" width="196" height="14" rx="2" fill="#111"/>
+        <rect x="96" y="32" width="40" height="18" rx="2" fill="#222"/><text x="116" y="43" fill="#aaa" font-size="6" text-anchor="middle">ATmega328</text>
+        <text x="180" y="45" fill="#e6f0ff" font-size="10" font-weight="700" text-anchor="middle">NANO</text>
+        <circle class="lg" cx="62" cy="36" r="8" fill="#ff9b3b" opacity="0" style="filter:blur(4px)"/><circle cx="62" cy="36" r="3" fill="#ff9b3b" opacity=".4"/><circle class="lb" cx="62" cy="36" r="3" fill="#fff" opacity="0"/>
+        <text x="62" y="50" fill="#e6f0ff" font-size="6" text-anchor="middle">L</text>
+        ${e.map(E=>`<text class="pinlbl" x="${E.x}" y="${E.side==="top"?28:54}" font-size="6">${r(E.n)}</text>`).join("")}`}case"dht11":return`${y(-18,14,34)}${y(-6,14,34)}${y(6,14,34)}${y(18,14,34)}
+        <rect x="-24" y="-36" width="48" height="50" rx="4" fill="#3b82d6" stroke="#1d4f94" data-drag="1"/>
+        ${[-28,-22,-16,-10,-4,2].map(e=>`<line x1="-16" y1="${e}" x2="16" y2="${e}" stroke="#2a64ab" stroke-width="2"/>`).join("")}
+        <text x="0" y="10" fill="#e8f1ff" font-size="7" text-anchor="middle">DHT11</text>
+        <text class="partname" y="-42">${t.id} ${n.temp}&deg;C ${n.hum}%</text>`;case"sr595":return`${Array.from({length:8},(r,E)=>-42+E*12).map(r=>`<line x1="${r}" y1="0" x2="${r}" y2="6" stroke="#c9ced3" stroke-width="2"/><line x1="${r}" y1="18" x2="${r}" y2="24" stroke="#c9ced3" stroke-width="2"/>`).join("")}
+        <rect x="-50" y="5" width="100" height="14" rx="2" fill="#1a1a1a" data-drag="1"/><path d="M-50 9 a4 4 0 0 1 0 6" fill="#444"/>
+        <text x="0" y="15.5" fill="#bbb" font-size="7" text-anchor="middle" pointer-events="none">74HC595</text>
+        <text class="srq partname" y="-8" font-family="monospace">Q 00000000</text>
+        <text fill="#8a8f95" font-size="5" y="-2" x="-42" pointer-events="none">VCC Q0 DS OE STCP SHCP MR Q7S</text>`;case"keypad":{let e=["1","2","3","A","4","5","6","B","7","8","9","C","*","0","#","D"],r="";for(let E=0;E<4;E++)for(let s=0;s<4;s++){let i=-44+s*24,C=-44+E*24;r+=`<g data-key="${E+1}${s+1}" data-act="key"><rect data-act="key" data-key="${E+1}${s+1}" x="${i}" y="${C}" width="20" height="20" rx="3" fill="#d9dde2" stroke="#8a8f95"/><text data-act="key" data-key="${E+1}${s+1}" x="${i+10}" y="${C+14}" font-size="11" text-anchor="middle" fill="#222" style="pointer-events:none">${e[E*4+s]}</text></g>`}return`<rect x="-52" y="-52" width="104" height="114" rx="6" fill="#2d333b" data-drag="1"/>${r}
+        ${k.keypad.pins.map(E=>`<line x1="${E.x}" y1="62" x2="${E.x}" y2="74" stroke="#c9ced3" stroke-width="2"/>`).join("")}
+        <text class="partname" y="-58">${t.id}</text>`}case"stepper":return`${k.stepper.pins.map(e=>`<line x1="${e.x}" y1="34" x2="${e.x}" y2="50" stroke="#c9ced3" stroke-width="2"/>`).join("")}
+        <rect x="-44" y="14" width="88" height="24" rx="3" fill="#2a6f4a" data-drag="1"/><rect x="-22" y="20" width="44" height="12" fill="#111"/>
+        <text x="0" y="29" fill="#9ab" font-size="6" text-anchor="middle" pointer-events="none">ULN2003</text>
+        <circle cx="0" cy="-22" r="30" fill="#b9bec5" stroke="#6b7078" stroke-width="2" data-drag="1"/><circle cx="0" cy="-22" r="23" fill="#9aa0a8"/>
+        <g transform="translate(0 -22)"><g class="rotor"><circle r="7" fill="#e5e7ea" stroke="#555"/><line x1="0" y1="0" x2="0" y2="-20" stroke="#d33" stroke-width="4" stroke-linecap="round"/></g></g>
+        <text class="stdeg" x="0" y="-54" fill="#9fb0c0" font-size="8" text-anchor="middle"></text>
+        <text class="partname" y="-62">${t.id}</text>`;case"oled":return`${k.oled.pins.map(e=>`<line x1="${e.x}" y1="42" x2="${e.x}" y2="58" stroke="#c9ced3" stroke-width="2"/>`).join("")}
+        <rect x="-76" y="-52" width="152" height="94" rx="5" fill="#16202c" stroke="#2c3c50" data-drag="1"/>
+        <rect x="-66" y="-46" width="132" height="68" fill="#000"/>
+        <image class="oimg" x="-64" y="-44" width="128" height="64" preserveAspectRatio="none" style="image-rendering:pixelated" pointer-events="none"/>
+        <text x="0" y="36" fill="#8aa" font-size="7" text-anchor="middle" pointer-events="none">SSD1306 128x64 I2C 0x${(+n.addr||60).toString(16).toUpperCase()}</text>
+        <text class="partname" y="-58">${t.id}</text>`;case"gnd":return`<line x1="0" y1="0" x2="0" y2="8" stroke="#ccc" stroke-width="2"/><line x1="-10" y1="8" x2="10" y2="8" stroke="#ccc" stroke-width="2"/><line x1="-6" y1="12" x2="6" y2="12" stroke="#ccc" stroke-width="2"/><line x1="-2" y1="16" x2="2" y2="16" stroke="#ccc" stroke-width="2"/>${w0(-12,0,24,18)}`;case"vcc":return`<line x1="0" y1="0" x2="0" y2="-8" stroke="#e74c3c" stroke-width="2"/><line x1="-8" y1="-8" x2="8" y2="-8" stroke="#e74c3c" stroke-width="2"/><text y="-14" fill="#e74c3c" font-size="9" text-anchor="middle">5V</text>${w0(-12,-18,24,18)}`;case"uno":{let e=k.uno.pins,r=E=>E.startsWith("D")?E.slice(1):E==="AREF"?"AR":E.startsWith("GND")?"G":E==="3V3"?"3V":E==="RESET"?"RS":E;return`<rect width="270" height="180" rx="10" fill="#0e7490" data-drag="1"/>
         <rect x="-18" y="48" width="42" height="40" rx="3" fill="#aab" opacity=".85"/>
         <rect x="-10" y="112" width="34" height="34" rx="3" fill="#222"/>
         <rect x="22" y="3" width="228" height="14" rx="2" fill="#111"/><rect x="62" y="163" width="170" height="14" rx="2" fill="#111"/>
@@ -79,7 +108,7 @@ return { setup: u_setup, loop: u_loop };`}topLevel(){if(this.eat(";"))return"";t
         <text x="140" y="130" fill="#e6f7fb" font-size="15" font-weight="700" text-anchor="middle">ARDUINO UNO</text>
         <circle class="lg" cx="222" cy="40" r="10" fill="#ff9b3b" opacity="0" style="filter:blur(4px)"/><circle cx="222" cy="40" r="4" fill="#ff9b3b" opacity=".4"/><circle class="lb" cx="222" cy="40" r="4" fill="#fff" opacity="0"/>
         <text x="222" y="56" fill="#e6f7fb" font-size="8" text-anchor="middle">L</text>
-        ${r.map(s=>`<text class="pinlbl" x="${s.x}" y="${s.side==="top"?29:156}">${F(s.n)}</text>`).join("")}`}}return""}var H0=[{id:"blink",title:"Blink",desc:"The classic. Blinks the on-board LED and an external LED.",code:`// Blink: the classic. The external LED is on pin 8 (through a 220 ohm resistor),
+        ${e.map(E=>`<text class="pinlbl" x="${E.x}" y="${E.side==="top"?29:156}">${r(E.n)}</text>`).join("")}`}}return""}var q0=[{id:"blink",title:"Blink",desc:"The classic. Blinks the on-board LED and an external LED.",code:`// Blink: the classic. The external LED is on pin 8 (through a 220 ohm resistor),
 // the small orange LED on the board is wired to pin 13.
 int count = 0;
 
@@ -2594,6 +2623,2078 @@ void loop() {
 :1013CE00000D0A0048756D69646974793A20002031\r
 :1013DE0025202054656D70657261747572653A20B2\r
 :0413EE000020430098\r
+:00000001FF`},{id:"oled",title:"OLED SSD1306 (I2C)",desc:"Adafruit_SSD1306 over I2C: text, shapes and a moving ball on a 128x64 OLED.",code:`// SSD1306 128x64 OLED on I2C (SDA = A4, SCL = A5). Adafruit_SSD1306 library, address 0x3C.
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+
+int x = 20;
+int dx = 3;
+
+void setup() {
+  Serial.begin(9600);
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    Serial.println("OLED not found: check SDA to A4, SCL to A5, VCC and GND");
+    while (true) delay(1000);
+  }
+  Serial.println("OLED ready");
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 0);
+  display.println("Tinkerbench");
+  display.setTextSize(1);
+  display.println("SSD1306 over I2C");
+  display.display();
+  delay(1500);
+}
+
+void loop() {
+  display.clearDisplay();
+  display.drawRect(0, 0, 128, 64, SSD1306_WHITE);
+  display.fillCircle(x, 40, 8, SSD1306_WHITE);
+  display.setTextSize(1);
+  display.setCursor(6, 6);
+  display.print("x = ");
+  display.print(x);
+  display.display();
+  x += dx;
+  if (x > 118 || x < 10) dx = -dx;
+  delay(40);
+}
+`,circuit:{parts:[{id:"uno",type:"uno",x:300,y:260,rot:0,props:{}},{id:"oled1",type:"oled",x:640,y:360,rot:0,props:{addr:60}}],wires:[{a:"oled1.GND",b:"uno.GND.2",color:"#222"},{a:"oled1.VCC",b:"uno.5V",color:"#e74c3c"},{a:"oled1.SCL",b:"uno.A5",color:"#f1c40f"},{a:"oled1.SDA",b:"uno.A4",color:"#2e86de"}]},hex:`:100000000C9441050C9469050C9469050C946905E0\r
+:100010000C9469050C9469050C9469050C946905A8\r
+:100020000C9469050C9469050C9469050C94690598\r
+:100030000C9469050C9469050C9469050C94690588\r
+:100040000C946C150C9469050C94DC150C94B61585\r
+:100050000C9469050C9469050C9469050C94690568\r
+:100060000C940E160C94690500000000003E5B4FD6\r
+:100070005B3E3E6B4F6B3E1C3E7C3E1C183C7E3C08\r
+:10008000181C577D571C1C5E7F5E1C00183C180016\r
+:10009000FFE7C3E7FF0018241800FFE7DBE7FF30A6\r
+:1000A000483A060E2629792926407F050507407F14\r
+:1000B00005253F5A3CE73C5A7F3E1C1C08081C1C87\r
+:1000C0003E7F14227F22145F5F005F5F06097F017D\r
+:1000D0007F006689956A606060606094A2FFA29468\r
+:1000E00008047E040810207E201008082A1C080836\r
+:1000F0001C2A08081E101010100C1E0C1E0C303884\r
+:100100003E3830060E3E0E06000000000000005F84\r
+:1001100000000007000700147F147F14242A7F2AA0\r
+:100120001223130864623649562050000807030062\r
+:10013000001C2241000041221C002A1C7F1C2A08AE\r
+:10014000083E080800807030000808080808000011\r
+:1001500060600020100804023E5149453E00427F85\r
+:10016000400072494949462141494D331814127FD4\r
+:100170001027454545393C4A494931412111090774\r
+:100180003649494936464949291E000014000000F5\r
+:1001900040340000000814224114141414140041C7\r
+:1001A00022140802015909063E415D594E7C121184\r
+:1001B000127C7F494949363E414141227F414141BC\r
+:1001C0003E7F494949417F090909013E4141517337\r
+:1001D0007F0808087F00417F41002040413F017FA8\r
+:1001E000081422417F404040407F021C027F7F0470\r
+:1001F00008107F3E4141413E7F090909063E4151B9\r
+:10020000215E7F09192946264949493203017F01A8\r
+:10021000033F4040403F1F2040201F3F4038403FA9\r
+:10022000631408146303047804036159494D4300BF\r
+:100230007F4141410204081020004141417F0402F6\r
+:10024000010204404040404000030708002054548D\r
+:1002500078407F284444383844444428384444286B\r
+:100260007F385454541800087E090218A4A49C78BE\r
+:100270007F0804047800447D40002040403D007F1A\r
+:100280001028440000417F40007C047804787C08FA\r
+:100290000404783844444438FC18242418182424CE\r
+:1002A00018FC7C08040408485454542404043F44B3\r
+:1002B000243C4040207C1C2040201C3C4030403CE2\r
+:1002C00044281028444C9090907C4464544C440042\r
+:1002D00008364100000077000000413608000201A6\r
+:1002E0000204023C2623263C1EA1A161123A404092\r
+:1002F000207A38545455592155557941225454780F\r
+:1003000042215554784020545579400C1E527212A7\r
+:100310003955555559395454545939555454580030\r
+:1003200000457C410002457D420001457C407D1234\r
+:1003300011127DF0282528F07C5455450020545496\r
+:100340007C547C0A097F4932494949323A44444441\r
+:100350003A324A4848303A4141217A3A424020787C\r
+:10036000009DA0A07D3D4242423D3D4040403D3C7D\r
+:1003700024FF2424487E4943662B2FFC2F2BFF09A2\r
+:1003800029F620C0887E0903205454794100004496\r
+:100390007D413048484A32384040227A007A0A0A81\r
+:1003A000727D0D19317D2629292F282629292926F4\r
+:1003B00030484D4020380808080808080808382F39\r
+:1003C00010C8ACBA2F102834FA00007B00000814C3\r
+:1003D0002A142222142A14085500550055AA55AA99\r
+:1003E00055AAFF55FF55FF000000FF00101010FF39\r
+:1003F00000141414FF001010FF00FF1010F010F094\r
+:10040000141414FC001414F700FF0000FF00FF1484\r
+:1004100014F404FC141417101F10101F101F1414D0\r
+:10042000141F00101010F0000000001F101010101A\r
+:100430001F10101010F010000000FF10101010100E\r
+:1004400010101010FF10000000FF140000FF00FF4C\r
+:1004500000001F10170000FC04F4141417101714E8\r
+:1004600014F404F40000FF00F7141414141414140A\r
+:10047000F700F7141414171410101F101F1414147D\r
+:10048000F4141010F010F000001F101F0000001FE7\r
+:1004900014000000FC140000F010F01010FF10FF1A\r
+:1004A000141414FF141010101F00000000F010FFAF\r
+:1004B000FFFFFFFFF0F0F0F0F0FFFFFF0000000093\r
+:1004C00000FFFF0F0F0F0F0F3844443844FC4A4A17\r
+:1004D0004A347E02020606027E027E0263554941CC\r
+:1004E000633844443C04407E201E2006027E020203\r
+:1004F00099A5E7A5991C2A492A1C4C7201724C3017\r
+:100500004A4D4D303048784830BC625A463D3E49ED\r
+:100510004949007E0101017E2A2A2A2A2A44445F91\r
+:10052000444440514A444040444A51400000FF0185\r
+:1005300003E080FF000008086B6B08361236243693\r
+:10054000060F090F060000181800000010100030F8\r
+:1005500040FF0101001F01011E00191D1712003C80\r
+:100560003C3C3C00000000002200FF21000103078A\r
+:100570000F1F3F7F0080C0E0F0F8FCFEDB40A4A628\r
+:100580002EAF2000A1C8D300408DAED580A80000BA\r
+:10059000600000000000000000000000000000E01B\r
+:1005A0000000000000000000000000000001E0006A\r
+:1005B00000000000000000000000000001F000004A\r
+:1005C000000000000000000000000003F000000038\r
+:1005D0000000000000000000000007F00000000024\r
+:1005E00000000000000000000007F800000000000C\r
+:1005F00000000000000000000FF800000003C00031\r
+:100600007E000001E0007F0FF800000003C000FE44\r
+:10061000000001E000FFEFF800000003C000FE0052\r
+:100620000001E000FFFFF800000003C000F0000040\r
+:10063000000F007FFE7FC0000003C000F00000003C\r
+:100640000F003FFE7FF83FF1FBCFFCFEF3BC3DEF18\r
+:10065000E01FFE7FFF7FFBFFDFFEFEFFBC3DEFE004\r
+:100660001FC6FFFF7FFBFFDFFEFEFFBC3DEFE00F7D\r
+:10067000E3C7FE787BC3DE1EF0FFBC3DEF0007FF43\r
+:1006800087FC787BC3DE1EF0F83C3DEF0001FFFFE6\r
+:10069000F0007BC3C01EF0F03C3DEF0001F37FE0B3\r
+:1006A0003FFBC3CFFEF0F03C3DEF0003E33F807F14\r
+:1006B000FBC3DFFEF0F03C3DEF0007E73C00787B3A\r
+:1006C000C3DE1EF0F03C3DEF0007FFBE00787BC3A9\r
+:1006D000DE1EF0F03C3DEF0007FFFE00787BC3DE3E\r
+:1006E0001EF0F03C3DEF000FFFFE007FFBFFDFFE42\r
+:1006F000F0F03FFDEFE00FFFFF007FFBFFDFFEF0BC\r
+:10070000F03FFDEFE00FF9FF003E79F9CF9EF0F0EA\r
+:100710001F3DE7E01FF1FF000000000000000000A7\r
+:100720000000001F80FF007FFFFFFFFFFFFFFFFFB4\r
+:10073000FFE01C007F007FFFFFFFFEB46D888D1877\r
+:10074000E000001F007FFFFFFFFE95AD7DB577E065\r
+:1007500000000F007FFFFFFFFEA5AD9D8D19E0009B\r
+:100760000006007FFFFFFFFEB5ADEDB57EE00000A7\r
+:100770000000000180000000000000000000038075\r
+:1007800000000000000000000007C00000000000A2\r
+:100790000000000007C00000000000000000000F83\r
+:1007A000C00000000000000000001FE0000000008A\r
+:1007B00000000000001FE00000000000000000003A\r
+:1007C0003FE00000000000000000003FF0000000DB\r
+:1007D0000000000000007FF0000000000000001F8B\r
+:1007E000F87FF0000000000000003FFE7FF00000F6\r
+:1007F00000000000003FFF7FF0000000000000004C\r
+:100800001FFFFBE0000000000000000FFFF9FFC029\r
+:100810000000000000000FFFF9FFF80000000000DA\r
+:100820000007FFF1FFFF00000000000003FC73FF62\r
+:10083000FF80000000000001FE3FFFFF800000007D\r
+:10084000000000FF1E0FFF000000000000007FFE00\r
+:100850001FFC000000000000003FFFFFF800000048\r
+:10086000000000000FDFFFE0000000000000001F9C\r
+:1008700019FFC0000000000000003F3CFF00000026\r
+:1008800000000000007E7CF8000000000000000076\r
+:100890007FFE7C0000000000000000FFFFFC000065\r
+:1008A000000000000000FFFFFE000000000000004C\r
+:1008B00000FFFFFE0000000000000001FFEFFE004F\r
+:1008C00000000000000001FFCFFE0000000000005B\r
+:1008D0000003FF07FE0000000000000003FC07FE0D\r
+:1008E0000000000000000003F003FE000000000014\r
+:1008F0000000018000FE0000000000000000000079\r
+:100900007E000000000000000000003E000000002B\r
+:100910000000000000000C00000000000007800044\r
+:10092000FC000003C0000000078001FC000003C0C1\r
+:10093000000000078001FC000003C00000000780E9\r
+:1009400001E00000001E000000078001E000000040\r
+:100950001E007FE3F79FF9FDE7787BDFC0FFF7FF1D\r
+:10096000BFFDFDFF787BDFC0FFF7FFBFFDFDFF7818\r
+:100970007BDFC0F0F787BC3DE1FF787BDE00F0F75E\r
+:1009800087BC3DE1F0787BDE0000F787803DE1E049\r
+:10099000787BDE007FF7879FFDE1E0787BDE00FF5C\r
+:1009A000F787BFFDE1E0787BDE00F0F787BC3DE133\r
+:1009B000E0787BDE00F0F787BC3DE1E0787BDE008D\r
+:1009C000F0F787BC3DE1E0787BDE00FFF7FFBFFD7D\r
+:1009D000E1E07FFBDFC0FFF7FFBFFDE1E07FFBDF72\r
+:1009E000C07CF3F39F3DE1E03E7BCFC00000000000\r
+:1009F00000000000000000FFFFFFFFFFFFFFFFFF00\r
+:100A0000FFC0FFFFFFFFFD68DB111A31C0FFFFFFD2\r
+:100A1000FFFD2B5AFB6AEFC0FFFFFFFFFD4B5B3B67\r
+:100A20001A33C0FFFFFFFFFD6B5BDB6AFDC00000F8\r
+:100A3000000800020100000304070000000000009D\r
+:100A4000000000000000250028002B00000000002E\r
+:100A5000240027002A0004040404040404040202FD\r
+:100A6000020202020303030303030102040810202D\r
+:100A700040800102040810200102040810202D17F4\r
+:100A8000001C11241FBECFEFD8E0DEBFCDBF11E0A8\r
+:100A9000A0E0B1E0EAEEFAE302C005900D92A63CB8\r
+:100AA000B107D9F723E0A6ECB1E001C01D92AD3744\r
+:100AB000B207E1F715E0C0E4D5E004C02197FE01DC\r
+:100AC0000E94311CCF33D107C9F70E94BC170C9488\r
+:100AD000681D0C94000090E0FC01E659F54F24914C\r
+:100AE0008A5A954FFC018491882399F090E0880FF1\r
+:100AF000991FFC01E45BF54FA591B491FC01EE5BFD\r
+:100B0000F54F859194918FB7F894EC91E22BEC938B\r
+:100B10008FBF0895089590E0FC01E25DF54F2491A8\r
+:100B2000FC01E659F54F3491FC01EA5AF54FE49186\r
+:100B3000EE23C9F0222339F0233001F1A8F421304B\r
+:100B400019F1223029F1F0E0EE0FFF1FEE5BF54FB7\r
+:100B5000A591B4918FB7F894EC91611126C03095AE\r
+:100B60003E233C938FBF08952730A9F02830C9F069\r
+:100B7000243049F7809180008F7D03C080918000F0\r
+:100B80008F7780938000DFCF84B58F7784BDDBCFF4\r
+:100B900084B58F7DFBCF8091B0008F778093B000BC\r
+:100BA000D2CF8091B0008F7DF9CF3E2BDACF3FB707\r
+:100BB000F8948091860290918702A0918802B0916A\r
+:100BC000890226B5A89B05C02F3F19F00196A11DEB\r
+:100BD000B11D3FBFBA2FA92F982F8827BC01CD0187\r
+:100BE000620F711D811D911D42E0660F771F881FE6\r
+:100BF000991F4A95D1F708958F929F92AF92BF9215\r
+:100C0000CF92DF92EF92FF924B015C010E94D705D9\r
+:100C10006B017C010E94D7056C197D098E099F0923\r
+:100C2000683E734081059105A8F321E0821A91087E\r
+:100C3000A108B10888EEC80E83E0D81EE11CF11CA3\r
+:100C400081149104A104B10429F7FF90EF90DF9083\r
+:100C5000CF90BF90AF909F908F9008950895089582\r
+:100C6000AF92BF92CF92DF92EF92FF920F931F93BA\r
+:100C7000CF93DF936C017B018B01040F151FEB01F8\r
+:100C80005E01AE18BF08C017D10759F06991D601AF\r
+:100C9000ED91FC910190F081E02DC6010995892B21\r
+:100CA00079F7C501DF91CF911F910F91FF90EF90E0\r
+:100CB000DF90CF90BF90AF900895FC01538D448D8D\r
+:100CC000252F30E0842F90E0821B930B541710F0F7\r
+:100CD000CF96089501970895FC01918D828D981704\r
+:100CE00061F0A28DAE0FBF2FB11D5D968C91928DDC\r
+:100CF0009F5F9F73928F90E008958FEF9FEF08950D\r
+:100D0000FC01918D828D981731F0828DE80FF11DD5\r
+:100D1000858D90E008958FEF9FEF0895FC01918DF0\r
+:100D2000228D892F90E0805C9F4F821B91098F73E9\r
+:100D3000992708958AE892E00E948E0621E0892B87\r
+:100D400009F420E0822F089580E090E0892B29F0BB\r
+:100D50000E949A0681110C9400000895FC01A48D54\r
+:100D6000A80FB92FB11DA35ABF4F2C91848D90E0CD\r
+:100D700001968F739927848FA689B7892C93A089B0\r
+:100D8000B1898C91837080648C93938D848D98133A\r
+:100D900006C00288F389E02D80818F7D80830895CD\r
+:100DA000EF92FF920F931F93CF93DF93EC0181E0BB\r
+:100DB000888F9B8D8C8D98131AC0E889F989808162\r
+:100DC00085FF15C09FB7F894EE89FF896083E88995\r
+:100DD000F98980818370806480839FBF81E090E087\r
+:100DE000DF91CF911F910F91FF90EF900895F62E14\r
+:100DF0000B8D10E00F5F1F4F0F731127E02E8C8DAE\r
+:100E00008E110CC00FB607FCFACFE889F9898081F2\r
+:100E100085FFF5CFCE010E94AE06F1CFEB8DEC0F32\r
+:100E2000FD2FF11DE35AFF4FF0829FB7F8940B8F0F\r
+:100E3000EA89FB8980818062CFCFCF93DF93EC0179\r
+:100E4000888D8823B9F0AA89BB89E889F9898C91B2\r
+:100E500085FD03C0808186FD0DC00FB607FCF7CF6E\r
+:100E60008C9185FFF2CF808185FFEDCFCE010E946E\r
+:100E7000AE06E9CFDF91CF910895EF92FF920F93E5\r
+:100E80001F93CF93DF93EC01EC80FD806E157F05FF\r
+:100E90000CF070C057FF04C0240F351F50E040E035\r
+:100EA0008E819F81FA01E20FF31F8E179F071CF4BA\r
+:100EB0009C01241B350B121613060CF05BC0922FFD\r
+:100EC000842F8695869586958E9DD0018F9DB00D39\r
+:100ED00011246A0F7B1FADA1BEA1A60FB71F4770DB\r
+:100EE00049F188E0841B482F682F70E0FB01EC5823\r
+:100EF000FA4FE491281708F063C0621B71092FEFC5\r
+:100F000030E002C0359527956A95E2F7E22301307B\r
+:100F1000110539F0B0F10230110561F58C91E82727\r
+:100F200002C08C91E82BEC93941720F12C813D8129\r
+:100F3000A20FB31FE92FE41BE83078F0023011054F\r
+:100F400021F58E2F9C9190959C932C813D81A20F31\r
+:100F5000B31F88508830B0F7E770EE2359F0F0E007\r
+:100F6000E459FA4FE49101301105F9F010F1023023\r
+:100F7000110519F1DF91CF911F910F91FF90EF9023\r
+:100F80000895E0958C91E823CECF81E001151105FD\r
+:100F900009F480E081959E2F8C932C813D81A20FD6\r
+:100FA000B31F98509830C0F7D7CF8C91E82BEC93B3\r
+:100FB000E1CFE0958C91E823FACF8C91E827F7CF29\r
+:100FC0000130110509F4ADCFE0F20230110509F44A\r
+:100FD000A5CFAE0DBF1DAECF0F931F93CF93DF9361\r
+:100FE00077FF04C0260F371F70E060E0DC01149625\r
+:100FF000CD91DC91FB01E20FF31FCE17DF071CF44C\r
+:101000009E01261B370B121613064CF5FA0157FDED\r
+:101010003796A3E0F595E795AA95E1F7EC9FD00107\r
+:10102000ED9FB00DFC9FB00D11246A0F7B1FDC01FA\r
+:101030009596ED91FC91E60FF71F4770552781E0DB\r
+:1010400090E001C0880F4A95EAF7482F013011055A\r
+:1010500059F0A8F02E0F3F1F02301105E1F0DF918B\r
+:10106000CF911F910F9108952E0F3F1FE217F307A5\r
+:10107000B1F38191DF011197842B8C93F7CF809589\r
+:101080002E0F3F1FE217F30751F39191DF011197E4\r
+:1010900098239C93F7CFE217F30709F38191DF01BF\r
+:1010A000119784278C93F7CF0F931F93FA01DC01DC\r
+:1010B00056964C9156974230E9F04330A1F14130B9\r
+:1010C00061F514964D915C91DA01AE1BBF0BFD01E9\r
+:1010D000E21BF30B77FD0BC0DC0116964D915C9182\r
+:1010E0006417750724F4AB01BF010E94EC071F9140\r
+:1010F0000F91089514964D915C91DA01A61BB70BE0\r
+:10110000BD0161507109DC0116964D915C91DA01C7\r
+:10111000AE1BBF0BFD01E21BF30B77FDE8CFAF0168\r
+:101120000E943D07E4CF16964D915C91DA01A61B13\r
+:10113000B70BBD0161507109CDCF0F931F93FA0119\r
+:10114000DC0156964C9156974230A9F0433091F10C\r
+:10115000413019F514964D915C91DA01AE1BBF0B2D\r
+:10116000FD013197F7FD04C0AB01BF010E943D07AF\r
+:101170001F910F91089514964D915C91DA01A61B71\r
+:10118000B70BBD01DC0116964D915C91DA01AE1BE7\r
+:10119000BF0BFD013197621B730BF7FDE9CFDC013B\r
+:1011A00016964D915C91E417F50714F7AF010E9474\r
+:1011B000EC07DECF16964D915C91DA01A61BB70BBA\r
+:1011C000BD01621B730BCECFFC0177FD64C080852F\r
+:1011D0009185681779070CF05EC057FD5CC0828569\r
+:1011E0009385481759070CF056C086898230B1F0B4\r
+:1011F000833029F1813041F484819581841B950BE2\r
+:10120000AB01BC01615071092130310509F108F4CD\r
+:1012100043C02230310509F463C00895848195816B\r
+:10122000DC01A61BB70BBD01615071098681978156\r
+:10123000DC01A41BB50BAD0141505109E5CF8681FE\r
+:101240009781861B970BBA01AC0141505109DCCF45\r
+:10125000CA0157FD0796A3E095958795AA95E1F7F2\r
+:10126000A481B5818A9F90018B9F300D9A9F300D8C\r
+:101270001124620F731F05A0F6A1E02DE60FF71FE2\r
+:101280004770552721E030E001C0220F4A95EAF768\r
+:101290008081822B80830895CA0157FD079633E031\r
+:1012A000959587953A95E1F7A481B5818A9F90013C\r
+:1012B0008B9F300D9A9F300D1124620F731F05A074\r
+:1012C000F6A1E02DE60FF71F4770552781E090E06B\r
+:1012D00001C0880F4A95EAF7809590818923DACF7B\r
+:1012E000CA0157FD079623E0959587952A95E1F762\r
+:1012F000A481B5818A9F90018B9F300D9A9F300DFC\r
+:101300001124620F731F05A0F6A1E02DE60FF71F51\r
+:101310004770552721E030E001C0220F4A95EAF7D7\r
+:1013200080818227B7CF08958EBD00000DB407FEDF\r
+:10133000FDCF8EB508958CBD9DBD08950895FC0127\r
+:101340006370668B8481958126813781613039F0A5\r
+:10135000633029F09187808733872287089531870A\r
+:1013600020879387828708952F923F924F925F92B2\r
+:101370006F927F928F929F92AF92BF92CF92DF92A5\r
+:10138000EF92FF920F931F93CF93DF93CDB7DEB70A\r
+:1013900066970FB6F894DEBF0FBECDBF9E8B8D8BC8\r
+:1013A0007A8369834A0139011A8709872701DC0199\r
+:1013B00059968C91811101C07724ED89FE89228D87\r
+:1013C000338D2115310509F06EC1FFEF6F167104E1\r
+:1013D00011F008F071C2AD89BE8918968D919C916B\r
+:1013E0001997E981FA81E817F9070CF065C21A9696\r
+:1013F0008D919C911B97881699060CF05DC22C2C40\r
+:10140000312C26E0C29EE00DF11D1124FC87EB87F4\r
+:101410001E161F060CF050C24A2D50E058874F830D\r
+:1014200093E0440F551F9A95E1F75E874D87CA01F7\r
+:10143000880D991D181619060CF03EC258968C910D\r
+:10144000811107C050EB6516710418F08FEF681A10\r
+:10145000780AAD89BE89ED91FC9111970284F385DC\r
+:10146000E02DCD01099525E0269DC001279D900D19\r
+:101470001124E981FA81FE83ED831C821B829C0189\r
+:1014800028593F4F3C8B2B8BEB89FC894B815C812E\r
+:10149000E40FF51FE491712C612CB12CD12C8981C2\r
+:1014A0009A81840F951F988B8F87AE2FB0E0BA8BEF\r
+:1014B000A98BE0FF9FC0D394E1FF03C0B7E06B129C\r
+:1014C00019C0AD89BE89ED91FC91B1E0DB126BC012\r
+:1014D000CB126CC0AB126AC00484F585E02D29855F\r
+:1014E0003A85A401460D571D6F8578898D899E899F\r
+:1014F0000995D12CE989FA89F595E795BFEF6B1A23\r
+:101500007B0AF8E06F16710481F62B813C812F5F16\r
+:101510003F4F3C832B834D815E81420D531D5E8383\r
+:101520004D832530310509F0AFCF89859A85841523\r
+:101530009505B9F0AD89BE89ED91FC91B1E0CB1272\r
+:10154000A2C0AB12A0C069817A816B5F7F4F008817\r
+:10155000F189E02D820128E030E0A4018D899E8987\r
+:101560000995AD89BE89ED91FC9111970688F7899F\r
+:10157000E02DCD0166960FB6F894DEBF0FBECDBF4D\r
+:10158000DF91CF911F910F91FF90EF90DF90CF905F\r
+:10159000BF90AF909F908F907F906F905F904F9093\r
+:1015A0003F902F9009941D140CF0A3CF2A2D3D2DB0\r
+:1015B0003203800111248D2DDD0C990B0197A301BD\r
+:1015C000481B590BCA01AF81B8858A9FA0018B9F28\r
+:1015D000500D9A9F500D1124480D591D0684F78512\r
+:1015E000E02DE984FA8491016D817E818D899E8947\r
+:1015F00009957FCF29853A852415350509F47ACFD9\r
+:10160000B394E1FD03C037E0631274CFAD89BE89A6\r
+:10161000ED91FC91B1E0BB1212C0CB1212C0AB1223\r
+:1016200010C00484F585E02D9201A401460D571DDC\r
+:101630006F8578898D899E890995B12C5BCF1B14A4\r
+:10164000E4F795013203800111248B2DBB0C990B1B\r
+:101650000197A301481B590BCA01AF81B8858A9F26\r
+:10166000A0018B9F500D9A9F500D1124480D591DBC\r
+:101670000684F785E02D720191016D817E818D894F\r
+:101680009E890995DACF6B857C856219730906847A\r
+:10169000F785E02D72010D851E859101A4018D89CC\r
+:1016A0009E8909955ECFF901349645915491F901CF\r
+:1016B000329685919491641A750A47E0469DF0012F\r
+:1016C000479DF00D11248E0F9F1FF9012591349134\r
+:1016D000388B2F87FC012591349138872F83FC01AB\r
+:1016E0003296D4903196B4903296249031963490BC\r
+:1016F00031E03C1518F03A1508F0BCC0022D022C60\r
+:10170000000C110BE32C032C000CFF084C2D50E0B7\r
+:101710005C834B835C2D422D45039001112489810C\r
+:101720009A81280F391FAD89BE8918968D919C9199\r
+:101730001997281739070CF0BFC0EA2DF0E0FE8397\r
+:10174000ED834A2D532D5403C0011124880D991D9A\r
+:101750001A964D915C911B97841795070CF0ACC0BD\r
+:10176000CD9C200D311D1124121613060CF0A4C0BF\r
+:10177000AB9C800D911D1124181619060CF09CC00D\r
+:10178000ED91FC9111970284F385E02DCD0109952F\r
+:10179000AD81BE81EA9EC001EB9E900DFA9E900D38\r
+:1017A0001124FC01E80DF91DFC87EB872B813C819E\r
+:1017B000029FC001039F900D129F900D112449813B\r
+:1017C0005A81480F591F5E874D87712C612C412C1F\r
+:1017D000512CC401830D911D37FC9A959C8B8B8BEA\r
+:1017E000A981BA81A20DB11D27FCBA95BA83A9833C\r
+:1017F0006B1408F0B6CE2D843E84912C812CEB899D\r
+:10180000FC89E60DF71DFA8BE98B842D880D8D146C\r
+:1018100008F045C0877061F48F8198850196EF8547\r
+:10182000F8892F813885E20FF31F549098878F83B2\r
+:1018300057FE17C0AD89BE89ED91FC91B1E0CB1286\r
+:101840001EC0AB121CC00484F585E02D29853A85A5\r
+:1018500049895A8969817A81680D791D8D899E89A6\r
+:101860000995550CEFEF8E1A9E0A2B813C81220EB2\r
+:10187000331ECBCFF12CE12C10E000E047CF0684E3\r
+:10188000F785E02DE984FA840D811E812B813C814E\r
+:101890004B855C85B1018D899E890995E2CF4D0C00\r
+:1018A0003FEF631A730A4B855C858D819E81480FDB\r
+:1018B000591F5C874B879CCF66960FB6F894DEBFA6\r
+:1018C0000FBECDBFDF91CF911F910F91FF90EF9091\r
+:1018D000DF90CF90BF90AF909F908F907F906F9050\r
+:1018E0005F904F903F902F9008958F929F92AF926C\r
+:1018F000CF92EF92FF920F931F93CF93DF93EC0160\r
+:10190000262F30E0898D882339F067FD21C01C8E99\r
+:101910002115310509F44EC08A8D9B8D009709F081\r
+:10192000ACC02F3F310511F008F044C02A3031051A\r
+:1019300009F06DC01D861C868D8948E0849F90014A\r
+:1019400011248E859F85820F931F9F878E8732C0BB\r
+:10195000862F807C8038F9F42C8D222359F18D8DCF\r
+:101960009E8DAF8DB8A136E0880F991FAA1FBB1FAF\r
+:101970003A95D1F76F73862B8D8F9E8FAF8FB8A35B\r
+:1019800021502C8F211116C0009721E0A207B1052C\r
+:1019900088F49C01BDCF862F807E803CC1F46F719E\r
+:1019A000862F90E0B0E0A0E08D8F9E8FAF8FB8A320\r
+:1019B00081E08C8F81E090E0DF91CF911F910F91BA\r
+:1019C000FF90EF90CF90AF909F908F900895862FCB\r
+:1019D000807F803E59F46F70862F90E0B0E0A0E0E9\r
+:1019E0008D8F9E8FAF8FB8A382E0E3CF862F887F45\r
+:1019F000803F59F46770862F90E0B0E0A0E08D8FB3\r
+:101A00009E8FAF8FB8A383E0D4CF1C8ED3CF2D3061\r
+:101A1000310581F2CC88AD888F898823C1F08C850F\r
+:101A20009D8566E0C69E800D911D112448855985CF\r
+:101A30004817590764F44E855F851D861C86E8E0CB\r
+:101A4000AE9EC0011124840F951F9F878E87EA8860\r
+:101A5000FB88088919894E855F856C857D85CE0157\r
+:101A60000E94B4092C898C859D85F6E02F9F800DFE\r
+:101A7000911D11249D878C879DCF2A30310569F4F3\r
+:101A80001D861C86FC013896E4912D898E859F85E4\r
+:101A9000E29F800D911D112458CF2D30310509F49E\r
+:101AA00089CFFC013496459154912417350708F4E9\r
+:101AB00081CFFC013696659174916217730708F423\r
+:101AC00079CFFC01329665917491F901E41BF50B15\r
+:101AD000AF01E7E0E49F4001E59F900C1124860EE2\r
+:101AE000971EF401329644913196E4914423A9F172\r
+:101AF000EE2399F1CC88F4013596E491AD885F89A5\r
+:101B0000552301F10E2E000CFF0BE40FF11DCE9EAC\r
+:101B1000A001CF9E500D11246C857D85460F571F67\r
+:101B200068857985641775076CF44E855F851D8619\r
+:101B30001C86FC013896E491AE9E400D511D112487\r
+:101B40005F874E87EA88FB88088919894E855F85FB\r
+:101B50006C857D85CE010E94B409F4013496E49130\r
+:101B60002C898C859D85E29F800D911D112482CF4B\r
+:101B70006F927F928F929F92AF92BF92CF92DF929D\r
+:101B8000EF92FF920F931F93CF93DF93EC016B01C2\r
+:101B90005A0139014801E881F9810284F385E02D79\r
+:101BA0000995E881F9810288F389E02D8701930185\r
+:101BB000A501B601CE010995A501480D591D415059\r
+:101BC0005109E881F9810288F389E02D9301B6017A\r
+:101BD000CE010995E881F9810088F189E02D940111\r
+:101BE000A501B601CE010995C60CD71CB6016150FE\r
+:101BF0007109E881F9810088F189E02D9401A5013E\r
+:101C0000CE010995E881F9810688F789E02DCE019A\r
+:101C1000DF91CF911F910F91FF90EF90DF90CF90C8\r
+:101C2000BF90AF909F908F907F906F9009946F922C\r
+:101C30007F928F929F92AF92BF92CF92DF92EF925C\r
+:101C4000FF920F931F93CF93DF935C01EB016A0127\r
+:101C5000490138018701DC01ED91FC91621773079E\r
+:101C600019F5641675062CF0962D872D3A01C92EAC\r
+:101C7000D82E9601261937092F5F3F4F00A0F1A1FA\r
+:101C8000E02DA301BE01C5010995DF91CF911F9100\r
+:101C90000F91FF90EF90DF90CF90BF90AF909F900B\r
+:101CA0008F907F906F9008954615570591F42617F1\r
+:101CB000370724F0892D4B01C22FD82F9E012819F8\r
+:101CC00039092F5F3F4F02A0F3A1E02DA601B40117\r
+:101CD000DACF0284F385E02D0995D501ED91FC91D1\r
+:101CE0000488F589E02D83019401A601BE01C50198\r
+:101CF0000995D501ED91FC910688F789E02DC50184\r
+:101D0000DF91CF911F910F91FF90EF90DF90CF90D7\r
+:101D1000BF90AF909F908F907F906F900994EF92BB\r
+:101D2000FF920F931F93DC011A960D911C911B9744\r
+:101D300018962D913C911997ED91FC9104A0F5A175\r
+:101D4000E02D7B0150E040E070E060E009951F91DC\r
+:101D50000F91FF90EF9008954F925F926F927F9254\r
+:101D60008F929F92AF92BF92CF92DF92EF92FF92AB\r
+:101D70000F931F93CF93DF936C012B015A0139010D\r
+:101D80004801DC01ED91FC910284F385E02D099579\r
+:101D9000E201640C751CD601ED91FC91C615D705C6\r
+:101DA0005CF40088F189E02D87019401A501BE0152\r
+:101DB000C60109952196EFCF0688F789E02DC60167\r
+:101DC000DF91CF911F910F91FF90EF90DF90CF9017\r
+:101DD000BF90AF909F908F907F906F905F904F904B\r
+:101DE00009948F929F92AF92BF92CF92DF92EF921F\r
+:101DF000FF920F931F93CF93DF93EC015B014A0196\r
+:101E00006901E881F9810284F385E02D0995950146\r
+:101E10002C0D3D1D21503109E881F9810488F58997\r
+:101E2000E02D78018401A401B501CE010995E88176\r
+:101E3000F9810688F789E02DCE01DF91CF911F91BE\r
+:101E40000F91FF90EF90DF90CF90BF90AF909F9059\r
+:101E50008F9009948F929F92AF92BF92CF92DF9210\r
+:101E6000EF92FF920F931F93CF93DF93EC015B01EF\r
+:101E70004A0169017801E881F9810284F385E02D46\r
+:101E80000995C80CD91C860101501109E881F98116\r
+:101E90000488F589E02D9501A401B501CE010995CD\r
+:101EA000E881F9810688F789E02DCE01DF91CF9195\r
+:101EB0001F910F91FF90EF90DF90CF90BF90AF9068\r
+:101EC0009F908F900994EF92FF920F931F93DC01E4\r
+:101ED000ED91FC9104A0F5A1E02D09951F910F91C2\r
+:101EE000FF90EF9008950F931F93DC01ED91FC910B\r
+:101EF00002A0F3A1E02D09951F910F9108950F9372\r
+:101F00001F93DC01ED91FC9100A0F1A1E02D09955A\r
+:101F10001F910F910895DC01ED91FC910084F185F2\r
+:101F2000E02D09943F924F925F926F927F928F9231\r
+:101F30009F92AF92BF92CF92DF92EF92FF920F9358\r
+:101F40001F93CF93DF935C017B014A016901390143\r
+:101F500087E0680E711C93E0759467949A95E1F799\r
+:101F60002B01400E511E10E000E0312CD0E0C0E00B\r
+:101F7000CE0187709927330C892B59F4FE0183E039\r
+:101F8000F595E7958A95E1F7E00FF11FE80DF91D4A\r
+:101F9000349037FE0AC021E030E0A701B5016C0F94\r
+:101FA0007D1F83E393E00E948B0F2196CC16DD0604\r
+:101FB000F9F68FEFE81AF80A060D171DE414F50478\r
+:101FC000A9F6DF91CF911F910F91FF90EF90DF90D5\r
+:101FD000CF90BF90AF909F908F907F906F905F90C9\r
+:101FE0004F903F9008952F923F924F925F926F9241\r
+:101FF0007F928F929F92AF92BF92CF92DF92EF9299\r
+:10200000FF920F931F93CF93DF9300D000D000D0A7\r
+:10201000CDB7DEB73C016A013E832D83FC82EB82A3\r
+:102020005801A41AB50AB7FE03C0B194A194B1082F\r
+:102030008D809E80861A970A97FE03C091948194A2\r
+:1020400091088A149B045CF0902F812F0D811E81D2\r
+:102050009D838E839C2D8D2D6B01692F782F0C1500\r
+:102060001D055CF09D818E817E836D83692F782FA5\r
+:10207000902F812F8601C92ED82E1601201A310AE1\r
+:102080002B012D813E81421A530A57FE03C0519401\r
+:1020900041945108710137FE03C03FEFE31AF30A80\r
+:1020A000F594E7948D819E81861797075CF5A1E0F2\r
+:1020B000B0E0BA83A983C016D1064CF1D301ED91EB\r
+:1020C000FC910484F585E02D2B813C81A8016D8174\r
+:1020D0007E818A149B041CF04D815E81B801C3018E\r
+:1020E0000995E418F508F7FE0AC02D813E81898123\r
+:1020F0009A81280F391F3E832D83E20CF31C0F5F5A\r
+:102100001F4FD9CF2FEF3FEF3A832983D4CF2696A5\r
+:102110000FB6F894DEBF0FBECDBFDF91CF911F91F8\r
+:102120000F91FF90EF90DF90CF90BF90AF909F9076\r
+:102130008F907F906F905F904F903F902F90089579\r
+:10214000089520912C02260F3327331F21323105A9\r
+:10215000ECF420915002FC0190E080E0243069F022\r
+:1021600082E00895A0912C022191AC01445F5D4F63\r
+:10217000A40FB52FB11D2C930196861798F380916B\r
+:102180002C02680F60932C0280E0089581E008958E\r
+:102190001092500281E0809352021092510261E04D\r
+:1021A00082E10E948B0561E083E10E948B05E9EBEF\r
+:1021B000F0E080818E7F808380818D7F808388E4C2\r
+:1021C0008093B80085E48093BC000895CF93DF939B\r
+:1021D00091E090930B028823B9F0C091B800D091A0\r
+:1021E000BA008091BC008A7B8093BC0060E082E1F1\r
+:1021F0000E948B0560E083E10E948B050E94C8105D\r
+:10220000D093BA00C093B800DF91CF910895E091C8\r
+:10221000800280917F02E81730F4F0E0EA51FE4F2F\r
+:10222000808190E008958FEF9FEF08959091800254\r
+:1022300080917F022FEF3FEF981748F4E92FF0E0ED\r
+:10224000EA51FE4F208130E09F5F90938002C901E8\r
+:10225000089580917F0290918002891B990B0895C7\r
+:10226000CF92DF92EF92FF920F931F93CF93DF9362\r
+:102270007C01CB018A0120917702222389F0EB01B6\r
+:102280006B01C40ED51ECC15DD0569F06991D7012F\r
+:10229000ED91FC910190F081E02DC7010995F3CFFC\r
+:1022A000642F0E94A110C801DF91CF911F910F915F\r
+:1022B000FF90EF90DF90CF900895CF93DF931F9220\r
+:1022C000CDB7DEB76983209177022223F9F0209100\r
+:1022D0007D02203258F021E030E0FC01338322837C\r
+:1022E00090E080E00F90DF91CF91089580917E0281\r
+:1022F000E82FF0E0EA53FE4F998190838F5F80933F\r
+:102300007E0280937D0281E090E0ECCF61E0CE011F\r
+:1023100001960E94A110F7CFCF92DF92EF92FF9229\r
+:102320000F931F93CF93DF93D0917D0281E0D13241\r
+:1023300008F09CC0C09176020E94D7056B017C0119\r
+:102340008091500281116CC082E08093500281E044\r
+:10235000809352028FEF80934F0210927402D093B9\r
+:102360007302A6ECB1E0E3E5F2E080E0D8138DC0A3\r
+:102370001092750280917502CC0FC82BC093750224\r
+:1023800080915102813009F084C0109251020E9464\r
+:10239000D7056B017C01809175028093BB00809111\r
+:1023A000070290910802A0910902B0910A02892BBC\r
+:1023B0008A2B8B2BA1F00E94D70500910702109168\r
+:1023C00008022091090230910A026C197D098E09D8\r
+:1023D0009F09061717072807390708F442C080919C\r
+:1023E000BC0083FDD8CF85EC8093BC000E94D7054C\r
+:1023F0006B017C0180915002823009F44CC08091C5\r
+:102400004F028F3F09F469C080914F02803209F476\r
+:1024100066C080914F02803309F463C084E026C017\r
+:102420008091070290910802A0910902B0910A02DE\r
+:10243000892B8A2B8B2B09F483CF0E94D70500911F\r
+:102440000702109108022091090230910A026C19CA\r
+:102450007D098E099F09061717072807390708F015\r
+:102460006FCF809106020E94E61085E010927E02F6\r
+:1024700010927D0210927702DF91CF911F910F9100\r
+:10248000FF90EF90DF90CF9008959D9191938F5F93\r
+:102490006DCF85EEA9CF8091070290910802A0919F\r
+:1024A0000902B0910A02892B8A2B8B2B09F4A2CF47\r
+:1024B0000E94D7050091070210910802209109029D\r
+:1024C00030910A026C197D098E099F0906171707BA\r
+:1024D0002807390708F08ECFC4CF80E0C7CF82E04D\r
+:1024E000C5CF83E0C3CFCF92DF92EF92FF920F93DD\r
+:1024F0001F93CF93DF93EC016B01142F8BA19CA151\r
+:10250000009709F454C02FA131E030937702209353\r
+:10251000760210927E0210927D02DC01ED91FC9118\r
+:102520000190F081E02D60E009957601CC24C39400\r
+:10253000D12C01E011508BA19CA11F3F71F1B0E2A1\r
+:10254000CB16D104C0F00E948C118BA19CA12FA1AD\r
+:10255000009377022093760210927E0210927D0201\r
+:10256000DC01ED91FC910190F081E02D60E0099596\r
+:10257000CC24C394D12C8BA19CA1F7016491DC01E4\r
+:10258000ED91FC910190F081E02D0995BFEFCB1A00\r
+:10259000DB0AEFEFEE1AFE0ACDCFDF91CF911F914C\r
+:1025A0000F91FF90EF90DF90CF900C948C11EBA9DE\r
+:1025B000FCA9908189AD8095892380837B0111508E\r
+:1025C00070F1F701849129A13AA1232B31F00E94E7\r
+:1025D0009409FFEFEF1AFF0AF2CF28E030E040E85D\r
+:1025E000EFA5F8A99FA9582F5423A9F05081952B46\r
+:1025F0009083E9A9FAA9908158AD952B9083E9A918\r
+:10260000FAA9508198AD90959523908346952150D5\r
+:10261000310931F7DECF508190959523E9CFDF91D5\r
+:10262000CF911F910F91FF90EF90DF90CF90089581\r
+:102630001F93CF93DF93EC018BA19CA1009721F115\r
+:10264000162F2FA131E0309377022093760210925B\r
+:102650007E0210927D02DC01ED91FC910190F081EF\r
+:10266000E02D60E009958BA19CA1DC01ED91FC912E\r
+:102670000190F081E02D612F09958BA19CA1DF9144\r
+:10268000CF911F910C948C11ABA9BCA99C9189ADE1\r
+:10269000809589238C9389A19AA1892B31F0862F6B\r
+:1026A000DF91CF911F910C94940928E030E080E8ED\r
+:1026B000AFA5B8A99FA9462F4823C1F04C91942BF0\r
+:1026C0009C93A9A9BAA99C9148AD942B9C93A9A9C4\r
+:1026D000BAA94C9198AD909594239C9386952150DE\r
+:1026E000310931F7DF91CF911F9108954C91909569\r
+:1026F0009423E6CF1F93CF93DF93EC01162F8BA18A\r
+:102700009CA1892BB9F12BAD3CAD4DAD5EAD60E028\r
+:1027100074E284EF90E00E940F1C205131094109BE\r
+:10272000510956954795379527952093B80066EA45\r
+:10273000111167EACE010E9418138BA19CA1892B6D\r
+:1027400061F1EF96288139814A815B8160E074E212\r
+:1027500084EF90E00E940F1C20513109410951097A\r
+:1027600056954795379527952093B800DF91CF91DF\r
+:102770001F91089589A19AA1892B39F0FE01EC5B84\r
+:10278000FF4F808191810E949B09EDA9FEA9908154\r
+:102790008AAD809589238083CACFEDA9FEA9808167\r
+:1027A0009AAD892B8083E2CFBF92CF92DF92EF92D6\r
+:1027B000FF920F931F93CF93DF93EC018BA19CA10A\r
+:1027C000892B09F48FC02BAD3CAD4DAD5EAD60E003\r
+:1027D00074E284EF90E00E940F1C205131094109FE\r
+:1027E000510956954795379527952093B80044E0B1\r
+:1027F00068E675E0CE010E9473128C819D81803461\r
+:10280000910509F082C060E2CE010E9418136C812C\r
+:10281000615ECE010E9418132E813F81C901079687\r
+:1028200097FD079633E0959587953A95E1F72C81CA\r
+:102830003D81829F7001839FF00C929FF00C1124C8\r
+:102840000DA11EA18BA19CA1E00EF11E009709F421\r
+:1028500089C02FA131E03093770220937602109245\r
+:102860007E0210927D02DC01ED91FC910190F081DD\r
+:10287000E02D60E40995CC24C394D12CBB24B394FF\r
+:102880008BA19CA1E016F10609F446C0B0E2CB167C\r
+:10289000D104C0F00E948C118BA19CA12FA1B092F9\r
+:1028A00077022093760210927E0210927D02DC0164\r
+:1028B000ED91FC910190F081E02D60E40995CC242C\r
+:1028C000C394D12C8BA19CA1F80161918F01DC01F3\r
+:1028D000ED91FC910190F081E02D0995BFEFCB1AAD\r
+:1028E000DB0ACECF89A19AA1892B39F0FE01EC5BDE\r
+:1028F000FF4F808191810E949B09EDA9FEA99081E3\r
+:102900008AAD80958923808372CF60E0CE010E94DA\r
+:1029100018136C8161507DCF0E948C118BA19CA1FA\r
+:10292000892B09F454C0EF96288139814A815B8153\r
+:1029300060E074E284EF90E00E940F1C20513109A6\r
+:102940004109510956954795379527952093B80029\r
+:10295000DF91CF911F910F91FF90EF90DF90CF907B\r
+:10296000BF900895EBA9FCA9808199AD892B808344\r
+:10297000E016F10699F2F80181918F0129A13AA19F\r
+:10298000232B19F00E949409F3CF28E030E040E8AF\r
+:10299000EFA5F8A99FA9582F5423A9F05081952B92\r
+:1029A0009083E9A9FAA9908158AD952B9083E9A964\r
+:1029B000FAA9508198AD9095952390834695215022\r
+:1029C000310931F7D5CF508190959523E9CFEDA905\r
+:1029D000FEA980819AAD892B8083BACF90E080E0F8\r
+:1029E00008950E945C1DFB0101900020E9F73197DA\r
+:1029F000AF01461B570BDC01ED91FC910280F38186\r
+:102A0000E02D09940F931F93CF93DF93EC010E9465\r
+:102A1000F3148C016EE571E0CE010E94F314800F77\r
+:102A2000911FDF91CF911F910F910895FC01868135\r
+:102A300097819C01295F3F4F37FF02C0295F3F4FBD\r
+:102A400083E0359527958A95E1F784819581289FC4\r
+:102A5000A001299F500D389F500D112470E060E0B7\r
+:102A600085A196A10C94611D85ED8093BC00809199\r
+:102A7000070290910802A0910902B0910A020796FC\r
+:102A8000A11DB11D23E0B695A795979587952A9529\r
+:102A9000D1F72091BC0024FD03C01092500208958C\r
+:102AA00040910702509108026091090270910A0258\r
+:102AB000452B462B472B69F30097A105B10541F043\r
+:102AC0002AE22A95F1F700C00197A109B109E1CFE7\r
+:102AD000809106020C94E6101F920F920FB60F928F\r
+:102AE00011242F933F938F939F93AF93BF93809124\r
+:102AF000820290918302A0918402B091850230916C\r
+:102B0000810223E0230F2D3758F50196A11DB11D39\r
+:102B1000209381028093820290938302A093840287\r
+:102B2000B09385028091860290918702A0918802DD\r
+:102B3000B09189020196A11DB11D809386029093E8\r
+:102B40008702A0938802B0938902BF91AF919F91B1\r
+:102B50008F913F912F910F900FBE0F901F9018955E\r
+:102B600026E8230F0296A11DB11DD2CF1F920F920E\r
+:102B70000FB60F9211242F933F934F935F936F9350\r
+:102B80007F938F939F93AF93BF93EF93FF938AE8C5\r
+:102B900092E00E94AE06FF91EF91BF91AF919F919D\r
+:102BA0008F917F916F915F914F913F912F910F90F6\r
+:102BB0000FBE0F901F9018951F920F920FB60F9295\r
+:102BC00011242F938F939F93EF93FF93E0919A0299\r
+:102BD000F0919B028081E091A002F091A10282FD20\r
+:102BE0001BC090818091A3028F5F8F732091A402FC\r
+:102BF000821741F0E091A302F0E0E657FD4F958F78\r
+:102C00008093A302FF91EF919F918F912F910F904D\r
+:102C10000FBE0F901F9018958081F4CF1F920F92D6\r
+:102C20000FB60F9211242F933F934F935F936F939F\r
+:102C30007F938F939F93AF93BF93EF93FF93809175\r
+:102C4000B900887F803609F44AC0F0F5883209F46B\r
+:102C5000A7C018F5803109F49BC0B8F4882309F4A3\r
+:102C6000F9C0883009F494C0FF91EF91BF91AF9102\r
+:102C70009F918F917F916F915F914F913F912F9194\r
+:102C80000F900FBE0F901F901895883109F488C0DF\r
+:102C9000803251F780934F0214C0803409F49DC0F4\r
+:102CA00040F48033B9F38833F9F680934F0285EC12\r
+:102CB000B0C0803509F485C0883509F496C08834E1\r
+:102CC00099F60E943415D0CF883909F48CC038F5B4\r
+:102CD000883729F050F4883611F0803729F683E0E0\r
+:102CE0008093500210924E0257C0883809F47BC07E\r
+:102CF000803919F0803809F0B7CF80914E028032C8\r
+:102D000008F071C0E0914E0281E08E0F80934E0278\r
+:102D10008091BB00F0E0E25DFD4F80833DC0803BD1\r
+:102D200039F0E0F4803A09F479C0883A09F09CCF90\r
+:102D300084E08093500210922D0210922C02E091B8\r
+:102D40007B02F0917C02099580912C0281110FC0C9\r
+:102D500081E080932C0210920C0209C0803C09F49F\r
+:102D6000A6CF883C09F4A3CF883B09F07DCFE09142\r
+:102D70002D0281E08E0F80932D02F0E0E45FFD4F85\r
+:102D800080818093BB0090912D0280912C0229C0FC\r
+:102D9000809175028093BB0085EC8093BC0064CF6A\r
+:102DA0009091740280917302981758F5E091740223\r
+:102DB00081E08E0F80937402F0E0ED5AFD4F808128\r
+:102DC000E9CFE091740281E08E0F809374028091CC\r
+:102DD000BB00F0E0ED5AFD4F80839091740280912A\r
+:102DE00073029817C8F285E8D8CFE091740281E0A9\r
+:102DF0008E0F809374028091BB00F0E0ED5AFD4F7E\r
+:102E000080838091520281115CCF81E080935102D6\r
+:102E100084EA8093BC001092500226CF85EC809308\r
+:102E2000BC001092500280914E02803230F4E0914A\r
+:102E30004E02F0E0E25DFD4F108260914E0270E0C4\r
+:102E4000E0917902F0917A028EE292E00995109277\r
+:102E50004E020ACF10924F0234CFEAE8F2E013821A\r
+:102E6000128248EE53E060E070E04483558366834D\r
+:102E700077838EE091E09183808385EC90E0958765\r
+:102E8000848784EC90E09787868780EC90E0918B34\r
+:102E9000808B81EC90E0938B828B82EC90E0958B21\r
+:102EA000848B86EC90E0978B868B118E128E138E1E\r
+:102EB000148EA7E2B3E013961C921E9212971496FA\r
+:102EC0004D935D936D937C93179780E291E01196FB\r
+:102ED0009C938E93E3E3F3E01382128220E830E0C8\r
+:102EE0003583248380E490E097838683148E158E47\r
+:102EF000168E178E10A23187208793878287168AB5\r
+:102F0000158614861786168681E0858B848B2FEFB5\r
+:102F10003FEF338B228B318B208B878B108E118E62\r
+:102F2000138E128E82E391E09183808312A211A20C\r
+:102F3000B4A3A3A316A215A28FEF82A783A784A789\r
+:102F400085A786A780E89AE1A6E0B0E083AF94AFBA\r
+:102F5000A5AFB6AF80EA96E8A1E0B0E08093720337\r
+:102F600090937303A0937403B093750380E58093EB\r
+:102F70007703109278030895CF93DF93CDB7DEB730\r
+:102F8000A5970FB6F894DEBF0FBECDBF789484B579\r
+:102F9000826084BD84B5816084BD85B5826085BD55\r
+:102FA00085B5816085BD80916E00816080936E00E3\r
+:102FB00010928100809181008260809381008091D5\r
+:102FC0008100816080938100809180008160809386\r
+:102FD00080008091B10084608093B1008091B00046\r
+:102FE00081608093B00080917A00846080937A0041\r
+:102FF00080917A00826080937A0080917A0081606B\r
+:1030000080937A0080917A00806880937A00109291\r
+:10301000C100E0919A02F0919B0282E08083E091EE\r
+:103020009602F09197021082E0919802F091990235\r
+:103030008FEC80831092A202E0919E02F0919F0299\r
+:1030400086E08083E0919C02F0919D028081806106\r
+:103050008083E0919C02F0919D0280818860808352\r
+:10306000E0919C02F0919D02808180688083E091D4\r
+:103070009C02F0919D0280818F7D80838091580316\r
+:1030800090915903892B71F52091390330913A03BE\r
+:10309000C901079697FD0796B3E095958795BA9570\r
+:1030A000E1F72091370330913803AC01429FC00112\r
+:1030B000439F900D529F900D11240E94371C9093B6\r
+:1030C000590380935803892B69F461E671E08AE81B\r
+:1030D00092E00E94021568EE73E080E090E00E94AA\r
+:1030E000FC05F9CF83E393E00E9416152091390384\r
+:1030F00030913A038091370390913803B90121321E\r
+:1031000031050CF4B9C06054710977FF02C06F5FDC\r
+:103110007F4F759567958255910997FD019600E45B\r
+:1031200010E022E530E04EE657E0959587950E9445\r
+:10313000920F82E080935B03809156039091570336\r
+:10314000892B09F4ACC08CE380935A03109280025F\r
+:1031500010927F0210927E0210927D020E94C8108F\r
+:103160008EE296E090937C0280937B028FE296E061\r
+:1031700090937A02809379028091610387FD1DC04C\r
+:103180000E946B0561E0809161030E948B0561E004\r
+:1031900070E080E090E00E94FC0560E080916103B7\r
+:1031A0000E948B056AE070E080E090E00E94FC05E0\r
+:1031B00061E0809161030E948B058091560390919C\r
+:1031C0005703892B09F422C120916E0330916F03BC\r
+:1031D000409170035091710360E074E284EF90E0DD\r
+:1031E0000E940F1C205131094109510956954795FC\r
+:1031F000379527952093B80044E06AE875E083E3AB\r
+:1032000093E00E94731260913903615083E393E06D\r
+:103210000E94181344E066E875E083E393E00E949F\r
+:10322000731280915B0364E1813009F460E183E310\r
+:1032300093E00E94181344E062E875E083E393E0B2\r
+:103240000E9473128FE880937603809137039091E8\r
+:1032500038038038910509F011C2809139039091AB\r
+:103260003A038034910509F019C280915B038130E3\r
+:1032700009F4E3C08FECE2C06052710977FF02C02D\r
+:103280006F5F7F4F759567958357910997FD0196FD\r
+:1032900000E210E023E730E04EE855E046CF8091B1\r
+:1032A0005F030E946B05809160030E946B05809113\r
+:1032B0005F03082E000C990BFC01EA5AF54FE491CC\r
+:1032C000F0E0EE0FFF1FEE5BF54F25913491309348\r
+:1032D000670320936603FC01E659F54FE491E09300\r
+:1032E0006C0380916003082E000C990BFC01EA5AD4\r
+:1032F000F54FE491F0E0EE0FFF1FEE5BF54FA59167\r
+:10330000B491B0936903A0936803FC01E659F54FAB\r
+:10331000E491E0936D038C91E82BEC93809154033E\r
+:1033200090915503892B89F11FB7F8948091780209\r
+:10333000811124C0E0E6FAE08491E4E7FAE0949198\r
+:10334000E82FF0E0EE0FFF1FE45BF54FA591B4917D\r
+:10335000EC91E92321F461E08AE00E948B058AE088\r
+:103360000E946B058CB580618CBD8CB580648CBD72\r
+:103370008DE00E946B058BE00E946B0580917802C6\r
+:103380008F5F809378021FBFF7CE80915D030E940C\r
+:103390006B0580915E030E946B0580915D03082E92\r
+:1033A000000C990BFC01EA5AF54FE491F0E0EE0FA6\r
+:1033B000FF1FEE5BF54F259134913093630320930B\r
+:1033C0006203FC01E659F54FE491E0936A038091B2\r
+:1033D0005E03082E000C990BFC01EA5AF54FE491AC\r
+:1033E000F0E0EE0FFF1FEE5BF54FA591B491B093A7\r
+:1033F0006503A0936403FC01E659F54FE491E09363\r
+:103400006B038C91E095E823EC93B6CE8091540346\r
+:1034100090915503892B31F0809177039091780337\r
+:103420000E949B09E0916803F0916903908180916B\r
+:103430006D03809589238083DFCE8FE980937603A7\r
+:1034400012E16AED83E393E00E941813612F83E396\r
+:1034500093E00E94181361E883E393E00E9418133D\r
+:103460006091760383E393E00E94181369ED83E390\r
+:1034700093E00E94181380915B0361EF813009F49F\r
+:1034800062E283E393E00E94181346E06CE775E084\r
+:1034900083E393E00E947312809156039091570347\r
+:1034A000892B09F40FC1209172033091730340916D\r
+:1034B00074035091750360E074E284EF90E00E9421\r
+:1034C0000F1C2051310941095109569547953795EF\r
+:1034D00027952093B80069E971E08AE892E00E949C\r
+:1034E000021583E393E00E94161582E08093470360\r
+:1034F0008093480381E090E09093460380934503D6\r
+:1035000090934403809343031092400310923F032F\r
+:10351000109242031092410364EA71E083E393E066\r
+:103520000E94021581E0809347038093480360EB7B\r
+:1035300071E083E393E00E94021583E393E00E942D\r
+:10354000D4136CED75E080E090E00E94FC0583E30D\r
+:1035500093E00E941615EE24E394F12C00E410E0B1\r
+:1035600020E830E050E040E070E060E083E393E08A\r
+:103570000E94B80D409002015090030101E010E05C\r
+:1035800021E130E040E250E0B20183E393E00E94A9\r
+:103590007F0F81E090E09BA38AA3D12CC12C68E02F\r
+:1035A000A62EB12C78E0E72EF12CE0EFFFEFFDA383\r
+:1035B000ECA3E9EF2E2E33243A945FEFC51AD50A17\r
+:1035C0008AA19BA102969BA38AA3280E391EEC1404\r
+:1035D000FD040CF499C03701660C771C9FEF691A43\r
+:1035E000790A01E010E0930148E2842E912C8E18B4\r
+:1035F0009F08A401B2016C0D7D1D83E393E00E943E\r
+:103600007F0F9301A401B2016C197D0983E393E05C\r
+:103610000E947F0FEA14FB04F9F0B2016A0D7B1DD2\r
+:1036200001E010E06AA07BA0E2E06E1A710893014D\r
+:1036300089E2882E912C8C189D08A40183E393E0E5\r
+:103640000E947F0FB2016A197B099301A40183E3F1\r
+:1036500093E00E947F0F5701CE14DF040CF058C096\r
+:1036600037FCABCFF1E0EF1AF1084CA15DA14E5F42\r
+:103670005F4F5DA34CA3240E351E9FCF803691056E\r
+:1036800089F48091390390913A03409739F48091FD\r
+:103690005B03813029F08FEA8093760312E0D1CE6C\r
+:1036A00080E1FACF80349105C9F780913903909178\r
+:1036B0003A03809799F780915B03813009F0DACD66\r
+:1036C00080E1BCCEE0916803F09169038081909124\r
+:1036D0006D03892B8083FFCEA701960119A2CE012D\r
+:1036E00081967C01CA01B9012AE030E040E050E057\r
+:1036F0000E940F1C605DF70162937F012115310567\r
+:103700004105510579F744C0EA14FB0409F085CF5F\r
+:10371000F1E0F0934703F093480346E050E0509304\r
+:10372000400340933F03509342034093410361ECB5\r
+:1037300071E083E393E00E94F314C0900201D09003\r
+:1037400003010D2C000CEE08FF08F7FEC5CF6DE25B\r
+:1037500083E393E00E94750C22273327A9012C19DB\r
+:103760003D094E095F0919A2CE0181967C01CA016B\r
+:10377000B9012AE030E040E050E00E940F1C605D9B\r
+:10378000F70162937F01211531054105510579F754\r
+:10379000E114F10429F0B70183E393E00E94F314EC\r
+:1037A00083E393E00E94D413209100013091010142\r
+:1037B0008091020190910301820F931F9093030166\r
+:1037C000809302010A978D36910538F03195219545\r
+:1037D0003109309301012093000168E270E080E03C\r
+:1037E00090E00E94FC0540E050E0452B09F4AFCE8C\r
+:1037F0000E949A06882309F4AACE0E940000A7CE50\r
+:1038000082E391E0909334038093330380915803D3\r
+:1038100090915903009711F00C94D31C0895A1E2E4\r
+:103820001A2EAA1BBB1BFD010DC0AA1FBB1FEE1F3A\r
+:10383000FF1FA217B307E407F50720F0A21BB30B85\r
+:10384000E40BF50B661F771F881F991F1A9469F701\r
+:1038500060957095809590959B01AC01BD01CF015D\r
+:103860000895EE0FFF1F0590F491E02D09940F933A\r
+:103870001F93CF93DF938230910510F482E090E0A4\r
+:10388000E0917B03F0917C0330E020E0B0E0A0E029\r
+:10389000309799F42115310509F44AC0281B390BDA\r
+:1038A00024303105D8F58A819B816115710589F134\r
+:1038B000FB0193838283FE0111C04081518102810B\r
+:1038C000138148175907E0F04817590799F41097E2\r
+:1038D00061F012960C93129713961C933296CF01B7\r
+:1038E000DF91CF911F910F91089500937B03109367\r
+:1038F0007C03F4CF2115310551F04217530738F0FE\r
+:10390000A901DB019A01BD01DF01F801C1CFEF017F\r
+:10391000F9CF90937C0380937B03CDCFFE01E20F20\r
+:10392000F31F819391932250310939832883D7CF94\r
+:103930002091790330917A03232B41F420910601E1\r
+:103940003091070130937A03209379032091040189\r
+:10395000309105012115310541F42DB73EB7409155\r
+:10396000080150910901241B350BE0917903F09176\r
+:103970007A03E217F307A0F42E1B3F0B2817390731\r
+:1039800078F0AC014E5F5F4F2417350748F04E0FBB\r
+:103990005F1F50937A0340937903819391939FCF54\r
+:1039A000F0E0E0E09CCFCF93DF930097E9F0FC01DB\r
+:1039B000329713821282A0917B03B0917C03ED01B8\r
+:1039C00030E020E01097A1F420813181820F931F15\r
+:1039D0002091790330917A032817390709F061C0E3\r
+:1039E000F0937A03E0937903DF91CF910895EA0190\r
+:1039F000CE17DF07E8F54A815B819E01411551052D\r
+:103A0000B1F7E901FB83EA8349915991C40FD51FAE\r
+:103A1000EC17FD0761F4808191810296840F951F58\r
+:103A2000E90199838883828193819B838A83F0E073\r
+:103A3000E0E012968D919C9113970097B9F52D9126\r
+:103A40003C911197CD010296820F931F209179032B\r
+:103A500030917A032817390739F6309751F51092CB\r
+:103A60007C0310927B03B0937A03A0937903BCCFBD\r
+:103A7000D383C28340815181840F951FC817D90712\r
+:103A800061F44E5F5F4F88819981480F591F5183C0\r
+:103A900040838A819B81938382832115310509F0BC\r
+:103AA000B0CFF0937C03E0937B039ECFFD01DC015C\r
+:103AB000C0CF13821282D7CF81E090E0F8940C94AB\r
+:103AC000681DDC0101C06D9341505040E0F708953E\r
+:103AD00015E0C0E4D5E004C0FE010E94311C21962F\r
+:0A3AE000C134D107C9F7F894FFCFF5\r
+:103AEA000300140000007D03800000000000D006DF\r
+:103AFA0030065D061D078E066C0680060000000073\r
+:103B0A005D113011EE148A052911161107110000F2\r
+:103B1A000000750C3006EE14A010E4088A058B0F1D\r
+:103B2A00630F7F0F730FF30F8A051615D4139F09BE\r
+:103B3A007A1354089D08AC0E8F0E170EB80D0D0A95\r
+:103B4A00004F4C4544206E6F7420666F756E643A60\r
+:103B5A0020636865636B2053444120746F204134AD\r
+:103B6A002C2053434C20746F2041352C205643435C\r
+:103B7A0020616E6420474E44004F4C4544207265D4\r
+:103B8A006164790054696E6B657262656E63680080\r
+:103B9A0053534431333036206F76657220493243AD\r
+:063BAA000078203D200020\r
+:00000001FF`},{id:"shiftreg",title:"74HC595 LED sweep",desc:"shiftOut into a shift register drives 8 LEDs.",code:`// 74HC595 shift register driving 8 LEDs with shiftOut. A light sweeps back and forth.
+const int dataPin = 8;    // DS
+const int clockPin = 9;   // SHCP
+const int latchPin = 10;  // STCP
+
+byte pattern = 1;
+int dir = 1;
+
+void setup() {
+  pinMode(dataPin, OUTPUT);
+  pinMode(clockPin, OUTPUT);
+  pinMode(latchPin, OUTPUT);
+  Serial.begin(9600);
+}
+
+void show(byte v) {
+  digitalWrite(latchPin, LOW);
+  shiftOut(dataPin, clockPin, MSBFIRST, v);
+  digitalWrite(latchPin, HIGH);
+}
+
+void loop() {
+  show(pattern);
+  Serial.println(pattern, BIN);
+  if (dir > 0) {
+    if (pattern == 128) dir = -1; else pattern = pattern << 1;
+  } else {
+    if (pattern == 1) dir = 1; else pattern = pattern >> 1;
+  }
+  delay(150);
+}
+`,circuit:{parts:[{id:"uno",type:"uno",x:300,y:260,rot:0,props:{}},{id:"sr1",type:"sr595",x:380,y:140,rot:0,props:{}},{id:"r1",type:"resistor",x:110,y:30,rot:0,props:{ohms:220}},{id:"led1",type:"led",x:110,y:-60,rot:0,props:{color:"red"}},{id:"r2",type:"resistor",x:190,y:30,rot:0,props:{ohms:220}},{id:"led2",type:"led",x:190,y:-60,rot:0,props:{color:"red"}},{id:"r3",type:"resistor",x:270,y:30,rot:0,props:{ohms:220}},{id:"led3",type:"led",x:270,y:-60,rot:0,props:{color:"red"}},{id:"r4",type:"resistor",x:350,y:30,rot:0,props:{ohms:220}},{id:"led4",type:"led",x:350,y:-60,rot:0,props:{color:"red"}},{id:"r5",type:"resistor",x:430,y:30,rot:0,props:{ohms:220}},{id:"led5",type:"led",x:430,y:-60,rot:0,props:{color:"green"}},{id:"r6",type:"resistor",x:510,y:30,rot:0,props:{ohms:220}},{id:"led6",type:"led",x:510,y:-60,rot:0,props:{color:"green"}},{id:"r7",type:"resistor",x:590,y:30,rot:0,props:{ohms:220}},{id:"led7",type:"led",x:590,y:-60,rot:0,props:{color:"green"}},{id:"r8",type:"resistor",x:670,y:30,rot:0,props:{ohms:220}},{id:"led8",type:"led",x:670,y:-60,rot:0,props:{color:"green"}}],wires:[{a:"sr1.VCC",b:"uno.5V",color:"#e74c3c"},{a:"sr1.GND",b:"uno.GND.1",color:"#222"},{a:"sr1.DS",b:"uno.D8",color:"#2e86de"},{a:"sr1.SHCP",b:"uno.D9",color:"#f1c40f"},{a:"sr1.STCP",b:"uno.D10",color:"#27ae60"},{a:"sr1.OE",b:"uno.GND.1",color:"#222"},{a:"sr1.Q0",b:"r1.1",color:"#8e44ad"},{a:"r1.2",b:"led1.A",color:"#2e86de"},{a:"led1.C",b:"uno.GND.1",color:"#222"},{a:"sr1.Q1",b:"r2.1",color:"#8e44ad"},{a:"r2.2",b:"led2.A",color:"#2e86de"},{a:"led2.C",b:"uno.GND.1",color:"#222"},{a:"sr1.Q2",b:"r3.1",color:"#8e44ad"},{a:"r3.2",b:"led3.A",color:"#2e86de"},{a:"led3.C",b:"uno.GND.1",color:"#222"},{a:"sr1.Q3",b:"r4.1",color:"#8e44ad"},{a:"r4.2",b:"led4.A",color:"#2e86de"},{a:"led4.C",b:"uno.GND.1",color:"#222"},{a:"sr1.Q4",b:"r5.1",color:"#8e44ad"},{a:"r5.2",b:"led5.A",color:"#2e86de"},{a:"led5.C",b:"uno.GND.1",color:"#222"},{a:"sr1.Q5",b:"r6.1",color:"#8e44ad"},{a:"r6.2",b:"led6.A",color:"#2e86de"},{a:"led6.C",b:"uno.GND.1",color:"#222"},{a:"sr1.Q6",b:"r7.1",color:"#8e44ad"},{a:"r7.2",b:"led7.A",color:"#2e86de"},{a:"led7.C",b:"uno.GND.1",color:"#222"},{a:"sr1.Q7",b:"r8.1",color:"#8e44ad"},{a:"r8.2",b:"led8.A",color:"#2e86de"},{a:"led8.C",b:"uno.GND.1",color:"#222"}]},hex:`:100000000C945D000C9485000C9485000C94850084\r
+:100010000C9485000C9485000C9485000C9485004C\r
+:100020000C9485000C9485000C9485000C9485003C\r
+:100030000C9485000C9485000C9485000C9485002C\r
+:100040000C9424020C9485000C9494020C946E027F\r
+:100050000C9485000C9485000C9485000C9485000C\r
+:100060000C9485000C94850000000008000201003B\r
+:100070000003040700000000000000000000000072\r
+:10008000250028002B0000000000240027002A0083\r
+:10009000040404040404040402020202020203032E\r
+:1000A0000303030301020408102040800102040836\r
+:1000B0001020010204081020F50311241FBECFEF09\r
+:1000C000D8E0DEBFCDBF11E0A0E0B1E0E4E5F8E0AC\r
+:1000D00002C005900D92A831B107D9F721E0A8E13F\r
+:1000E000B1E001C01D92AE3BB207E1F710E0CDE5F3\r
+:1000F000D0E004C02197FE010E942204CC35D10734\r
+:10010000C9F70E94C6020C9428040C94000090E0E9\r
+:10011000FC01EC55FF4F249180579F4FFC018491C7\r
+:10012000882399F090E0880F991FFC01EA57FF4F50\r
+:10013000A591B491FC01E458FF4F859194918FB73C\r
+:10014000F894EC91E22BEC938FBF089590E0FC01C2\r
+:10015000E859FF4F2491FC01EC55FF4F3491FC010D\r
+:10016000E057FF4FE491EE23C9F0222339F023300A\r
+:1001700001F1A8F4213019F1223029F1F0E0EE0F5D\r
+:10018000FF1FE458FF4FA591B4918FB7F894EC91FD\r
+:10019000611126C030953E233C938FBF08952730D0\r
+:1001A000A9F02830C9F0243049F7809180008F7D74\r
+:1001B00003C0809180008F7780938000DFCF84B56B\r
+:1001C0008F7784BDDBCF84B58F7DFBCF8091B0006E\r
+:1001D0008F778093B000D2CF8091B0008F7DF9CF20\r
+:1001E0003E2BDACF3FB7F8948091BA019091BB01D2\r
+:1001F000A091BC01B091BD0126B5A89B05C02F3FC1\r
+:1002000019F00196A11DB11D3FBFBA2FA92F982F3C\r
+:100210008827BC01CD01620F711D811D911D42E037\r
+:10022000660F771F881F991F4A95D1F70895AF92DF\r
+:10023000BF92CF92DF92EF92FF920F931F93CF93D3\r
+:10024000DF936C017B018B01040F151FEB015E0135\r
+:10025000AE18BF08C017D10759F06991D601ED91CA\r
+:10026000FC910190F081E02DC6010995892B79F769\r
+:10027000C501DF91CF911F910F91FF90EF90DF901B\r
+:10028000CF90BF90AF900895FC01538D448D252FE2\r
+:1002900030E0842F90E0821B930B541710F0CF9620\r
+:1002A000089501970895FC01918D828D981761F052\r
+:1002B000A28DAE0FBF2FB11D5D968C91928D9F5F69\r
+:1002C0009F73928F90E008958FEF9FEF0895FC0148\r
+:1002D000918D828D981731F0828DE80FF11D858DFB\r
+:1002E00090E008958FEF9FEF0895FC01918D228D8E\r
+:1002F000892F90E0805C9F4F821B91098F73992713\r
+:10030000089588E191E00E94750121E0892B09F4AC\r
+:1003100020E0822F089580E090E0892B29F00E9450\r
+:10032000810181110C9400000895FC01A48DA80F97\r
+:10033000B92FB11DA35ABF4F2C91848D90E0019627\r
+:100340008F739927848FA689B7892C93A089B18947\r
+:100350008C91837080648C93938D848D981306C0E8\r
+:100360000288F389E02D80818F7D80830895EF924C\r
+:10037000FF920F931F93CF93DF93EC0181E0888F5F\r
+:100380009B8D8C8D98131AC0E889F989808185FF2F\r
+:1003900015C09FB7F894EE89FF896083E889F989D1\r
+:1003A00080818370806480839FBF81E090E0DF91D3\r
+:1003B000CF911F910F91FF90EF900895F62E0B8D26\r
+:1003C00010E00F5F1F4F0F731127E02E8C8D8E11E1\r
+:1003D0000CC00FB607FCFACFE889F989808185FF48\r
+:1003E000F5CFCE010E949501F1CFEB8DEC0FFD2FE3\r
+:1003F000F11DE35AFF4FF0829FB7F8940B8FEA8903\r
+:10040000FB8980818062CFCFCF93DF93EC01888D11\r
+:100410008823B9F0AA89BB89E889F9898C9185FD7F\r
+:1004200003C0808186FD0DC00FB607FCF7CF8C910D\r
+:1004300085FFF2CF808185FFEDCFCE010E9495012F\r
+:10044000E9CFDF91CF9108951F920F920FB60F92CF\r
+:1004500011242F933F938F939F93AF93BF938091DA\r
+:10046000B6019091B701A091B801B091B901309156\r
+:10047000B50123E0230F2D3758F50196A11DB11DBD\r
+:100480002093B5018093B6019093B701A093B80172\r
+:10049000B093B9018091BA019091BB01A091BC01C8\r
+:1004A000B091BD010196A11DB11D8093BA01909339\r
+:1004B000BB01A093BC01B093BD01BF91AF919F91CF\r
+:1004C0008F913F912F910F900FBE0F901F90189515\r
+:1004D00026E8230F0296A11DB11DD2CF1F920F92C5\r
+:1004E0000FB60F9211242F933F934F935F936F9307\r
+:1004F0007F938F939F93AF93BF93EF93FF9388E185\r
+:1005000091E00E949501FF91EF91BF91AF919F9172\r
+:100510008F917F916F915F914F913F912F910F90AC\r
+:100520000FBE0F901F9018951F920F920FB60F924B\r
+:1005300011242F938F939F93EF93FF93E0912801C2\r
+:10054000F09129018081E0912E01F0912F0182FD2F\r
+:100550001BC09081809131018F5F8F732091320198\r
+:10056000821741F0E0913101F0E0E85EFE4F958F97\r
+:1005700080933101FF91EF919F918F912F910F9077\r
+:100580000FBE0F901F9018958081F4CFCF93DF930B\r
+:10059000CDB7DEB7A1970FB6F894DEBF0FBECDBFC3\r
+:1005A000789484B5826084BD84B5816084BD85B54E\r
+:1005B000826085BD85B5816085BD80916E0081605A\r
+:1005C00080936E0010928100809181008260809300\r
+:1005D0008100809181008160809381008091800002\r
+:1005E0008160809380008091B10084608093B1002D\r
+:1005F0008091B00081608093B00080917A00846027\r
+:1006000080937A0080917A00826080937A00809152\r
+:100610007A00816080937A0080917A00806880936C\r
+:100620007A001092C10088E00E94870089E00E9451\r
+:1006300087008AE00E948700E0912801F09129015B\r
+:1006400082E08083E0912401F09125011082E09105\r
+:100650002601F09127018FEC808310923001E09108\r
+:100660002C01F0912D0186E08083E0912A01F09128\r
+:100670002B01808180618083E0912A01F0912B0120\r
+:10068000808188608083E0912A01F0912B01808134\r
+:1006900080688083E0912A01F0912B0180818F7D19\r
+:1006A000808300E010E0EE24E394F12CCC24CA9483\r
+:1006B000DC2CB090020160E08AE00E94A6009B2C36\r
+:1006C00048E0A42E692D661F6627661F88E00E94F9\r
+:1006D000A600990C61E089E00E94A60060E089E034\r
+:1006E0000E94A600AA94A110EDCF61E08AE00E94CA\r
+:1006F000A6008B2D90E0B0E0A0E019A2FE01B1961B\r
+:10070000AC01BD014170552766277727B695A7959F\r
+:1007100097958795405D42930097A105B10581F7B4\r
+:10072000309769F0DF010D900020E9F71197AD01D6\r
+:100730004E1B5F0BBF0188E191E00E94170142E070\r
+:1007400050E065E171E088E191E00E94170120919D\r
+:100750000001309101018091020112161306D4F5B7\r
+:100760008038A1F5D0920101C09200010E94F200F0\r
+:100770002B013C0186E9882E912CA12CB12C0E94E2\r
+:10078000F2006419750986099709683E734081056E\r
+:100790009105A8F321E0821A9108A108B10888EE1A\r
+:1007A000480E83E0581E611C711C81149104A10441\r
+:1007B000B10429F70115110509F47BCF0E948101CD\r
+:1007C000882309F476CF0E94000073CF880F8093AE\r
+:1007D0000201CCCF813029F4F0920101E0920001B6\r
+:1007E000C5CF90E095958795F2CFE8E1F1E01382CF\r
+:1007F000128288EE93E0A0E0B0E084839583A68324\r
+:10080000B78387E091E09183808385EC90E09587C2\r
+:10081000848784EC90E09787868780EC90E0918BCA\r
+:10082000808B81EC90E0938B828B82EC90E0958BB7\r
+:10083000848B86EC90E0978B868B118E128E138EB4\r
+:10084000148E0895EE0FFF1F0590F491E02D09948A\r
+:04085000F894FFCF4A\r
+:1008540001000100000000B7011701440104027502\r
+:0808640001530167010D0A00B8\r
+:00000001FF`},{id:"keypad",title:"Keypad 4x4",desc:"Scan a matrix keypad with INPUT_PULLUP. Click and hold keys.",code:`// 4x4 matrix keypad, scanned by hand: rows are INPUT_PULLUP, one column at a time is pulled LOW.
+// Click and hold a key on the keypad in the circuit.
+const byte rows[4] = {9, 8, 7, 6};
+const byte cols[4] = {5, 4, 3, 2};
+const char keys[16] = {'1', '2', '3', 'A', '4', '5', '6', 'B', '7', '8', '9', 'C', '*', '0', '#', 'D'};
+char last = 0;
+
+void setup() {
+  Serial.begin(9600);
+  for (int i = 0; i < 4; i++) {
+    pinMode(rows[i], INPUT_PULLUP);
+    pinMode(cols[i], INPUT);
+  }
+  Serial.println("Press a key");
+}
+
+char scan() {
+  for (int c = 0; c < 4; c++) {
+    pinMode(cols[c], OUTPUT);
+    digitalWrite(cols[c], LOW);
+    for (int r = 0; r < 4; r++) {
+      if (digitalRead(rows[r]) == LOW) {
+        pinMode(cols[c], INPUT);
+        return keys[r * 4 + c];
+      }
+    }
+    pinMode(cols[c], INPUT);
+  }
+  return 0;
+}
+
+void loop() {
+  char k = scan();
+  if (k != 0 && k != last) {
+    Serial.print("Key: ");
+    Serial.println(k);
+  }
+  last = k;
+  delay(20);
+}
+`,circuit:{parts:[{id:"uno",type:"uno",x:300,y:260,rot:0,props:{}},{id:"kp1",type:"keypad",x:520,y:100,rot:0,props:{}}],wires:[{a:"kp1.R1",b:"uno.D9",color:"#e67e22"},{a:"kp1.R2",b:"uno.D8",color:"#f1c40f"},{a:"kp1.R3",b:"uno.D7",color:"#27ae60"},{a:"kp1.R4",b:"uno.D6",color:"#2e86de"},{a:"kp1.C1",b:"uno.D5",color:"#8e44ad"},{a:"kp1.C2",b:"uno.D4",color:"#ecf0f1"},{a:"kp1.C3",b:"uno.D3",color:"#95a5a6"},{a:"kp1.C4",b:"uno.D2",color:"#e74c3c"}]},hex:`:100000000C9462000C948A000C948A000C948A0070\r
+:100010000C948A000C948A000C948A000C948A0038\r
+:100020000C948A000C948A000C948A000C948A0028\r
+:100030000C948A000C948A000C948A000C948A0018\r
+:100040000C9430020C948A000C94A0020C947A0256\r
+:100050000C948A000C948A000C948A000C948A00F8\r
+:100060000C948A000C948A000000000023002600F3\r
+:10007000290000000008000201000003040700003E\r
+:1000800000000000000000000000250028002B00F8\r
+:1000900000000000240027002A00040404040404D3\r
+:1000A0000404020202020202030303030303010227\r
+:1000B00004081020408001020408102001020408F6\r
+:1000C0001020200411241FBECFEFD8E0DEBFCDBF2B\r
+:1000D00011E0A0E0B1E0EAEAF8E002C005900D927C\r
+:1000E000A034B107D9F721E0A0E4B1E001C01D922E\r
+:1000F000A73EB207E1F710E0C2E6D0E004C02197C6\r
+:10010000FE010E944D04C136D107C9F70E94D202F8\r
+:100110000C9453040C940000833081F028F4813057\r
+:1001200099F08230A9F008958730A9F08830C9F09D\r
+:100130008430B1F4809180008F7D03C08091800075\r
+:100140008F7780938000089584B58F7784BD08955C\r
+:1001500084B58F7DFBCF8091B0008F778093B00006\r
+:1001600008958091B0008F7DF9CFCF93DF9390E019\r
+:10017000FC01E255FF4F249186569F4FFC0184916C\r
+:100180008823C9F090E0880F991FFC01E057FF4FCA\r
+:10019000A591B491FC01EA57FF4FC591D49161112B\r
+:1001A0000DC09FB7F8948C91209582238C93888101\r
+:1001B000282328839FBFDF91CF910895623051F4A7\r
+:1001C0009FB7F8943C91822F809583238C93E8818C\r
+:1001D0002E2BEFCF8FB7F894EC912E2B2C938FBF53\r
+:1001E000EACF3FB7F8948091460190914701A091E2\r
+:1001F0004801B091490126B5A89B05C02F3F19F0D1\r
+:100200000196A11DB11D3FBFBA2FA92F982F882796\r
+:10021000BC01CD01620F711D811D911D42E0660F71\r
+:10022000771F881F991F4A95D1F70895AF92BF9203\r
+:10023000CF92DF92EF92FF920F931F93CF93DF93B2\r
+:100240006C017B018B01040F151FEB015E01AE18E1\r
+:10025000BF08C017D10759F06991D601ED91FC9103\r
+:100260000190F081E02DC6010995892B79F7C50130\r
+:10027000DF91CF911F910F91FF90EF90DF90CF9082\r
+:10028000BF90AF900895FC01538D448D252F30E031\r
+:10029000842F90E0821B930B541710F0CF96089593\r
+:1002A00001970895FC01918D828D981761F0A28DC0\r
+:1002B000AE0FBF2FB11D5D968C91928D9F5F9F7386\r
+:1002C000928F90E008958FEF9FEF0895FC01918D3C\r
+:1002D000828D981731F0828DE80FF11D858D90E0A9\r
+:1002E00008958FEF9FEF0895FC01918D228D892F46\r
+:1002F00090E0805C9F4F821B91098F73992708952E\r
+:100300008AE491E00E94740121E0892B09F420E045\r
+:10031000822F089580E090E0892B29F00E948001CF\r
+:1003200081110C9400000895FC01A48DA80FB92F31\r
+:10033000B11DA35ABF4F2C91848D90E001968F730D\r
+:100340009927848FA689B7892C93A089B1898C912C\r
+:10035000837080648C93938D848D981306C002887B\r
+:10036000F389E02D80818F7D80830895EF92FF9245\r
+:100370000F931F93CF93DF93EC0181E0888F9B8DC8\r
+:100380008C8D98131AC0E889F989808185FF15C082\r
+:100390009FB7F894EE89FF896083E889F9898081A5\r
+:1003A0008370806480839FBF81E090E0DF91CF9174\r
+:1003B0001F910F91FF90EF900895F62E0B8D10E096\r
+:1003C0000F5F1F4F0F731127E02E8C8D8E110CC005\r
+:1003D0000FB607FCFACFE889F989808185FFF5CF50\r
+:1003E000CE010E949401F1CFEB8DEC0FFD2FF11D9A\r
+:1003F000E35AFF4FF0829FB7F8940B8FEA89FB898D\r
+:1004000080818062CFCFCF93DF93EC01888D8823EA\r
+:10041000B9F0AA89BB89E889F9898C9185FD03C067\r
+:10042000808186FD0DC00FB607FCF7CF8C9185FF4C\r
+:10043000F2CF808185FFEDCFCE010E949401E9CFFC\r
+:10044000DF91CF910895FC0101900020E9F73197E9\r
+:10045000AF01481B590BBC018AE491E00C941601D2\r
+:100460001F920F920FB60F9211242F933F938F93E9\r
+:100470009F93AF93BF938091420190914301A091CC\r
+:100480004401B09145013091410123E0230F2D3704\r
+:1004900058F50196A11DB11D2093410180934201A1\r
+:1004A00090934301A0934401B0934501809146018C\r
+:1004B00090914701A0914801B09149010196A11D79\r
+:1004C000B11D8093460190934701A0934801B093DA\r
+:1004D0004901BF91AF919F918F913F912F910F90C3\r
+:1004E0000FBE0F901F90189526E8230F0296A11DAE\r
+:1004F000B11DD2CF1F920F920FB60F9211242F93DE\r
+:100500003F934F935F936F937F938F939F93AF939B\r
+:10051000BF93EF93FF938AE491E00E949401FF91CF\r
+:10052000EF91BF91AF919F918F917F916F915F916B\r
+:100530004F913F912F910F900FBE0F901F901895E4\r
+:100540001F920F920FB60F9211242F938F939F93A8\r
+:10055000EF93FF93E0915A01F0915B018081E0916C\r
+:100560006001F091610182FD1BC090818091630167\r
+:100570008F5F8F7320916401821741F0E0916301D6\r
+:10058000F0E0E65BFE4F958F80936301FF91EF9162\r
+:100590009F918F912F910F900FBE0F901F901895E4\r
+:1005A0008081F4CF789484B5826084BD84B5816005\r
+:1005B00084BD85B5826085BD85B5816085BD80912E\r
+:1005C0006E00816080936E001092810080918100A6\r
+:1005D000826080938100809181008160809381009E\r
+:1005E000809180008160809380008091B100846060\r
+:1005F0008093B1008091B00081608093B0008091C1\r
+:100600007A00846080937A0080917A00826080937F\r
+:100610007A0080917A00816080937A0080917A00DC\r
+:10062000806880937A001092C100E0915A01F091A5\r
+:100630005B0182E08083E0915601F09157011082C6\r
+:10064000E0915801F09159018FEC80831092620182\r
+:10065000E0915E01F0915F0186E08083E0915C01B2\r
+:10066000F0915D01808180618083E0915C01F09177\r
+:100670005D01808188608083E0915C01F0915D0183\r
+:10068000808180688083E0915C01F0915D018081D0\r
+:100690008F7D808306E211E0C2E2D1E062E08991C1\r
+:1006A0000E94B50060E0F80181918F010E94B500C1\r
+:1006B000F1E0C632DF0791F78AE291E00E9423025F\r
+:1006C00086E391E00E94230260E0A62E60E0B62E51\r
+:1006D00056E2E52E51E0F52E10E000E0F7018190A2\r
+:1006E0007F0161E0882D0E94B500282D30E0F901DE\r
+:1006F000EE58FF4F8491F901E255FF4FC491F90183\r
+:10070000E656FF4FD491DD2391F081110E948C00B9\r
+:10071000ED2FF0E0EE0FFF1FEA57FF4FA591B491C8\r
+:100720008FB7F894EC91C095CE23CC938FBF32E273\r
+:10073000C32E31E0D32ED0E0C0E0F60121916F014D\r
+:1007400030E0F901EE58FF4F8491F901E255FF4F77\r
+:100750009490F901E656FF4F74907720E9F08111EB\r
+:100760000E948C00E72DF0E0EE0FFF1FE859FF4FCD\r
+:10077000A591B491EC919E2279F02196C430D105D7\r
+:10078000E1F660E0882D0E94B5000F5F1F4F043036\r
+:10079000110509F0A3CF0FC060E0882D0E94B500BD\r
+:1007A000CC0FDD1FCC0FDD1FCE5EDE4FC00FD11F83\r
+:1007B000C881C11133C0C0E0C09340010E94F10064\r
+:1007C0002B013C0184E1C82ED12CE12CF12C0E949C\r
+:1007D000F1006419750986099709683E734081051F\r
+:1007E0009105A8F3F1E0CF1AD108E108F10828EE4D\r
+:1007F000420E23E0521E611C711CC114D104E1049D\r
+:10080000F10429F7A114B10409F462CF0E94800118\r
+:10081000882309F45DCF0E9400005ACF80914001E7\r
+:100820008C1751F289E391E00E9423026C2F8AE435\r
+:1008300091E00E94B60186E391E00E942302BCCFC2\r
+:10084000EAE4F1E01382128288EE93E0A0E0B0E0E7\r
+:1008500084839583A683B78384E091E0918380832A\r
+:1008600085EC90E09587848784EC90E09787868775\r
+:1008700080EC90E0918B808B81EC90E0938B828B6D\r
+:1008800082EC90E0958B848B86EC90E0978B868B46\r
+:10089000118E128E138E148E0895EE0FFF1F059089\r
+:0A08A000F491E02D0994F894FFCFC5\r
+:1008AA0000000000B601160143010302740152015F\r
+:1008BA0066013132334134353642373839432A30CA\r
+:1008CA00234409080706050403025072657373205E\r
+:1008DA0061206B6579000D0A004B65793A200000AA\r
+:00000001FF`},{id:"stepper",title:"Stepper motor",desc:"28BYJ-48 with the Stepper library: half a turn forward, one turn back.",code:`// 28BYJ-48 stepper on a ULN2003 board. IN1..IN4 go to pins 8..11, the library wants the order 8, 10, 9, 11.
+#include <Stepper.h>
+
+const int stepsPerRev = 2048;
+Stepper stepper(stepsPerRev, 8, 10, 9, 11);
+
+void setup() {
+  stepper.setSpeed(12);
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.println("clockwise, half a turn");
+  stepper.step(stepsPerRev / 2);
+  delay(500);
+  Serial.println("counter clockwise, one turn");
+  stepper.step(-stepsPerRev);
+  delay(500);
+}
+`,circuit:{parts:[{id:"uno",type:"uno",x:300,y:260,rot:0,props:{}},{id:"st1",type:"stepper",x:540,y:120,rot:0,props:{}}],wires:[{a:"st1.IN1",b:"uno.D8",color:"#e67e22"},{a:"st1.IN2",b:"uno.D9",color:"#f1c40f"},{a:"st1.IN3",b:"uno.D10",color:"#27ae60"},{a:"st1.IN4",b:"uno.D11",color:"#2e86de"},{a:"st1.VCC",b:"uno.5V",color:"#e74c3c"},{a:"st1.GND",b:"uno.GND.1",color:"#222"}]},hex:`:100000000C945D000C9485000C9485000C94850084\r
+:100010000C9485000C9485000C9485000C9485004C\r
+:100020000C9485000C9485000C9485000C9485003C\r
+:100030000C9485000C9485000C9485000C9485002C\r
+:100040000C9417040C9485000C9487040C946104A0\r
+:100050000C9485000C9485000C9485000C9485000C\r
+:100060000C9485000C94850000000008000201003B\r
+:100070000003040700000000000000000000000072\r
+:10008000250028002B0000000000240027002A0083\r
+:10009000040404040404040402020202020203032E\r
+:1000A0000303030301020408102040800102040836\r
+:1000B0001020010204081020B90411241FBECFEF44\r
+:1000C000D8E0DEBFCDBF11E0A0E0B1E0E8E9FCE0A0\r
+:1000D00002C005900D92A834B107D9F722E0A8E438\r
+:1000E000B1E001C01D92A830B207E1F710E0CDE504\r
+:1000F000D0E004C02197FE010E940E06CC35D10746\r
+:10010000C9F70E941A050C944A060C94000090E06E\r
+:10011000FC01EC55FF4F249180579F4FFC018491C7\r
+:10012000882399F090E0880F991FFC01EA57FF4F50\r
+:10013000A591B491FC01E458FF4F859194918FB73C\r
+:10014000F894EC91E22BEC938FBF089590E0FC01C2\r
+:10015000E859FF4F2491FC01EC55FF4F3491FC010D\r
+:10016000E057FF4FE491EE23C9F0222339F023300A\r
+:1001700001F1A8F4213019F1223029F1F0E0EE0F5D\r
+:10018000FF1FE458FF4FA591B4918FB7F894EC91FD\r
+:10019000611126C030953E233C938FBF08952730D0\r
+:1001A000A9F02830C9F0243049F7809180008F7D74\r
+:1001B00003C0809180008F7780938000DFCF84B56B\r
+:1001C0008F7784BDDBCF84B58F7DFBCF8091B0006E\r
+:1001D0008F778093B000D2CF8091B0008F7DF9CF20\r
+:1001E0003E2BDACFCF93DF93EC018091F601909113\r
+:1001F000F701029749F4C130D10509F43BC06CF511\r
+:1002000060E0209709F437C08091F6019091F701E2\r
+:10021000049749F4C130D10509F45CC00CF037C033\r
+:10022000209709F442C08091F6019091F70105975B\r
+:1002300009F0E5C0CA30D10508F0E1C0FE01ED5D6E\r
+:10024000FE4F0C940E0682018E019F01B501D00174\r
+:10025000D201D901E501F601FD01C230D105A9F0B5\r
+:1002600060E0C330D10581F68091FA010E94A600BA\r
+:1002700060E006C061E08091FA010E94A60061E0A2\r
+:100280008091FC010E94A600BFCF61E0EDCFC2309B\r
+:10029000D10539F1C330D10509F0C5CF61E08091B6\r
+:1002A000FA010E94A60060E022C061E08091FA019C\r
+:1002B0000E94A60060E08091FC010E94A60061E01F\r
+:1002C0008091FE010E94A60060E0809100020E94E1\r
+:1002D000A600A9CF60E08091FA010E94A60061E02B\r
+:1002E000EACF60E08091FA010E94A60061E080916F\r
+:1002F000FC010E94A60060E08091FE010E94A60021\r
+:1003000061E0E3CF60E08091FA010E94A60061E025\r
+:100310008091FC010E94A60061E00BC060E080912A\r
+:10032000FA010E94A60061E08091FC010E94A600F3\r
+:1003300060E08091FE010E94A60060E010C060E0D5\r
+:100340008091FA010E94A60061E08091FC010E9468\r
+:10035000A60060E08091FE010E94A60061E080910D\r
+:1003600000020E94A60061E015C060E08091FA01E1\r
+:100370000E94A60061E08091FC010E94A60060E05E\r
+:100380008091FE010E94A60061E0809100020E941F\r
+:10039000A60060E080910202DF91CF910C94A6004C\r
+:1003A00061E0E4CF61E08091FA010E94A60060E084\r
+:1003B000E2CF61E08091FA010E94A60060E08091A6\r
+:1003C000FC010E94A60061E0DBCF61E08091FA01B0\r
+:1003D0000E94A60060E08091FC010E94A60061E0FE\r
+:1003E0008091FE010E94A60060E0CFCF61E0809185\r
+:1003F000FA010E94A60060E08BCF60E0F8CFDF91A9\r
+:10040000CF9108953FB7F89480914D0190914E019E\r
+:10041000A0914F01B091500126B5A89B05C02F3F78\r
+:1004200019F00196A11DB11D3FBFBA2FA92F982F1A\r
+:100430008827BC01CD01620F711D811D911D42E015\r
+:10044000660F771F881F991F4A95D1F708958F92DD\r
+:100450009F92AF92BF92CF92DF92EF92FF920E9453\r
+:1004600002024B015C0184EFC82EDD24D394E12C01\r
+:10047000F12C0E940202681979098A099B09683ED9\r
+:10048000734081059105A8F321E0C21AD108E10863\r
+:10049000F10888EE880E83E0981EA11CB11CC114DF\r
+:1004A000D104E104F10429F7FF90EF90DF90CF90A1\r
+:1004B000BF90AF909F908F9008954F925F926F92F0\r
+:1004C0007F928F929F92AF92BF92EF92FF920F9383\r
+:1004D0001F93CF93DF93EC0197FF04C0CC27DD2758\r
+:1004E000C81BD90B181619060CF061C081E090E00A\r
+:1004F0009093EF018093EE0104E010E08AE0E82E93\r
+:10050000F12C209709F46FC00E940202809004022F\r
+:1005100090900502A0900602B09007022B013C01CA\r
+:10052000481859086A087B088090F0019090F10102\r
+:10053000A090F201B090F301481459046A047B04BE\r
+:1005400000F3609304027093050280930602909377\r
+:1005500007028091F8019091F9012091EE0130910C\r
+:10056000EF012130310559F501969093F9018093FF\r
+:10057000F8012091F4013091F5018217930721F4DD\r
+:100580001092F9011092F80121978091F801909151\r
+:10059000F9012091F6013091F701B70125303105BD\r
+:1005A00009F0B8010E94DB050E94F200AACF892B56\r
+:1005B00009F4A2CF1092EF011092EE019DCF892B8A\r
+:1005C00041F48091F4019091F5019093F9018093A9\r
+:1005D000F8018091F8019091F90101979093F90148\r
+:1005E0008093F801D1CFDF91CF911F910F91FF90B0\r
+:1005F000EF90BF90AF909F908F907F906F905F90A3\r
+:100600004F900895AF92BF92CF92DF92EF92FF92F8\r
+:100610000F931F93CF93DF936C017B018B01040F2A\r
+:10062000151FEB015E01AE18BF08C017D10759F0C6\r
+:100630006991D601ED91FC910190F081E02DC60108\r
+:100640000995892B79F7C501DF91CF911F910F9102\r
+:10065000FF90EF90DF90CF90BF90AF900895FC0196\r
+:10066000538D448D252F30E0842F90E0821B930B17\r
+:10067000541710F0CF96089501970895FC01918DBD\r
+:10068000828D981761F0A28DAE0FBF2FB11D5D96C0\r
+:100690008C91928D9F5F9F73928F90E008958FEF62\r
+:1006A0009FEF0895FC01918D828D981731F0828D16\r
+:1006B000E80FF11D858D90E008958FEF9FEF08956D\r
+:1006C000FC01918D228D892F90E0805C9F4F821BD1\r
+:1006D00091098F739927089581E591E00E94600345\r
+:1006E00021E0892B09F420E0822F089580E090E03A\r
+:1006F000892B29F00E946C0381110C94000008954D\r
+:10070000FC01A48DA80FB92FB11DA35ABF4F2C9186\r
+:10071000848D90E001968F739927848FA689B7897D\r
+:100720002C93A089B1898C91837080648C93938D74\r
+:10073000848D981306C00288F389E02D80818F7D17\r
+:1007400080830895EF92FF920F931F93CF93DF93CF\r
+:10075000EC0181E0888F9B8D8C8D98131AC0E889FD\r
+:10076000F989808185FF15C09FB7F894EE89FF89CC\r
+:100770006083E889F98980818370806480839FBF6A\r
+:1007800081E090E0DF91CF911F910F91FF90EF906A\r
+:100790000895F62E0B8D10E00F5F1F4F0F7311277A\r
+:1007A000E02E8C8D8E110CC00FB607FCFACFE889B5\r
+:1007B000F989808185FFF5CFCE010E948003F1CFBA\r
+:1007C000EB8DEC0FFD2FF11DE35AFF4FF0829FB729\r
+:1007D000F8940B8FEA89FB8980818062CFCFCF9319\r
+:1007E000DF93EC01888D8823B9F0AA89BB89E88959\r
+:1007F000F9898C9185FD03C0808186FD0DC00FB6FF\r
+:1008000007FCF7CF8C9185FFF2CF808185FFEDCF7C\r
+:10081000CE010E948003E9CFDF91CF91089542E09D\r
+:1008200050E062E171E081E591E00C9402031F92D7\r
+:100830000F920FB60F9211242F933F938F939F9394\r
+:10084000AF93BF938091490190914A01A0914B01D0\r
+:10085000B0914C013091480123E0230F2D3758F51A\r
+:100860000196A11DB11D20934801809349019093E9\r
+:100870004A01A0934B01B0934C0180914D0190919E\r
+:100880004E01A0914F01B09150010196A11DB11DE3\r
+:1008900080934D0190934E01A0934F01B09350016E\r
+:1008A000BF91AF919F918F913F912F910F900FBE6C\r
+:1008B0000F901F90189526E8230F0296A11DB11DD9\r
+:1008C000D2CF1F920F920FB60F9211242F933F9306\r
+:1008D0004F935F936F937F938F939F93AF93BF9348\r
+:1008E000EF93FF9381E591E00E948003FF91EF91E8\r
+:1008F000BF91AF919F918F917F916F915F914F9138\r
+:100900003F912F910F900FBE0F901F9018951F923F\r
+:100910000F920FB60F9211242F938F939F93EF9303\r
+:10092000FF93E0916101F09162018081E0916701A4\r
+:10093000F091680182FD1BC0908180916A018F5FF8\r
+:100940008F7320916B01821741F0E0916A01F0E012\r
+:10095000EF5AFE4F958F80936A01FF91EF919F911F\r
+:100960008F912F910F900FBE0F901F90189580813F\r
+:10097000F4CFCF93DF93E1E5F1E01382128288EEAA\r
+:1009800093E0A0E0B0E084839583A683B78384E0FE\r
+:1009900091E09183808385EC90E09587848784EC57\r
+:1009A00090E09787868780EC90E0918B808B81EC3C\r
+:1009B00090E0938B828B82EC90E0958B848B86EC1D\r
+:1009C00090E0978B868B118E128E138E148ECEEE46\r
+:1009D000D1E01B861A86198218821E8A1F8A188EF9\r
+:1009E000198E80E098E09F838E8388E090E09D8759\r
+:1009F0008C878AE090E09F878E8789E090E0998BD2\r
+:100A0000888B8BE090E09B8B8A8B88E00E9487002C\r
+:100A10008E850E94870088890E9487008A890E94AB\r
+:100A200087001D8A1C8A84E090E099878887DF917F\r
+:100A3000CF910895789484B5826084BD84B5816037\r
+:100A400084BD85B5826085BD85B5816085BD809199\r
+:100A50006E00816080936E00109281008091810011\r
+:100A60008260809381008091810081608093810009\r
+:100A7000809180008160809380008091B1008460CB\r
+:100A80008093B1008091B00081608093B00080912C\r
+:100A90007A00846080937A0080917A0082608093EB\r
+:100AA0007A0080917A00816080937A0080917A0048\r
+:100AB000806880937A001092C1002091F4013091F7\r
+:100AC000F501032E000C440B550B60E077E883E939\r
+:100AD00093E00E94EF05CA01B9012CE030E040E04C\r
+:100AE00050E00E94EF052093F0013093F101409314\r
+:100AF000F2015093F301E0916101F091620182E013\r
+:100B00008083E0915D01F0915E011082E0915F01D0\r
+:100B1000F09160018FEC808310926901E091650192\r
+:100B2000F091660186E08083E0916301F0916401B9\r
+:100B3000808180618083E0916301F0916401808114\r
+:100B400088608083E0916301F09164018081806816\r
+:100B50008083E0916301F091640180818F7D8083C7\r
+:100B6000C0E0D0E046E150E065E171E081E591E070\r
+:100B70000E9402030E940F0480E094E00E945D0244\r
+:100B80000E9427024BE150E06CE271E081E591E0C8\r
+:100B90000E9402030E940F0480E098EF0E945D0211\r
+:100BA0000E9427022097F1F20E946C038823D1F261\r
+:100BB0000E940000D7CF97FB072E16F4009407D0B1\r
+:100BC00077FD09D00E94140607FC05D03EF49095ED\r
+:100BD00081959F4F0895709561957F4F0895052EDB\r
+:100BE00097FB1EF400940E94060657FD07D00E9452\r
+:100BF000280607FC03D04EF40C9406065095409549\r
+:100C0000309521953F4F4F4F5F4F089590958095B8\r
+:100C1000709561957F4F8F4F9F4F0895EE0FFF1F87\r
+:100C20000590F491E02D0994AA1BBB1B51E107C06C\r
+:100C3000AA1FBB1FA617B70710F0A61BB70B881F6C\r
+:100C4000991F5A95A9F780959095BC01CD010895FB\r
+:100C5000A1E21A2EAA1BBB1BFD010DC0AA1FBB1FC0\r
+:100C6000EE1FFF1FA217B307E407F50720F0A21B32\r
+:100C7000B30BE40BF50B661F771F881F991F1A949F\r
+:100C800069F760957095809590959B01AC01BD01C9\r
+:080C9000CF010895F894FFCF95\r
+:100C980000000000A20302032F03EF0360033E03DA\r
+:100CA80052030D0A00636C6F636B776973652C20C0\r
+:100CB80068616C662061207475726E00636F756E72\r
+:100CC80074657220636C6F636B776973652C206F32\r
+:080CD8006E65207475726E0058\r
+:00000001FF`},{id:"dht11",title:"DHT11 weather",desc:"DHT library with the cheaper DHT11 sensor (whole numbers).",code:`// DHT11: whole degrees and whole percent, 0 to 50 C. Select the sensor in the circuit to change what it reports.
+#include "DHT.h"
+
+#define DHTPIN 2
+#define DHTTYPE DHT11
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(9600);
+  dht.begin();
+}
+
+void loop() {
+  delay(2000);
+  float h = dht.readHumidity();
+  float t = dht.readTemperature();
+  if (isnan(h) || isnan(t)) {
+    Serial.println("Sensor read failed");
+    return;
+  }
+  Serial.print("Humidity: ");
+  Serial.print(h, 0);
+  Serial.print(" %  Temperature: ");
+  Serial.print(t, 0);
+  Serial.println(" C");
+}
+`,circuit:{parts:[{id:"uno",type:"uno",x:300,y:260,rot:0,props:{}},{id:"dht1",type:"dht11",x:580,y:120,rot:0,props:{temp:24,hum:40}}],wires:[{a:"dht1.VCC",b:"uno.5V",color:"#e74c3c"},{a:"dht1.DATA",b:"uno.D2",color:"#f39c12"},{a:"dht1.GND",b:"uno.GND.1",color:"#222"}]},hex:`:100000000C9462000C948A000C948A000C948A0070\r
+:100010000C948A000C948A000C948A000C948A0038\r
+:100020000C948A000C948A000C948A000C948A0028\r
+:100030000C948A000C948A000C948A000C948A0018\r
+:100040000C94E3040C948A000C9453050C942D0535\r
+:100050000C948A000C948A000C948A000C948A00F8\r
+:100060000C948A000C948A000000000024002700F1\r
+:100070002A0000000000250028002B0000000008D6\r
+:10008000000201000003040700000000000000005F\r
+:1000900000000000230026002900040404040404D6\r
+:1000A0000404020202020202030303030303010227\r
+:1000B00004081020408001020408102001020408F6\r
+:1000C0001020850511241FBECFEFD8E0DEBFCDBFC5\r
+:1000D00011E0A0E0B1E0EEE9F3E102C005900D927D\r
+:1000E000A435B107D9F722E0A4E5B1E001C01D9223\r
+:1000F000AD30B207E1F710E0C2E6D0E004C02197CE\r
+:10010000FE010E94C709C136D107C9F70E94D20576\r
+:100110000C94CD090C940000CF92DF92EF92FF92E5\r
+:10012000CF93DF93B0910102A0E08111AB2F8091BA\r
+:10013000020290E0880F991FAC0140575F4FC090BA\r
+:100140000702D0900802E0900902F0900A0230E025\r
+:1001500020E0FA01C591D491E881B90190E080E0F6\r
+:10016000EB23EA130AC02F5F3F4F6C157D058E0508\r
+:100170009F0578F36FEF7FEFCB01DF91CF91FF9079\r
+:10018000EF90DF90CF900895CF93DF9390E0FC0144\r
+:10019000E255FF4F249186569F4FFC01849188239E\r
+:1001A000D1F090E0880F991FFC01E859FF4FA5910D\r
+:1001B000B491FC01EE58FF4FC591D491623071F4B7\r
+:1001C0009FB7F8943C91822F809583238C93E8818C\r
+:1001D0002E2B28839FBFDF91CF9108958FB7F8947E\r
+:1001E000EC912E2B2C938FBFF6CF3FB7F8948091D4\r
+:1001F000550190915601A0915701B091580126B533\r
+:10020000A89B05C02F3F19F00196A11DB11D3FBF4E\r
+:10021000BA2FA92F982F8827BC01CD01620F711D1D\r
+:10022000811D911D42E0660F771F881F991F4A9517\r
+:10023000D1F708958F929F92AF92BF92CF92DF92A3\r
+:10024000EF92FF924B015C010E94F5006B017C0173\r
+:100250000E94F5006C197D098E099F09683E734064\r
+:1002600081059105A8F321E0821A9108A108B1083F\r
+:1002700088EEC80E83E0D81EE11CF11C81149104A5\r
+:10028000A104B10429F7FF90EF90DF90CF90BF90C9\r
+:10029000AF909F908F9008958F929F92AF92BF9250\r
+:1002A000EF92FF920F931F93CF93DF93CDB7DEB7FB\r
+:1002B000C054D1400FB6F894DEBF0FBECDBF2FB7EC\r
+:1002C000F8948091590190915A01A0915B01B091ED\r
+:1002D0005C012FBF4091030250910402609105021E\r
+:1002E000709106028C019D01041B150B260B370B28\r
+:1002F000B901A801403D574061057105A0F4809106\r
+:100300000B02C05CDE4F0FB6F894DEBF0FBECDBF50\r
+:10031000DF91CF911F910F91FF90EF90BF90AF9021\r
+:100320009F908F9008958093030290930402A0936E\r
+:100330000502B09306021092FE011092FD01109288\r
+:10034000FC011092FB011092FA0162E08091FF0122\r
+:100350000E94C40061E070E080E090E00E941A0119\r
+:1003600061E08091FF010E94C4008091FF0190E054\r
+:10037000FC01E458FF4F2491FC01E255FF4F3491FA\r
+:10038000FC01E656FF4FE491EE23D9F0222359F009\r
+:10039000233009F44BC008F03EC0213009F44CC0B2\r
+:1003A000223009F44DC0F0E0EE0FFF1FEE58FF4F72\r
+:1003B000A591B4918FB7F894EC9130953E233C937E\r
+:1003C0008FBF809100028551823008F046C08BE2D9\r
+:1003D00091E10197F1F762E08091FF010E94C40072\r
+:1003E00080910C0290E08230910538F0880F991FBF\r
+:1003F000880F991F05970197F1F7F89480E00E9404\r
+:100400008C006F3F7F4F8F4F9F4F71F510920B0203\r
+:10041000789480E076CF2730B1F02830D1F02430C6\r
+:1004200009F0C1CF809180008F7D03C08091800052\r
+:100430008F7780938000B7CF84B58F7784BDB3CF9B\r
+:1004400084B58F7DFBCF8091B0008F778093B00013\r
+:10045000AACF8091B0008F7DF9CF64E170E080E099\r
+:1004600090E00E941A01B7CF81E00E948C006F3F9C\r
+:100470007F4F8F4F9F4F51F2CE0101967C015E015D\r
+:100480009FEBA91A9EEFB90A870180E00E948C00B9\r
+:10049000F801608371838283938381E00E948C00E2\r
+:1004A000F8016483758386839783085F1F4FA016C6\r
+:1004B000B10659F7789430E020E0F7018080918010\r
+:1004C000A280B3804481558166817781FFEF8F16CA\r
+:1004D0009F06AF06BF0631F04F3F0FEF5007600792\r
+:1004E000700719F410920B0294CFF90183E0F5958F\r
+:1004F000E7958A95E1F7E650FE4F8081880F8416D4\r
+:100500009506A606B70618F180832F5F3F4F18E0C7\r
+:10051000E10EF11C2832310581F64091FE01209157\r
+:10052000FA018091FB01280F3327331F8091FC01D2\r
+:10053000280F311D8091FD01820F932F911D992766\r
+:100540004817190679F681E080930B02DACE8160B4\r
+:10055000DBCFAF92BF92CF92DF92EF92FF920F93D9\r
+:100560001F93CF93DF936C017B018B01040F151F49\r
+:10057000EB015E01AE18BF08C017D10759F06991B1\r
+:10058000D601ED91FC910190F081E02DC601099515\r
+:10059000892B79F7C501DF91CF911F910F91FF90C2\r
+:1005A000EF90DF90CF90BF90AF900895FC01538DF6\r
+:1005B000448D252F30E0842F90E0821B930B54173D\r
+:1005C00010F0CF96089501970895FC01918D828DCA\r
+:1005D000981761F0A28DAE0FBF2FB11D5D968C9163\r
+:1005E000928D9F5F9F73928F90E008958FEF9FEFA2\r
+:1005F0000895FC01918D828D981731F0828DE80F5E\r
+:10060000F11D858D90E008958FEF9FEF0895FC0117\r
+:10061000918D228D892F90E0805C9F4F821B9109E4\r
+:100620008F73992708958DE591E00E94070321E0DB\r
+:10063000892B09F420E0822F089580E090E0892B37\r
+:1006400029F00E94130381110C9400000895FC010D\r
+:10065000A48DA80FB92FB11DA35ABF4F2C91848D23\r
+:1006600090E001968F739927848FA689B7892C9380\r
+:10067000A089B1898C91837080648C93938D848DD3\r
+:10068000981306C00288F389E02D80818F7D8083D6\r
+:100690000895EF92FF920F931F93CF93DF93EC0196\r
+:1006A00081E0888F9B8D8C8D98131AC0E889F98919\r
+:1006B000808185FF15C09FB7F894EE89FF8960831C\r
+:1006C000E889F98980818370806480839FBF81E09D\r
+:1006D00090E0DF91CF911F910F91FF90EF900895DF\r
+:1006E000F62E0B8D10E00F5F1F4F0F731127E02EBA\r
+:1006F0008C8D8E110CC00FB607FCFACFE889F989F2\r
+:10070000808185FFF5CFCE010E942703F1CFEB8DCD\r
+:10071000EC0FFD2FF11DE35AFF4FF0829FB7F894C5\r
+:100720000B8FEA89FB8980818062CFCFCF93DF93E3\r
+:10073000EC01888D8823B9F0AA89BB89E889F989F9\r
+:100740008C9185FD03C0808186FD0DC00FB607FC2E\r
+:10075000F7CF8C9185FFF2CF808185FFEDCFCE0161\r
+:100760000E942703E9CFDF91CF910895FC0101900A\r
+:100770000020E9F73197AF01481B590BBC018DE50B\r
+:1007800091E00C94A9028F929F92AF92BF920F9327\r
+:100790001F93CF93DF93CDB7DEB7A1970FB6F89431\r
+:1007A000DEBF0FBECDBF19A2423008F44AE08E0171\r
+:1007B0000F5D1F4F842E912CB12CA12CA50194010B\r
+:1007C0000E94A509E62FB901CA01EA30F4F4E05D00\r
+:1007D000D801EE938D01232B242B252B79F790E064\r
+:1007E00080E0109719F0CD010E94B603A1960FB6D4\r
+:1007F000F894DEBF0FBECDBFDF91CF911F910F9157\r
+:10080000BF90AF909F908F900895E95CE1CF4F9299\r
+:100810005F926F927F928F929F92AF92BF92CF9290\r
+:10082000DF92EF92FF920F931F93CF936B017C01A6\r
+:10083000742EAC019B010E94A009882399F082E1EB\r
+:1008400091E0CF911F910F91FF90EF90DF90CF90AB\r
+:10085000BF90AF909F908F907F906F905F904F90E0\r
+:100860000C94B60346015701E894B7F82FEF3FEF19\r
+:100870004FE75FE7C501B4010E94A00981110DC0D7\r
+:100880002FEF3FEF4FE75FE7C501B4010E94D607A6\r
+:1008900018161CF486E191E0D4CF2FEF3FEF4FE71D\r
+:1008A0005FE4C701B6010E942E0918161CF48AE104\r
+:1008B00091E0C7CF2FEF3FEF4FE75FECC701B601E5\r
+:1008C0000E94D60787FDF3CF20E030E0A901C701E1\r
+:1008D000B6010E94D60710E000E087FF0AC06DE273\r
+:1008E0008DE591E00E9449038C01F7FAF094F7F846\r
+:1008F000F094C0E060E070E080E09FE37C1641F09F\r
+:1009000020E030E040E251E40E94DB07CF5FF6CF09\r
+:10091000A70196010E946A072B013C010E944D0825\r
+:100920004B015C014AE00E94C3037C01E00EF11E12\r
+:10093000CC23C1F1C501B4010E947C089B01AC012C\r
+:10094000C301B2010E9469074B015C016EE28DE5B3\r
+:1009500091E00E944903E80EF91EC15018F120E011\r
+:1009600030E040E251E4C501B4010E9433092B019B\r
+:100970003C010E944D084B01B12CA12C4AE0C5015D\r
+:10098000B4010E94C303E80EF91EC501B4010E9420\r
+:100990007C089B01AC01C301B2010E9469074B01B5\r
+:1009A0005C01DBCFC701CF911F910F91FF90EF90BA\r
+:1009B000DF90CF90BF90AF909F908F907F906F907F\r
+:1009C0005F904F9008951F920F920FB60F921124CF\r
+:1009D0002F933F938F939F93AF93BF938091590130\r
+:1009E00090915A01A0915B01B0915C01309154014A\r
+:1009F00023E0230F2D3758F50196A11DB11D20933B\r
+:100A000054018093590190935A01A0935B01B093D4\r
+:100A10005C018091550190915601A0915701B091D0\r
+:100A200058010196A11DB11D809355019093560167\r
+:100A3000A0935701B0935801BF91AF919F918F91AF\r
+:100A40003F912F910F900FBE0F901F90189526E8A1\r
+:100A5000230F0296A11DB11DD2CF1F920F920FB688\r
+:100A60000F9211242F933F934F935F936F937F9334\r
+:100A70008F939F93AF93BF93EF93FF938DE591E097\r
+:100A80000E942703FF91EF91BF91AF919F918F91AA\r
+:100A90007F916F915F914F913F912F910F900FBE7A\r
+:100AA0000F901F9018951F920F920FB60F9211245E\r
+:100AB0002F938F939F93EF93FF93E0916D01F091AC\r
+:100AC0006E018081E0917301F091740182FD1BC081\r
+:100AD0009081809176018F5F8F73209177018217CB\r
+:100AE00041F0E0917601F0E0E35AFE4F958F80935C\r
+:100AF0007601FF91EF919F918F912F910F900FBEF3\r
+:100B00000F901F9018958081F4CFEDE5F1E01382EE\r
+:100B1000128288EE93E0A0E0B0E084839583A68300\r
+:100B2000B78384E091E09183808385EC90E09587A2\r
+:100B3000848784EC90E09787868780EC90E0918BA7\r
+:100B4000808B81EC90E0938B828B82EC90E0958B94\r
+:100B5000848B86EC90E0978B868B118E128E138E91\r
+:100B6000148EAAEFB1E082E015968C9315978BE076\r
+:100B700016968C931697E0EBF0E0E4911796EC93C1\r
+:100B80001797ECE9F0E0E4911896EC93189740E899\r
+:100B90005EE360E070E01D964D935D936D937C93F2\r
+:100BA00050970895789484B5826084BD84B581603F\r
+:100BB00084BD85B5826085BD85B5816085BD809128\r
+:100BC0006E00816080936E001092810080918100A0\r
+:100BD0008260809381008091810081608093810098\r
+:100BE000809180008160809380008091B10084605A\r
+:100BF0008093B1008091B00081608093B0008091BB\r
+:100C00007A00846080937A0080917A008260809379\r
+:100C10007A0080917A00816080937A0080917A00D6\r
+:100C2000806880937A001092C100E0916D01F0918C\r
+:100C30006E0182E08083E0916901F0916A01108287\r
+:100C4000E0916B01F0916C018FEC80831092750143\r
+:100C5000E0917101F091720186E08083E0916F0173\r
+:100C6000F0917001808180618083E0916F01F0914B\r
+:100C70007001808188608083E0916F01F091700144\r
+:100C8000808180688083E0916F01F09170018081A4\r
+:100C90008F7D808362E08091FF010E94C4002FB7A6\r
+:100CA000F8948091590190915A01A0915B01B09103\r
+:100CB0005C012FBF805D9740A109B10980930302B9\r
+:100CC00090930402A0930502B093060287E38093F9\r
+:100CD0000C02C0E0D0E060ED77E080E090E00E94A0\r
+:100CE0001A010E944C01882349F0809100028B3048\r
+:100CF00028F08D3050F085518230C8F1812C912C34\r
+:100D000020ECA22E2FE7B22E1EC06091FB0170E0F6\r
+:100D100090E080E00E947E082DEC3CEC4CEC5DE322\r
+:100D20000E9433096B017C016091FA0170E090E050\r
+:100D300080E00E947E089B01AC01C701B6010E94C1\r
+:100D40006A074B015C010E944C01882309F474C0BE\r
+:100D5000809100028C3009F482C0D8F48B3091F17C\r
+:100D6000C12CD12C80ECE82E8FE7F82E55C0609175\r
+:100D7000FA017091FB0176276727762790E080E0E3\r
+:100D80000E947C082DEC3CEC4CEC5DE30E943309A6\r
+:100D9000D8CF8551823020F71091FC01612F70E08F\r
+:100DA000762F662766277F778091FD01682B90E07C\r
+:100DB00080E00E947C082DEC3CEC4CEC5DE30E9452\r
+:100DC000330969C06091FC0170E090E080E00E940E\r
+:100DD0007C086B017C011091FD0117FF0AC0AC017A\r
+:100DE0009B0160E070E080E89FEB0E9469076B0167\r
+:100DF0007C011F70612F70E090E080E00E947E080F\r
+:100E00002DEC3CEC4CEC5DE30E943309A70196010C\r
+:100E10000E946A076B017C01A5019401C501B40120\r
+:100E20000E94A009811108C0A7019601C701B6015F\r
+:100E30000E94A0098823C1F18EE191E00E94B603CF\r
+:100E400081E391E00E94B603209709F444CF0E9409\r
+:100E50001303882309F43FCF0E9400003CCF109178\r
+:100E6000FC01612F70E090E080E00E947C086B0143\r
+:100E70007C016091FD016F7070E090E080E00E9465\r
+:100E80007E082DEC3CEC4CEC5DE30E943309A7019D\r
+:100E900096010E946A076B017C0117FFBDCFF7FA2C\r
+:100EA000F094F7F8F094B8CF84E391E00E94B60391\r
+:100EB00040E0C501B4010E9407048FE391E00E9465\r
+:100EC000B60340E0C701B6010E94070481E591E046\r
+:100ED000B5CF5058BB27AA270E9481070C94F4086D\r
+:100EE0000E94E60838F00E94ED0820F039F49F3F98\r
+:100EF00019F426F40C94E3080EF4E095E7FB0C9447\r
+:100F0000DD08E92F0E94050958F3BA176207730735\r
+:100F10008407950720F079F4A6F50C9427090EF4C0\r
+:100F2000E0950B2EBA2FA02D0B01B90190010C01F9\r
+:100F3000CA01A0011124FF27591B99F0593F50F411\r
+:100F4000503E68F11A16F040A22F232F342F442769\r
+:100F5000585FF3CF469537952795A795F040539561\r
+:100F6000C9F77EF41F16BA0B620B730B840BBAF031\r
+:100F70009150A1F0FF0FBB1F661F771F881FC2F79C\r
+:100F80000EC0BA0F621F731F841F48F487957795B0\r
+:100F90006795B795F7959E3F08F0B0CF9395880F6A\r
+:100FA00008F09927EE0F9795879508950E94B90844\r
+:100FB00008F481E008950E94EF070C94F4080E9461\r
+:100FC000ED0858F00E94E60840F029F45F3F29F050\r
+:100FD0000C94DD0851110C9428090C94E3080E942C\r
+:100FE000050968F39923B1F3552391F3951B550B2C\r
+:100FF000BB27AA2762177307840738F09F5F5F4FEC\r
+:10100000220F331F441FAA1FA9F335D00E2E3AF02A\r
+:10101000E0E832D091505040E695001CCAF72BD042\r
+:10102000FE2F29D0660F771F881FBB1F2617370793\r
+:101030004807AB07B0E809F0BB0B802DBF01FF27C5\r
+:1010400093585F4F3AF09E3F510578F00C94DD08BD\r
+:101050000C9428095F3FE4F3983ED4F38695779586\r
+:101060006795B795F7959F5FC9F7880F911D96957E\r
+:10107000879597F90895E1E0660F771F881FBB1FDA\r
+:10108000621773078407BA0720F0621B730B840B87\r
+:10109000BA0BEE1F88F7E09508950E940D0988F0BD\r
+:1010A0009F5798F0B92F9927B751B0F0E1F0660F2C\r
+:1010B000771F881F991F1AF0BA95C9F714C0B1306D\r
+:1010C00091F00E942709B1E008950C942709672F39\r
+:1010D000782F8827B85F39F0B93FCCF3869577959C\r
+:1010E0006795B395D9F73EF4909580957095619585\r
+:1010F0007F4F8F4F9F4F0895E89409C097FB3EF4B0\r
+:1011000090958095709561957F4F8F4F9F4F992354\r
+:10111000A9F0F92F96E9BB279395F69587957795D2\r
+:101120006795B795F111F8CFFAF4BB0F11F460FF92\r
+:101130001BC06F5F7F4F8F4F9F4F16C0882311F0EA\r
+:1011400096E911C0772321F09EE8872F762F05C0FE\r
+:10115000662371F096E8862F70E060E02AF09A9599\r
+:10116000660F771F881FDAF7880F9695879597F98E\r
+:101170000895990F0008550FAA0BE0E8FEEF161628\r
+:101180001706E807F907C0F012161306E407F5077B\r
+:1011900098F0621B730B840B950B39F40A2661F0EF\r
+:1011A000232B242B252B21F408950A2609F4A14092\r
+:1011B000A6958FEF811D811D089597F99F6780E89F\r
+:1011C00070E060E008959FEF80EC089500240A9499\r
+:1011D0001616170618060906089500240A94121612\r
+:1011E0001306140605060895092E0394000C11F445\r
+:1011F000882352F0BB0F40F4BF2B11F460FF04C0F2\r
+:101200006F5F7F4F8F4F9F4F089557FD9058440F4A\r
+:10121000551F59F05F3F71F04795880F97FB991F55\r
+:1012200061F09F3F79F08795089512161306140612\r
+:10123000551FF2CF4695F1DF08C01616170618069F\r
+:10124000991FF1CF86957105610508940895E8947A\r
+:10125000BB2766277727CB0197F908950E94B90825\r
+:1012600008F48FEF08950E9446090C94F4080E9438\r
+:10127000E60838F00E94ED0820F0952311F00C9458\r
+:10128000DD080C94E30811240C9428090E94050938\r
+:1012900070F3959FC1F3950F50E0551F629FF001C9\r
+:1012A000729FBB27F00DB11D639FAA27F00DB11DE2\r
+:1012B000AA1F649F6627B00DA11D661F829F22276B\r
+:1012C000B00DA11D621F739FB00DA11D621F839FF2\r
+:1012D000A00D611D221F749F3327A00D611D231FC8\r
+:1012E000849F600D211D822F762F6A2F11249F5716\r
+:1012F00050409AF0F1F088234AF0EE0FFF1FBB1F19\r
+:10130000661F771F881F91505040A9F79E3F5105D7\r
+:1013100080F00C94DD080C9428095F3FE4F3983EBC\r
+:10132000D4F3869577956795B795F795E7959F5F81\r
+:10133000C1F7FE2B880F911D9695879597F9089513\r
+:101340000E94B908880B990B0895A1E21A2EAA1BD6\r
+:10135000BB1BFD010DC0AA1FBB1FEE1FFF1FA21765\r
+:10136000B307E407F50720F0A21BB30BE40BF50B62\r
+:10137000661F771F881F991F1A9469F760957095EB\r
+:10138000809590959B01AC01BD01CF010895EE0FB2\r
+:0E139000FF1F0590F491E02D0994F894FFCF13\r
+:10139E00000000004903A902D60296030703E502E6\r
+:1013AE00F9026E616E00696E66006F7666005365B7\r
+:1013BE006E736F722072656164206661696C65641C\r
+:1013CE00000D0A0048756D69646974793A20002031\r
+:1013DE0025202054656D70657261747572653A20B2\r
+:0413EE000020430098\r
+:00000001FF`},{id:"nano",title:"Arduino Nano (A6)",desc:"Nano board: analogRead on the analog-only pin A6.",code:`// Arduino Nano: same ATmega328P as the Uno, plus two analog-only pins A6 and A7.
+// Turn the potentiometer on A6. The on-board LED (pin 13) lights above half way.
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop() {
+  int v = analogRead(A6);
+  Serial.print("A6 = ");
+  Serial.println(v);
+  digitalWrite(LED_BUILTIN, v > 512);
+  delay(250);
+}
+`,circuit:{parts:[{id:"uno",type:"nano",x:300,y:260,rot:0,props:{}},{id:"pot1",type:"pot",x:520,y:420,rot:0,props:{ohms:1e4,pos:.5}}],wires:[{a:"pot1.SIG",b:"uno.A6",color:"#f39c12"},{a:"pot1.VCC",b:"uno.5V",color:"#e74c3c"},{a:"pot1.GND",b:"uno.GND.2",color:"#222"}]},hex:`:100000000C945D000C9485000C9485000C94850084\r
+:100010000C9485000C9485000C9485000C9485004C\r
+:100020000C9485000C9485000C9485000C9485003C\r
+:100030000C9485000C9485000C9485000C9485002C\r
+:100040000C94C6010C9485000C9436020C9410029A\r
+:100050000C9485000C9485000C9485000C9485000C\r
+:100060000C9485000C9485000000000024002700FB\r
+:100070002A0000000000250028002B0004040404CE\r
+:100080000404040402020202020203030303030342\r
+:10009000010204081020408001020408102001021F\r
+:1000A00004081020000000080002010000030407FB\r
+:1000B0000000000000000000E80311241FBECFEF85\r
+:1000C000D8E0DEBFCDBF11E0A0E0B1E0EEE7F8E0A0\r
+:1000D00002C005900D92AC31B107D9F721E0ACE137\r
+:1000E000B1E001C01D92A23CB207E1F710E0CDE5FE\r
+:1000F000D0E004C02197FE010E943704CC35D1071F\r
+:10010000C9F70E9468020C943D040C9400003FB7AC\r
+:10011000F8948091210190912201A0912301B09146\r
+:10012000240126B5A89B05C02F3F19F00196A11DFB\r
+:10013000B11D3FBFBA2FA92F982F8827BC01CD0131\r
+:10014000620F711D811D911D42E0660F771F881F90\r
+:10015000991F4A95D1F70895AF92BF92CF92DF923F\r
+:10016000EF92FF920F931F93CF93DF936C017B016C\r
+:100170008B01040F151FEB015E01AE18BF08C017FD\r
+:10018000D10759F06991D601ED91FC910190F08170\r
+:10019000E02DC6010995892B79F7C501DF91CF9133\r
+:1001A0001F910F91FF90EF90DF90CF90BF90AF9095\r
+:1001B0000895FC01538D448D252F30E0842F90E06D\r
+:1001C000821B930B541710F0CF9608950197089552\r
+:1001D000FC01918D828D981761F0A28DAE0FBF2F1B\r
+:1001E000B11D5D968C91928D9F5F9F73928F90E071\r
+:1001F00008958FEF9FEF0895FC01918D828D9817E0\r
+:1002000031F0828DE80FF11D858D90E008958FEF1C\r
+:100210009FEF0895FC01918D228D892F90E0805CE5\r
+:100220009F4F821B91098F739927089585E291E072\r
+:100230000E940A0121E0892B09F420E0822F089511\r
+:1002400080E090E0892B29F00E94160181110C9426\r
+:1002500000000895FC01A48DA80FB92FB11DA35A69\r
+:10026000BF4F2C91848D90E001968F739927848FD6\r
+:10027000A689B7892C93A089B1898C9183708064F9\r
+:100280008C93938D848D981306C00288F389E02D9A\r
+:1002900080818F7D80830895EF92FF920F931F934B\r
+:1002A000CF93DF93EC0181E0888F9B8D8C8D981329\r
+:1002B0001AC0E889F989808185FF15C09FB7F89435\r
+:1002C000EE89FF896083E889F98980818370806481\r
+:1002D00080839FBF81E090E0DF91CF911F910F91CC\r
+:1002E000FF90EF900895F62E0B8D10E00F5F1F4FDB\r
+:1002F0000F731127E02E8C8D8E110CC00FB607FCEA\r
+:10030000FACFE889F989808185FFF5CFCE010E9477\r
+:100310002A01F1CFEB8DEC0FFD2FF11DE35AFF4FBA\r
+:10032000F0829FB7F8940B8FEA89FB898081806205\r
+:10033000CFCFCF93DF93EC01888D8823B9F0AA89C2\r
+:10034000BB89E889F9898C9185FD03C0808186FD90\r
+:100350000DC00FB607FCF7CF8C9185FFF2CF8081DF\r
+:1003600085FFEDCFCE010E942A01E9CFDF91CF9129\r
+:100370000895FC0101900020E9F73197AF01481B77\r
+:10038000590BBC0185E291E00C94AC001F920F92D6\r
+:100390000FB60F9211242F933F938F939F93AF9398\r
+:1003A000BF9380911D0190911E01A0911F01B091FA\r
+:1003B000200130911C0123E0230F2D3758F50196C1\r
+:1003C000A11DB11D20931C0180931D0190931E015E\r
+:1003D000A0931F01B09320018091210190912201EF\r
+:1003E000A0912301B09124010196A11DB11D80931C\r
+:1003F000210190932201A0932301B0932401BF9186\r
+:10040000AF919F918F913F912F910F900FBE0F90C1\r
+:100410001F90189526E8230F0296A11DB11DD2CF7B\r
+:100420001F920F920FB60F9211242F933F934F9369\r
+:100430005F936F937F938F939F93AF93BF93EF934C\r
+:10044000FF9385E291E00E942A01FF91EF91BF9115\r
+:10045000AF919F918F917F916F915F914F913F915C\r
+:100460002F910F900FBE0F901F9018951F920F9213\r
+:100470000FB60F9211242F938F939F93EF93FF93B7\r
+:10048000E0913501F09136018081E0913B01F091DE\r
+:100490003C0182FD1BC0908180913E018F5F8F7374\r
+:1004A00020913F01821741F0E0913E01F0E0EB5DC9\r
+:1004B000FE4F958F80933E01FF91EF919F918F9119\r
+:1004C0002F910F900FBE0F901F9018958081F4CF41\r
+:1004D000CF93DF93CDB7DEB7A1970FB6F894DEBF09\r
+:1004E0000FBECDBF789484B5826084BD84B5816031\r
+:1004F00084BD85B5826085BD85B5816085BD8091EF\r
+:100500006E00816080936E00109281008091810066\r
+:10051000826080938100809181008160809381005E\r
+:10052000809180008160809380008091B100846020\r
+:100530008093B1008091B00081608093B000809181\r
+:100540007A00846080937A0080917A008260809340\r
+:100550007A0080917A00816080937A0080917A009D\r
+:10056000806880937A001092C100E0913501F0918B\r
+:10057000360182E08083E0913101F09132011082F6\r
+:10058000E0913301F09134018FEC808310923D01B2\r
+:10059000E0913901F0913A0186E08083E0913701E2\r
+:1005A000F0913801808180618083E0913701F09182\r
+:1005B0003801808188608083E0913701F0913801B3\r
+:1005C000808180688083E0913701F09138018081DB\r
+:1005D0008F7D8083EDE9F0E0249149E8242E40E00E\r
+:1005E000342EF1018491882399F090E0880F991FAF\r
+:1005F000FC01E859FF4FA591B491FC01EE58FF4F63\r
+:10060000859194918FB7F8949C91292B2C938FBF4F\r
+:100610002AE0822E912CA12CB12CF6E4F0937C00E0\r
+:1006200080917A00806480937A0080917A0086FDC0\r
+:10063000FCCFE0907800F090790082E191E00E9498\r
+:10064000B90127010F2C000C6608770877FE86C0D9\r
+:100650006DE285E291E00E944C0122273327A90137\r
+:10066000241935094609570919A28E010F5D1F4F3C\r
+:10067000CA01B901A50194010E941504605DF80149\r
+:1006800062938F01211531054105510589F7011547\r
+:10069000110519F0C8010E94B90188E191E00E949A\r
+:1006A000B901E1EBF0E09491EDE9F0E08491F10122\r
+:1006B0002491222311F1992359F0933009F46FC04A\r
+:1006C00008F062C0913009F470C0923009F471C032\r
+:1006D000E22FF0E0EE0FFF1FEE58FF4FA591B4910F\r
+:1006E0009FB7F8942C91F1E0EF16F2E0FF060CF0C2\r
+:1006F0006DC0809582238C939FBF0E9487006B0101\r
+:100700007C018AEF482E512C612C712C0E948700AD\r
+:100710006C197D098E099F09683E7340810591051A\r
+:10072000A8F321E0421A51086108710888EEC80E4A\r
+:1007300083E0D81EE11CF11C4114510461047104D2\r
+:1007400029F780E090E0892B09F467CF0E94160119\r
+:10075000882309F462CF0E9400005FCFA3019201B9\r
+:1007600019A28E010F5D1F4FCA01B901A5019401A5\r
+:100770000E941504605DF80162938F012115310517\r
+:100780004105510589F783CF9730B1F09830D1F00A\r
+:10079000943009F09DCF909180009F7D03C090918F\r
+:1007A00080009F779093800093CF94B59F7794BDFE\r
+:1007B0008FCF94B59F7DFBCF9091B0009F779093A2\r
+:1007C000B00086CF9091B0009F7DF9CF822B93CF60\r
+:1007D000E5E2F1E01382128288EE93E0A0E0B0E05F\r
+:1007E00084839583A683B78384E091E0918380839B\r
+:1007F00085EC90E09587848784EC90E097878687E6\r
+:1008000080EC90E0918B808B81EC90E0938B828BDD\r
+:1008100082EC90E0958B848B86EC90E0978B868BB6\r
+:10082000118E128E138E148E0895A1E21A2EAA1B19\r
+:10083000BB1BFD010DC0AA1FBB1FEE1FFF1FA21790\r
+:10084000B307E407F50720F0A21BB30BE40BF50B8D\r
+:10085000661F771F881F991F1A9469F76095709516\r
+:10086000809590959B01AC01BD01CF010895EE0FDD\r
+:0E087000FF1F0590F491E02D0994F894FFCF3E\r
+:10087E00000000004C01AC00D90099010A01E8000B\r
+:0C088E00FC004136203D20000D0A000057\r
 :00000001FF`},{id:"servo",title:"Servo sweep",desc:"The Servo library sweeping 0 to 180 degrees.",code:`// Servo on pin 9 sweeps back and forth.
 #include <Servo.h>
 
@@ -2804,13 +4905,13 @@ void loop() {
 :0C0BF0000590F491E02D0994F894FFCFDB\r
 :100BFC00000000003B029B01C8018802F901D701EB\r
 :0A0C0C00EB010D0A00313830000042\r
-:00000001FF`}];var X9=new Set("void int long short byte bool boolean char float double String unsigned signed uint8_t uint16_t uint32_t int8_t int16_t int32_t size_t Servo LiquidCrystal word const static volatile".split(" ")),j9=new Set("if else for while do switch case default break continue return true false HIGH LOW INPUT OUTPUT INPUT_PULLUP LED_BUILTIN NULL".split(" ")),Y9=new Set("pinMode digitalWrite digitalRead analogRead analogWrite delay delayMicroseconds millis micros tone noTone map constrain min max abs random randomSeed sqrt pow sin cos tan Serial setup loop attach detach write writeMicroseconds begin print println clear setCursor display createChar".split(" ")),c1=e=>e.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");function Rt(e){let t=/(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(^[ \t]*#[^\n]*)|(\b(?:0[xXbB][0-9a-fA-F]+|\d+\.?\d*(?:[eE][+-]?\d+)?[uUlLfF]*)\b)|([A-Za-z_]\w*)/gm,n="",r=0,F;for(;F=t.exec(e);){n+=c1(e.slice(r,F.index));let s=F[0],i=null;F[1]?i="c":F[2]?i="s":F[3]?i="p":F[4]?i="n":X9.has(s)?i="t":j9.has(s)?i="k":Y9.has(s)&&(i="f"),n+=i?`<span class="tk-${i}">${c1(s)}</span>`:c1(s),r=F.index+s.length,s.length===0&&t.lastIndex++}return n+c1(e.slice(r))}var N1={enc:e=>{let t="";for(let n of e)t+=String.fromCharCode(n);return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")},dec:e=>{let t=atob(e.replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(t,n=>n.charCodeAt(0))}};async function kt(e,t){let n=t.writable.getWriter();return n.write(e).catch(()=>{}),n.close().catch(()=>{}),new Uint8Array(await new Response(t.readable).arrayBuffer())}var vt=6e4;function J9(e){return{n:e.name,c:e.code,e:e.exampleId||void 0,p:e.parts.map(t=>[t.id,t.type,t.x,t.y,t.rot||0,t.props||{}]),w:e.wires.map(t=>[t.a,t.b,t.color])}}function Z9(e){if(!e||!Array.isArray(e.p)||!Array.isArray(e.w)||typeof e.c!="string")throw new Error("This share link is not a Tinkerbench project.");return{name:String(e.n||"Shared project"),code:e.c,exampleId:e.e||null,engine:"sketch",parts:e.p.map(([t,n,r,F,s,i])=>({id:t,type:n,x:r,y:F,rot:s,props:i})),wires:e.w.map(([t,n,r],F)=>({id:"w"+(F+1),a:t,b:n,color:r}))}}async function It(e){let t=new TextEncoder().encode(JSON.stringify(J9(e)));return typeof CompressionStream=="undefined"?"r."+N1.enc(t):"z."+N1.enc(await kt(t,new CompressionStream("deflate-raw")))}async function Pt(e){let[t,n]=[e.slice(0,2),e.slice(2)],r;try{if(r=N1.dec(n),t==="z.")r=await kt(r,new DecompressionStream("deflate-raw"));else if(t!=="r.")throw new Error("bad kind");return Z9(JSON.parse(new TextDecoder().decode(r)))}catch(F){throw/not a Tinkerbench/.test(F.message)?F:new Error("This share link is damaged or cut off.")}}var h=e=>document.getElementById(e),Q9="http://www.w3.org/2000/svg",d=new C1,K1=()=>({id:"uno",type:"uno",x:300,y:260,rot:0,props:{}}),B={name:"Untitled",code:"",hex:null,engine:"sketch",exampleId:null,parts:[K1()],wires:[]},m=null,_=null,S={x:120,y:0,w:700,h:560},te=["#e74c3c","#f39c12","#f1c40f","#27ae60","#2e86de","#8e44ad","#ecf0f1","#222222"],z1="#2e86de";var h1=e=>JSON.parse(JSON.stringify(e)),_t=e=>{let t=1;for(;B.parts.some(n=>n.id===e+t);)t++;return e+t},Z=e=>B.parts.find(t=>t.id===e);function Q(){B.parts.forEach(e=>{e.state=e.state||{}}),d.setCircuit(B.parts,B.wires)}var Y="";function Lt(e){Y+=e.replace(/\r/g,""),Y.length>3e4&&(Y=Y.slice(-2e4));let t=h("serialOut"),n=t.scrollTop+t.clientHeight>=t.scrollHeight-8;t.textContent=Y,n&&(t.scrollTop=t.scrollHeight),ee()}function ee(){let e=document.querySelector("[data-tab=serial]");e&&!h("serial").classList.contains("on")&&Y&&(e.textContent="Serial \u2022")}d.onSerial=Lt;function X0(e){let t=h("src").value.split(`
-`).length,n="";for(let r=1;r<=t;r++)n+=r===e?`<span class="eline">${r}</span>
-`:r+`
-`;h("gutter").innerHTML=n,h("gutter").scrollTop=h("src").scrollTop,h("hl").innerHTML=Rt(h("src").value)+`
-`,h("hl").scrollTop=h("src").scrollTop,h("hl").scrollLeft=h("src").scrollLeft}h("src").addEventListener("input",()=>{B.code=h("src").value,X0(),Z1(),B1()});h("src").addEventListener("scroll",()=>{h("gutter").scrollTop=h("src").scrollTop,h("hl").scrollTop=h("src").scrollTop,h("hl").scrollLeft=h("src").scrollLeft});h("src").addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();let t=e.target,n=t.selectionStart;t.value=t.value.slice(0,n)+"  "+t.value.slice(t.selectionEnd),t.selectionStart=t.selectionEnd=n+2,t.dispatchEvent(new Event("input"))}if(e.key==="Enter"){let t=e.target,n=t.selectionStart,r=t.value.slice(0,n).split(`
-`).pop(),F=/^\s*/.exec(r)[0]+(/\{\s*$/.test(r)?"  ":"");e.preventDefault(),t.value=t.value.slice(0,n)+`
-`+F+t.value.slice(t.selectionEnd),t.selectionStart=t.selectionEnd=n+1+F.length,t.dispatchEvent(new Event("input"))}});function B1(){let e=H0.find(n=>n.id===B.exampleId),t=e&&e.code!==B.code;h("hexLabel").textContent=B.hex?t?"hex loaded (does not match edited code)":"hex loaded":"no hex",h("engine").querySelector("[value=avr]").disabled=!B.hex}var R=h("svg"),N={},K=new Map;function z0(){R.setAttribute("viewBox",`${S.x} ${S.y} ${S.w} ${S.h}`)}function D1(){let e=1e9,t=1e9,n=-1e9,r=-1e9;for(let E of B.parts){let C=E.type==="bb",c=E.type==="uno"?270:C?400:E.type==="lcd1602"?230:130,a=E.type==="uno"?180:C?230:60,l=E.type==="uno"?0:C?-200:-c/2-10,D=E.type==="uno"?0:C?-100:-50;e=Math.min(e,E.x+l-10),t=Math.min(t,E.y+D-10),n=Math.max(n,E.x+l+c+30),r=Math.max(r,E.y+D+a+80)}let F=R.getBoundingClientRect(),s=(F.width||700)/(F.height||500),i=n-e,o=r-t;i/o<s?i=o*s:o=i/s,S={x:(e+n)/2-i/2,y:(t+r)/2-o/2,w:i,h:o},z0()}function V1(e,t){let n=I[e.type].pins.find(s=>s.n===t),r;e.type==="uno"?r=n.side==="top"?[0,-1]:[0,1]:e.type==="vcc"?r=[0,-1]:e.type==="bb"?r=[0,n.y<12?-1:1]:Math.abs(n.y)<12?r=[Math.sign(n.x)||1,0]:r=[0,Math.sign(n.y)||1];let F=((e.rot||0)%360+360)%360;for(let s=0;s<F/90;s++)r=[-r[1],r[0]];return r}function ne(e){let[t,n]=e.a.split(".",2).length?p0(e.a):[],[r,F]=p0(e.b),s=Z(t),i=Z(r);if(!s||!i)return"";let o=e0(s,n),E=e0(i,F);if(!o||!E)return"";let C=V1(s,n),c=V1(i,F),a=Math.max(30,Math.min(80,Math.hypot(o[0]-E[0],o[1]-E[1])/2));return`M${o[0]} ${o[1]} C${o[0]+C[0]*a} ${o[1]+C[1]*a} ${E[0]+c[0]*a} ${E[1]+c[1]*a} ${E[0]} ${E[1]}`}function p0(e){let t=e.indexOf(".");return[e.slice(0,t),e.slice(t+1)]}function L(e,t={},n){let r=document.createElementNS(Q9,e);for(let F in t)r.setAttribute(F,t[F]);return n&&n.appendChild(r),r}function J(){R.innerHTML="",N={hits:L("g",{},R),parts:L("g",{},R),wires:L("g",{},R),pins:L("g",{},R),over:L("g",{},R)},K=new Map;for(let e of Wt()){let t=L("g",{"data-part":e.id,transform:`translate(${e.x} ${e.y}) rotate(${e.type==="uno"?0:e.rot||0})`},N.parts);t.innerHTML=b0(e),K.set(e.id,t)}u0(),c0(),T0(),j0(),E0()}function u0(){N.wires.innerHTML="",N.hits.innerHTML="";for(let e of B.wires){let t=ne(e);if(!t)continue;L("path",{d:t,class:"wire"+(m&&m.kind==="wire"&&m.id===e.id?" sel":""),stroke:e.color||"#2e86de"},N.wires);let n=L("g",{"data-wire":e.id},N.hits);L("path",{d:t,class:"wirehit"},n)}}var Wt=()=>[...B.parts.filter(e=>e.type==="bb"),...B.parts.filter(e=>e.type!=="bb")];function c0(){N.pins.innerHTML="";for(let e of Wt()){let t=e.type==="bb";for(let n of I[e.type].pins){let[r,F]=e0(e,n.n),s=e.id+"."+n.n;if(L("circle",{cx:r,cy:F,r:t?2.5:4,class:"pin"+(_===s?" hot":"")+(t?" bbpin":""),"data-pin":s},N.pins),L("circle",{cx:r,cy:F,r:t?5:9,class:"pinhit","data-pin":s},N.pins),!t&&e.type!=="uno"&&n.label&&I[e.type].pins.length>1&&e.type!=="seg7"){let[o,E]=V1(e,n.n),C=L("text",{x:r+o*9,y:F+E*9+2,class:"pinlbl","font-size":6},N.pins);C.textContent=n.label,C.style.fill="#9fb0c0"}}}}function T0(){if(N.over.innerHTML="",m&&m.kind==="part"){let e=Z(m.id);if(!e)return;let t=K.get(e.id),n=t.getBBox();L("rect",{class:"sel-frame",x:n.x-4,y:n.y-4,width:n.width+8,height:n.height+8,transform:t.getAttribute("transform")},N.over).setAttribute("rx",4)}}var W=null,G=null,G0=!1;function E0(){(!d.circuit.result||d.board.dirty)&&d.solve();for(let e of B.parts){let t=K.get(e.id);if(!t)continue;let n=r=>t.querySelector(r);switch(e.type){case"led":{let r=d.ledLevel(e.id);n(".lg").setAttribute("opacity",(r*.9).toFixed(2)),n(".lb").setAttribute("opacity",(r*.6).toFixed(2));break}case"uno":{let r=d.ledLevel("uno","L");n(".lg").setAttribute("opacity",(r*.9).toFixed(2)),n(".lb").setAttribute("opacity",(r*.7).toFixed(2));break}case"rgb":for(let r of"RGB"){let F=d.ledLevel(e.id,r);n(".lg"+r).setAttribute("opacity",(F*.8).toFixed(2)),n(".lb"+r).setAttribute("opacity",F.toFixed(2))}break;case"seg7":for(let r of"abcdefg")n(".sg-"+r).setAttribute("fill",Mt(d.ledLevel(e.id,r)));n(".sg-dp").setAttribute("fill",Mt(d.ledLevel(e.id,"dp")));break;case"button":n(".bcap").setAttribute("r",e.state.pressed?8:10),n(".bcap").setAttribute("fill",e.state.pressed?"#a22":"#d33");break;case"servo":{let r=d.running?d.servoAngle(e.id+".PWM"):null;r!==null&&n(".horn").setAttribute("transform",`translate(-20 0) rotate(${r-180})`);break}case"lcd1602":{let r=d.lcds.get(e.id),F=r?r.text():["",""];["0","1"].forEach(s=>{let i=(F[+s]||"").padEnd(16," ").replace(/ /g,"\xA0"),o=n(".lcdr"+s);o.textContent!==i&&(o.textContent=i)});break}case"neo":{let r=d.neos.get(e.id),F=r&&d.powered(e,3)?r.pixels:[],s=Math.max(1,Math.min(16,+e.props.n||8));for(let i=0;i<s;i++){let o=F[i]||[0,0,0],E=Math.max(o[0],o[1],o[2]),C=E?255/E:0;n(".np"+i).setAttribute("fill",E?`rgb(${Math.round(Math.max(o[0],30+o[0]*.9))},${Math.round(Math.max(o[1],30+o[1]*.9))},${Math.round(Math.max(o[2],30+o[2]*.9))})`:"#222");let c=n(".ng"+i);c.setAttribute("fill",`rgb(${Math.round(o[0]*C)},${Math.round(o[1]*C)},${Math.round(o[2]*C)})`),c.setAttribute("opacity",(E/255*.8).toFixed(2))}break}case"buzzer":{let r=d.running?d.freqOn(e.id+".1"):0;n(".bw").setAttribute("opacity",r>20?.9:0),e.state.freq=r;break}}}re()}var Mt=e=>e<.02?"#3a1717":`rgb(${Math.round(58+197*e)},${Math.round(23+40*e)},${Math.round(23+40*e)})`;function re(){let e=0;if(G0&&d.running)for(let t of B.parts)t.type==="buzzer"&&t.state.freq>e&&(e=t.state.freq);if(W)if(e>20&&e<2e4){if(!G){G=W.createOscillator();let t=W.createGain();t.gain.value=.04,G.type="square",G.connect(t),t.connect(W.destination),G.start()}G.frequency.value=e}else G&&(G.stop(),G=null)}h("sound").addEventListener("click",()=>{if(G0=!G0,G0&&!W)try{W=new(window.AudioContext||window.webkitAudioContext)}catch{W=null}W&&W.state==="suspended"&&W.resume(),h("sound").innerHTML=G0?"&#128266; Sound on":"&#128263; Sound off"});function j0(){let e=h("props");e.innerHTML="";let t=F=>{let s=document.createElement("span");return s.innerHTML=F,e.appendChild(s),s};if(!m){e.innerHTML='<span class="muted">Select a part or wire to edit it. Tap a part button above to add one.</span>';return}if(m.kind==="wire"){let F=B.wires.find(i=>i.id===m.id);if(!F)return;t("<b>Wire</b>"),te.forEach(i=>{let o=document.createElement("button");o.className="swatch"+(F.color===i?" on":""),o.style.background=i,o.title=i,o.onclick=()=>{F.color=i,z1=i,M(),J()},e.appendChild(o)});let s=document.createElement("button");s.textContent="Delete",s.onclick=H1,e.appendChild(s);return}let n=Z(m.id);if(!n)return;t(`<b>${I[n.type].name}</b> <span class="muted">${n.id}</span>`);let r=(F,s)=>{let i=t(F),o=i.querySelector("input,select");return o&&o.addEventListener("input",()=>s(o)),i};if(n.type==="led"&&I.led.colors.forEach(F=>{let s=document.createElement("button");s.className="swatch"+(n.props.color===F?" on":""),s.style.background=W1(F),s.title=F,s.onclick=()=>{n.props.color=F,M(),J()},e.appendChild(s)}),n.type==="resistor"&&r(`<label>Ohms <input type="number" min="1" step="1" value="${n.props.ohms}"></label>`,F=>{n.props.ohms=Math.max(1,+F.value||1),d.touch(),M();let s=K.get(n.id);s.innerHTML=b0(n),E0()}),n.type==="pot"&&r(`<label>Position <input type="range" min="0" max="1" step="0.005" value="${n.props.pos}"></label>`,F=>{Nt(n,+F.value)}),n.type==="ldr"){let F=t(`<label>Light <input type="range" min="0" max="1" step="0.01" value="${((Math.log10(+n.props.lux||1)+1)/4).toFixed(2)}"></label> <span class="muted lux">${n.props.lux} lux</span>`);F.querySelector("input").addEventListener("input",s=>{n.props.lux=Math.round(Math.pow(10,+s.target.value*4-1)*10)/10,F.querySelector(".lux").textContent=n.props.lux+" lux",d.touch(),M()})}if(n.type==="hcsr04"){let F=t(`<label>Distance <input type="range" min="2" max="450" step="1" value="${n.props.cm}"></label> <span class="muted cmv">${+n.props.cm>400?"out of range":n.props.cm+" cm"}</span>`);F.querySelector("input").addEventListener("input",s=>{n.props.cm=+s.target.value,F.querySelector(".cmv").textContent=n.props.cm>400?"out of range":n.props.cm+" cm",M()}),F.querySelector("input").addEventListener("change",()=>{let s=K.get(n.id);s&&(s.innerHTML=b0(n))})}if(n.type==="dht22"){let F=t(`<label>Temp <input type="range" min="-40" max="80" step="0.5" value="${n.props.temp}"></label> <span class="muted tv">${n.props.temp} &deg;C</span> <label>Humidity <input type="range" min="0" max="100" step="1" value="${n.props.hum}"></label> <span class="muted hv">${n.props.hum} %</span>`),[s,i]=F.querySelectorAll("input"),o=()=>{let E=K.get(n.id);E&&(E.innerHTML=b0(n))};s.addEventListener("input",()=>{n.props.temp=+s.value,F.querySelector(".tv").innerHTML=n.props.temp+" &deg;C",M()}),i.addEventListener("input",()=>{n.props.hum=+i.value,F.querySelector(".hv").textContent=n.props.hum+" %",M()}),s.addEventListener("change",o),i.addEventListener("change",o)}if(n.type==="neo"&&r(`<label>Pixels <input type="number" min="1" max="16" step="1" value="${n.props.n}"></label>`,F=>{n.props.n=Math.max(1,Math.min(16,Math.round(+F.value)||8)),M();let s=K.get(n.id);s.innerHTML=b0(n),E0()}),n.type==="bb"&&t('<span class="muted">Drop parts so their legs sit in the holes, they snap and connect by column. Wire to any hole. Columns connect a-e and f-j; the four rails run the full length.</span>'),n.type==="lcd1602"&&t('<span class="muted">Wire RS, E and D4 to D7 to Uno pins and use LiquidCrystal in the sketch.</span>'),n.type==="switch"&&r(`<label><input type="checkbox" ${n.props.on?"checked":""}> On</label>`,F=>{n.props.on=F.checked,d.touch(),J(),M()}),n.type==="button"&&t('<span class="muted">Click and hold the red cap in the circuit.</span>'),n.type!=="uno"){let F=document.createElement("button");F.textContent="Rotate",F.onclick=()=>Vt(),e.appendChild(F);let s=document.createElement("button");s.textContent="Duplicate",s.onclick=se,e.appendChild(s);let i=document.createElement("button");i.textContent="Delete",i.onclick=H1,e.appendChild(i)}else t('<span class="muted">The board cannot be moved or deleted. The orange L LED is wired to pin 13.</span>')}function Nt(e,t){e.props.pos=Math.min(1,Math.max(0,t)),d.touch();let n=K.get(e.id);n&&n.querySelector(".pk").setAttribute("transform",`rotate(${-135+270*e.props.pos})`),M()}function l1(e){m=e?{kind:"part",id:e}:null,T0(),u0(),j0()}function Fe(e){m={kind:"wire",id:e},T0(),u0(),j0()}function H1(){if(m){if(m.kind==="wire")B.wires=B.wires.filter(e=>e.id!==m.id);else{let e=Z(m.id);if(!e||e.type==="uno")return;B.parts=B.parts.filter(t=>t!==e),B.wires=B.wires.filter(t=>!t.a.startsWith(e.id+".")&&!t.b.startsWith(e.id+"."))}m=null,Q(),J(),M()}}function Vt(){let e=m&&m.kind==="part"&&Z(m.id);!e||e.type==="uno"||(e.rot=((e.rot||0)+90)%360,Q(),J(),M())}function se(){let e=m&&m.kind==="part"&&Z(m.id);if(!e||e.type==="uno")return;let t=h1({...e,state:void 0});t.id=_t(e.type),t.x+=30,t.y+=30,t.state={},B.parts.push(t),m={kind:"part",id:t.id},Q(),J(),M()}function ie(e,t,n){if(e.type==="bb"||e.type==="uno")return[t,n];let r=B.parts.filter(o=>o.type==="bb");if(!r.length)return[t,n];let F=e.x,s=e.y;e.x=t,e.y=n;let i=null;for(let o of I[e.type].pins){let[E,C]=e0(e,o.n);for(let c of r)if(!(Math.abs(E-c.x)>230||Math.abs(C-c.y)>150))for(let a of I.bb.pins){let[l,D]=e0(c,a.n),g=Math.hypot(l-E,D-C);g<=10&&(!i||g<i.dd)&&(i={dd:g,dx:l-E,dy:D-C})}}return e.x=F,e.y=s,i?[t+i.dx,n+i.dy]:[t,n]}function oe(e){let t=S.x+S.w/2,n=S.y+S.h/2,r=B.parts.length,F={id:_t(e),type:e,x:Math.round((t+r%5*14-28)/10)*10,y:Math.round((n-120+r%4*14)/10)*10,rot:0,props:h1(I[e].defaults),state:{}};B.parts.push(F),m={kind:"part",id:F.id},Q(),J(),M()}function Ht(e,t){if(e===t||B.wires.some(r=>r.a===e&&r.b===t||r.a===t&&r.b===e))return;let n=1;for(;B.wires.some(r=>r.id==="w"+n);)n++;B.wires.push({id:"w"+n,a:e,b:t,color:z1}),Q(),u0(),M()}var Ee=[["led","LED"],["rgb","RGB LED"],["resistor","Resistor"],["button","Button"],["switch","Switch"],["pot","Potentiometer"],["buzzer","Buzzer"],["servo","Servo"],["seg7","7-segment"],["lcd1602","LCD 1602"],["ldr","Photoresistor"],["neo","NeoPixel strip"],["hcsr04","HC-SR04"],["dht22","DHT22"],["bb","Breadboard"],["gnd","GND"],["vcc","5V"]];for(let[e,t]of Ee){let n=document.createElement("button");n.textContent="+ "+t,n.onclick=()=>oe(e),h("palette").appendChild(n)}function X1(e){let t=R.createSVGPoint();t.x=e.clientX,t.y=e.clientY;let n=R.getScreenCTM();return n?t.matrixTransform(n.inverse()):{x:0,y:0}}var f=null,K0=null,i0=new Map,H=null;R.addEventListener("pointerdown",e=>{if(i0.set(e.pointerId,{x:e.clientX,y:e.clientY}),i0.size===2){let[i,o]=[...i0.values()];H={d:Math.hypot(i.x-o.x,i.y-o.y),view:{...S}},f=null;return}let t=e.target,n=t.closest&&t.closest("[data-pin]"),r=X1(e);if(n){let i=n.getAttribute("data-pin");if(_&&_!==i){Ht(_,i),_=null,c0();return}if(_===i){_=null,c0();return}f={kind:"wire",from:i,moved:!1,pid:e.pointerId},K0=L("path",{class:"wire",stroke:z1,"stroke-dasharray":"5 4"},N.over),R.setPointerCapture(e.pointerId);return}let F=t.closest&&t.closest("[data-wire]");if(F){_=null,Fe(F.getAttribute("data-wire")),c0();return}let s=t.closest&&t.closest("[data-part]");if(s){let i=s.getAttribute("data-part"),o=Z(i);_=null;let E=t.getAttribute&&t.getAttribute("data-act");if(E==="press"){o.state.pressed=!0,d.touch(),E0(),f={kind:"press",p:o,pid:e.pointerId},R.setPointerCapture(e.pointerId),l1(i);return}if(E==="toggle"){o.props.on=!o.props.on,d.touch(),l1(i),J(),M();return}if(E==="turn"){f={kind:"turn",p:o,y0:e.clientY,x0:e.clientX,v0:+o.props.pos,pid:e.pointerId},R.setPointerCapture(e.pointerId),l1(i);return}l1(i),o.type!=="uno"&&(f={kind:"move",p:o,dx:r.x-o.x,dy:r.y-o.y,moved:!1,pid:e.pointerId},o.type==="bb"&&(f.carry=Z0(B.parts).filter(([,C])=>C.startsWith(o.id+".")).map(([C])=>Z(p0(C)[0])).filter((C,c,a)=>C&&a.indexOf(C)===c).map(C=>({q:C,x:C.x,y:C.y}))),R.setPointerCapture(e.pointerId));return}_=null,m=null,T0(),u0(),c0(),j0(),f={kind:"pan",x:e.clientX,y:e.clientY,view:{...S},pid:e.pointerId},R.setPointerCapture(e.pointerId)});R.addEventListener("pointermove",e=>{if(i0.has(e.pointerId)&&i0.set(e.pointerId,{x:e.clientX,y:e.clientY}),H&&i0.size===2){let[n,r]=[...i0.values()],F=Math.hypot(n.x-r.x,n.y-r.y),s=H.d/(F||1),i=H.view.x+H.view.w/2,o=H.view.y+H.view.h/2;S={x:i-H.view.w*s/2,y:o-H.view.h*s/2,w:H.view.w*s,h:H.view.h*s},z0();return}if(!f)return;let t=X1(e);if(f.kind==="wire"){f.moved=!0;let n=Z(p0(f.from)[0]),r=e0(n,p0(f.from)[1]);K0.setAttribute("d",`M${r[0]} ${r[1]} L${t.x} ${t.y}`)}else if(f.kind==="move"){let[n,r]=ie(f.p,Math.round((t.x-f.dx)/10)*10,Math.round((t.y-f.dy)/10)*10);if(n!==f.p.x||r!==f.p.y){let F=n-f.p.x,s=r-f.p.y;if(f.moved=!0,f.p.x=n,f.p.y=r,K.get(f.p.id).setAttribute("transform",`translate(${n} ${r}) rotate(${f.p.rot||0})`),f.carry)for(let i of f.carry)i.q.x+=F,i.q.y+=s,K.get(i.q.id).setAttribute("transform",`translate(${i.q.x} ${i.q.y}) rotate(${i.q.rot||0})`);u0(),c0(),T0()}}else if(f.kind==="turn"){let n=(e.clientX-f.x0-(e.clientY-f.y0))/160;Nt(f.p,f.v0+n);let r=h("props").querySelector("input[type=range]");r&&(r.value=f.p.props.pos),E0()}else if(f.kind==="pan"){let n=R.getBoundingClientRect();S.x=f.view.x-(e.clientX-f.x)*f.view.w/n.width,S.y=f.view.y-(e.clientY-f.y)*f.view.h/n.height,z0()}});function Gt(e){if(i0.delete(e.pointerId),i0.size<2&&(H=null),!f)return;let t=f;if(f=null,t.kind==="wire"){K0&&(K0.remove(),K0=null);let n=document.elementFromPoint(e.clientX,e.clientY),r=n&&n.closest&&n.closest("[data-pin]");r&&r.getAttribute("data-pin")!==t.from?Ht(t.from,r.getAttribute("data-pin")):t.moved||(_=t.from,c0())}else t.kind==="press"?(t.p.state.pressed=!1,d.touch(),E0()):t.kind==="move"&&t.moved&&(Q(),M())}R.addEventListener("pointerup",Gt);R.addEventListener("pointercancel",Gt);R.addEventListener("wheel",e=>{e.preventDefault();let t=X1(e),n=e.deltaY>0?1.12:1/1.12;S={x:t.x-(t.x-S.x)*n,y:t.y-(t.y-S.y)*n,w:S.w*n,h:S.h*n},z0()},{passive:!1});var qt=e=>{let t=S.x+S.w/2,n=S.y+S.h/2;S={x:t-S.w*e/2,y:n-S.h*e/2,w:S.w*e,h:S.h*e},z0()};h("zin").onclick=()=>qt(1/1.25);h("zout").onclick=()=>qt(1.25);h("zfit").onclick=D1;document.addEventListener("keydown",e=>{let t=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault(),A1();return}if(!t&&(e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==="z"||e.key==="Z"||e.key==="y")){e.preventDefault(),e.shiftKey||e.key==="y"?Jt():Yt();return}t||(e.key==="Delete"||e.key==="Backspace"?(H1(),e.preventDefault()):e.key==="r"||e.key==="R"?Vt():e.key==="Escape"&&(_=null,m=null,c0(),T0(),u0(),j0()))});function o0(e,t=""){let n=h("status");n.textContent=e,n.className=t}function Kt(e){let t=e&&e.line;h("errors").textContent=(t?`Line ${t}: `:"")+(e&&e.message?e.message:String(e)),X0(t),o0("Error","err")}function j1(){h("errors").textContent="",X0()}function A1(){j1();let e=h("engine").value;try{if(e==="avr"&&!B.hex)throw new Error("No .hex loaded. Load an example, or import a compiled .hex (see the README).");Q(),Y="",h("serialOut").textContent="",d.start({engine:e,code:B.code,hex:B.hex}),B.engine=e,o0(e==="avr"?"Running (ATmega328P @ 16 MHz)":"Running (interpreted sketch)","run"),G1=performance.now(),W&&W.state==="suspended"&&W.resume()}catch(t){d.stop(),Kt(t)}document.documentElement.clientWidth<=900&&!h("circuit").classList.contains("on")&&Q1("circuit")}function f1(){d.stop(),o0("Stopped"),G&&(G.stop(),G=null),d.board.reset(),d.touch(),E0()}function ae(){f1(),d.lcds=new Map,d.neos=new Map,Y="",h("serialOut").textContent="";for(let e of B.parts)e.state={};Q(),j1(),E0()}h("speed").onchange=()=>{d.speed=+h("speed").value};h("shareBtn").onclick=async()=>{let e=location.origin+location.pathname+"#p="+await It(B),t=B.hex?"The compiled .hex is not part of the link: it opens in Sketch mode (an unmodified example keeps its hex).":"Opens in Sketch mode.";R0(`<h3>Share link</h3><p class="muted">The project is stored inside the link itself. Nothing is uploaded. ${t}</p>${e.length>vt?'<p class="muted">This link is very long and may not work everywhere. Use Export instead.</p>':""}<div class="row"><input id="shareUrl" style="flex:1" readonly><button id="shareCopy">Copy</button></div>`,n=>{let r=n.querySelector("#shareUrl");r.value=e,n.querySelector("#shareCopy").onclick=async()=>{r.select();try{await navigator.clipboard.writeText(e),n.querySelector("#shareCopy").textContent="Copied"}catch{document.execCommand&&document.execCommand("copy"),n.querySelector("#shareCopy").textContent="Copied"}}})};h("run").onclick=A1;h("stop").onclick=f1;h("reset").onclick=ae;h("engine").addEventListener("change",()=>{B.engine=h("engine").value,d.running&&A1(),Z1()});var G1=performance.now(),Ut=0;async function zt(e){let t=Math.min(e-G1,100);if(G1=e,d.running){try{await d.tick(t)}catch(n){d.stop(),Kt(n)}!d.running&&d.error?(o0("Runtime error","err"),Lt("")):d.running||o0("Sketch stopped"),d.running&&e-Ut>500&&(Ut=e,o0(`${B.engine==="avr"?"AVR":"Sketch"} running, ${(d.time/1e3).toFixed(1)} s`,"run"))}(d.running||d.board.dirty)&&E0(),requestAnimationFrame(zt)}var l0=[],w0=[],f0="",Xt=()=>JSON.stringify({parts:B.parts.map(e=>({id:e.id,type:e.type,x:e.x,y:e.y,rot:e.rot||0,props:e.props})),wires:B.wires.map(e=>({id:e.id,a:e.a,b:e.b,color:e.color}))});function Y1(){h("undo").disabled=!l0.length,h("redo").disabled=!w0.length}function Ce(){l0=[],w0=[],f0=Xt(),Y1()}function J1(){let e=Xt();e!==f0&&(l0.push(f0),l0.length>100&&l0.shift(),f0=e,w0=[],Y1())}function jt(e){let t=JSON.parse(e);B.parts=t.parts.map(n=>({...n,props:{...I[n.type].defaults,...n.props},state:{}})),B.wires=t.wires.map(n=>({...n})),m=null,_=null,Q(),J(),f0=e,Y1(),Zt()}function Yt(){clearTimeout(d1),J1(),l0.length&&(w0.push(f0),jt(l0.pop()))}function Jt(){clearTimeout(d1),J1(),w0.length&&(l0.push(f0),jt(w0.pop()))}h("undo").onclick=Yt;h("redo").onclick=Jt;var d1=null;function Z1(){clearTimeout(d1),d1=setTimeout(q1,400)}var M=Z1;function p1(){return{app:"tinkerbench",version:1,name:B.name,code:B.code,hex:B.hex,engine:h("engine").value,exampleId:B.exampleId,parts:B.parts.map(e=>({id:e.id,type:e.type,x:e.x,y:e.y,rot:e.rot||0,props:e.props})),wires:B.wires.map(e=>({id:e.id,a:e.a,b:e.b,color:e.color}))}}function Zt(){try{localStorage.setItem("tinkerbench:autosave",JSON.stringify(p1()))}catch{}}function q1(){J1();try{localStorage.setItem("tinkerbench:autosave",JSON.stringify(p1()))}catch{}}function ce(e){if(!e||typeof e!="object"||!Array.isArray(e.parts)||!Array.isArray(e.wires))throw new Error("Not a Tinkerbench project file.");for(let n of e.parts)if(!I[n.type])throw new Error("Unknown part type: "+n.type);let t=new Set(e.parts.map(n=>n.id));e.wires=e.wires.filter(n=>t.has(p0(n.a)[0])&&t.has(p0(n.b)[0])),e.parts.some(n=>n.type==="uno")||e.parts.unshift(K1()),e.hex&&o1(e.hex)}function S0(e){ce(e),f1(),B={name:e.name||"Untitled",code:e.code||"",hex:e.hex||null,engine:e.engine||"sketch",exampleId:e.exampleId||null,parts:e.parts.map(t=>({...t,rot:t.rot||0,props:{...I[t.type].defaults,...t.props||{}},state:{}})),wires:e.wires.map((t,n)=>({id:t.id||"w"+(n+1),a:t.a,b:t.b,color:t.color||"#2e86de"}))},m=null,_=null,h("src").value=B.code,h("engine").value=B.hex&&B.engine==="avr"?"avr":"sketch",Y="",h("serialOut").textContent="",j1(),B1(),Q(),J(),D1(),Zt(),Ce()}function Qt(e){let t=H0.find(n=>n.id===e);t&&S0({name:t.title,code:t.code,hex:t.hex,engine:"sketch",exampleId:t.id,parts:h1(t.circuit.parts),wires:h1(t.circuit.wires)})}var q0=h("examples");q0.innerHTML='<option value="">Examples...</option>'+H0.map(e=>`<option value="${e.id}">${e.title}</option>`).join("");q0.onchange=()=>{q0.value&&Qt(q0.value),q0.value=""};function $t(e,t,n="application/json"){let r=document.createElement("a");r.href=URL.createObjectURL(new Blob([t],{type:n})),r.download=e,document.body.appendChild(r),r.click(),r.remove(),setTimeout(()=>URL.revokeObjectURL(r.href),2e3)}var Ot=()=>(B.name||"project").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"project";function R0(e,t){h("dlgBody").innerHTML=e,t&&t(h("dlgBody")),h("dlg").open||h("dlg").showModal()}h("newBtn").onclick=()=>S0({name:"Untitled",code:`void setup() {
+:00000001FF`}];var s8=new Set("void int long short byte bool boolean char float double String unsigned signed uint8_t uint16_t uint32_t int8_t int16_t int32_t size_t Servo LiquidCrystal word const static volatile".split(" ")),i8=new Set("if else for while do switch case default break continue return true false HIGH LOW INPUT OUTPUT INPUT_PULLUP LED_BUILTIN NULL".split(" ")),C8=new Set("pinMode digitalWrite digitalRead analogRead analogWrite delay delayMicroseconds millis micros tone noTone map constrain min max abs random randomSeed sqrt pow sin cos tan Serial setup loop attach detach write writeMicroseconds begin print println clear setCursor display createChar".split(" ")),f1=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");function L9(t){let F=/(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(^[ \t]*#[^\n]*)|(\b(?:0[xXbB][0-9a-fA-F]+|\d+\.?\d*(?:[eE][+-]?\d+)?[uUlLfF]*)\b)|([A-Za-z_]\w*)/gm,n="",e=0,r;for(;r=F.exec(t);){n+=f1(t.slice(e,r.index));let E=r[0],s=null;r[1]?s="c":r[2]?s="s":r[3]?s="p":r[4]?s="n":s8.has(E)?s="t":i8.has(E)?s="k":C8.has(E)&&(s="f"),n+=s?`<span class="tk-${s}">${f1(E)}</span>`:f1(E),e=r.index+E.length,E.length===0&&F.lastIndex++}return n+f1(t.slice(e))}var Q1={enc:t=>{let F="";for(let n of t)F+=String.fromCharCode(n);return btoa(F).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")},dec:t=>{let F=atob(t.replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(F,n=>n.charCodeAt(0))}};async function N9(t,F){let n=F.writable.getWriter();return n.write(t).catch(()=>{}),n.close().catch(()=>{}),new Uint8Array(await new Response(F.readable).arrayBuffer())}var W9=6e4;function o8(t){return{n:t.name,c:t.code,e:t.exampleId||void 0,p:t.parts.map(F=>[F.id,F.type,F.x,F.y,F.rot||0,F.props||{}]),w:t.wires.map(F=>[F.a,F.b,F.color])}}function a8(t){if(!t||!Array.isArray(t.p)||!Array.isArray(t.w)||typeof t.c!="string")throw new Error("This share link is not a Tinkerbench project.");return{name:String(t.n||"Shared project"),code:t.c,exampleId:t.e||null,engine:"sketch",parts:t.p.map(([F,n,e,r,E,s])=>({id:F,type:n,x:e,y:r,rot:E,props:s})),wires:t.w.map(([F,n,e],r)=>({id:"w"+(r+1),a:F,b:n,color:e}))}}async function V9(t){let F=new TextEncoder().encode(JSON.stringify(o8(t)));return typeof CompressionStream=="undefined"?"r."+Q1.enc(F):"z."+Q1.enc(await N9(F,new CompressionStream("deflate-raw")))}async function H9(t){let[F,n]=[t.slice(0,2),t.slice(2)],e;try{if(e=Q1.dec(n),F==="z.")e=await N9(e,new DecompressionStream("deflate-raw"));else if(F!=="r.")throw new Error("bad kind");return a8(JSON.parse(new TextDecoder().decode(e)))}catch(r){throw/not a Tinkerbench/.test(r.message)?r:new Error("This share link is damaged or cut off.")}}var A=t=>document.getElementById(t),B8="http://www.w3.org/2000/svg",d=new d1,n9=()=>({id:"uno",type:"uno",x:300,y:260,rot:0,props:{}}),l={name:"Untitled",code:"",hex:null,engine:"sketch",exampleId:null,parts:[n9()],wires:[]},m=null,N=null,S={x:120,y:0,w:700,h:560},D8=["#e74c3c","#f39c12","#f1c40f","#27ae60","#2e86de","#8e44ad","#ecf0f1","#222222"],r9="#2e86de";var p1=t=>JSON.parse(JSON.stringify(t)),j9=t=>{let F=1;for(;l.parts.some(n=>n.id===t+F);)F++;return t+F},n0=t=>l.parts.find(F=>F.id===t);function Q(){l.parts.forEach(t=>{t.state=t.state||{}}),d.setCircuit(l.parts,l.wires)}var t0="";function X9(t){t0+=t.replace(/\r/g,""),t0.length>3e4&&(t0=t0.slice(-2e4));let F=A("serialOut"),n=F.scrollTop+F.clientHeight>=F.scrollHeight-8;F.textContent=t0,n&&(F.scrollTop=F.scrollHeight),A8()}function A8(){let t=document.querySelector("[data-tab=serial]");t&&!A("serial").classList.contains("on")&&t0&&(t.textContent="Serial \u2022")}d.onSerial=X9;function Q0(t){let F=A("src").value.split(`
+`).length,n="";for(let e=1;e<=F;e++)n+=e===t?`<span class="eline">${e}</span>
+`:e+`
+`;A("gutter").innerHTML=n,A("gutter").scrollTop=A("src").scrollTop,A("hl").innerHTML=L9(A("src").value)+`
+`,A("hl").scrollTop=A("src").scrollTop,A("hl").scrollLeft=A("src").scrollLeft}A("src").addEventListener("input",()=>{l.code=A("src").value,Q0(),C9(),u1()});A("src").addEventListener("scroll",()=>{A("gutter").scrollTop=A("src").scrollTop,A("hl").scrollTop=A("src").scrollTop,A("hl").scrollLeft=A("src").scrollLeft});A("src").addEventListener("keydown",t=>{if(t.key==="Tab"){t.preventDefault();let F=t.target,n=F.selectionStart;F.value=F.value.slice(0,n)+"  "+F.value.slice(F.selectionEnd),F.selectionStart=F.selectionEnd=n+2,F.dispatchEvent(new Event("input"))}if(t.key==="Enter"){let F=t.target,n=F.selectionStart,e=F.value.slice(0,n).split(`
+`).pop(),r=/^\s*/.exec(e)[0]+(/\{\s*$/.test(e)?"  ":"");t.preventDefault(),F.value=F.value.slice(0,n)+`
+`+r+F.value.slice(F.selectionEnd),F.selectionStart=F.selectionEnd=n+1+r.length,F.dispatchEvent(new Event("input"))}});function u1(){let t=q0.find(n=>n.id===l.exampleId),F=t&&t.code!==l.code;A("hexLabel").textContent=l.hex?F?"hex loaded (does not match edited code)":"hex loaded":"no hex",A("engine").querySelector("[value=avr]").disabled=!l.hex}var P=A("svg"),H={},j=new Map;function Y0(){P.setAttribute("viewBox",`${S.x} ${S.y} ${S.w} ${S.h}`)}function J0(){let t=1e9,F=1e9,n=-1e9,e=-1e9;for(let C of l.parts){let o=C.type==="bb",B=C.type==="nano",a=_(C),D=C.type==="uno"?270:B?250:o?400:C.type==="lcd1602"?230:130,c=C.type==="uno"?180:B?80:o?230:60,p=a?0:o?-200:-D/2-10,T=a?0:o?-100:-50;t=Math.min(t,C.x+p-10),F=Math.min(F,C.y+T-10),n=Math.max(n,C.x+p+D+30),e=Math.max(e,C.y+T+c+80)}let r=P.getBoundingClientRect(),E=(r.width||700)/(r.height||500),s=n-t,i=e-F;s/i<E?s=i*E:i=s/E,S={x:(t+n)/2-s/2,y:(F+e)/2-i/2,w:s,h:i},Y0()}function J1(t,F){let n=k[t.type].pins.find(E=>E.n===F),e;_(t)?e=n.side==="top"?[0,-1]:[0,1]:t.type==="sr595"?e=[0,n.y<12?-1:1]:t.type==="vcc"?e=[0,-1]:t.type==="bb"?e=[0,n.y<12?-1:1]:Math.abs(n.y)<12?e=[Math.sign(n.x)||1,0]:e=[0,Math.sign(n.y)||1];let r=((t.rot||0)%360+360)%360;for(let E=0;E<r/90;E++)e=[-e[1],e[0]];return e}function l8(t){let[F,n]=t.a.split(".",2).length?u0(t.a):[],[e,r]=u0(t.b),E=n0(F),s=n0(e);if(!E||!s)return"";let i=r0(E,n),C=r0(s,r);if(!i||!C)return"";let o=J1(E,n),B=J1(s,r),a=Math.max(30,Math.min(80,Math.hypot(i[0]-C[0],i[1]-C[1])/2));return`M${i[0]} ${i[1]} C${i[0]+o[0]*a} ${i[1]+o[1]*a} ${C[0]+B[0]*a} ${C[1]+B[1]*a} ${C[0]} ${C[1]}`}function u0(t){let F=t.indexOf(".");return[t.slice(0,F),t.slice(F+1)]}function W(t,F={},n){let e=document.createElementNS(B8,t);for(let r in F)e.setAttribute(r,F[r]);return n&&n.appendChild(e),e}function X(){P.innerHTML="",H={hits:W("g",{},P),parts:W("g",{},P),wires:W("g",{},P),pins:W("g",{},P),over:W("g",{},P)},j=new Map;for(let t of Y9()){let F=W("g",{"data-part":t.id,transform:`translate(${t.x} ${t.y}) rotate(${_(t)?0:t.rot||0})`},H.parts);F.innerHTML=S0(t),j.set(t.id,F)}x0(),D0(),k0(),v0(),Y()}function x0(){H.wires.innerHTML="",H.hits.innerHTML="";for(let t of l.wires){let F=l8(t);if(!F)continue;W("path",{d:F,class:"wire"+(m&&m.kind==="wire"&&m.id===t.id?" sel":""),stroke:t.color||"#2e86de"},H.wires);let n=W("g",{"data-wire":t.id},H.hits);W("path",{d:F,class:"wirehit"},n)}}var Y9=()=>[...l.parts.filter(t=>t.type==="bb"),...l.parts.filter(t=>t.type!=="bb")];function D0(){H.pins.innerHTML="";for(let t of Y9()){let F=t.type==="bb";for(let n of k[t.type].pins){let[e,r]=r0(t,n.n),E=t.id+"."+n.n;if(W("circle",{cx:e,cy:r,r:F?2.5:4,class:"pin"+(N===E?" hot":"")+(F?" bbpin":""),"data-pin":E},H.pins),W("circle",{cx:e,cy:r,r:F?5:9,class:"pinhit","data-pin":E},H.pins),!F&&!_(t)&&n.label&&k[t.type].pins.length>1&&t.type!=="seg7"){let[i,C]=J1(t,n.n),o=W("text",{x:e+i*9,y:r+C*9+2,class:"pinlbl","font-size":6},H.pins);o.textContent=n.label,o.style.fill="#9fb0c0"}}}}function k0(){if(H.over.innerHTML="",m&&m.kind==="part"){let t=n0(m.id);if(!t)return;let F=j.get(t.id),n=F.getBBox();W("rect",{class:"sel-frame",x:n.x-4,y:n.y-4,width:n.width+8,height:n.height+8,transform:F.getAttribute("transform")},H.over).setAttribute("rx",4)}}var V=null,z=null,K0=!1;function Y(){(!d.circuit.result||d.board.dirty)&&d.solve();for(let t of l.parts){let F=j.get(t.id);if(!F)continue;let n=e=>F.querySelector(e);switch(t.type){case"led":{let e=d.ledLevel(t.id);n(".lg").setAttribute("opacity",(e*.9).toFixed(2)),n(".lb").setAttribute("opacity",(e*.6).toFixed(2));break}case"nano":case"uno":{let e=d.ledLevel("uno","L");n(".lg").setAttribute("opacity",(e*.9).toFixed(2)),n(".lb").setAttribute("opacity",(e*.7).toFixed(2));break}case"rgb":for(let e of"RGB"){let r=d.ledLevel(t.id,e);n(".lg"+e).setAttribute("opacity",(r*.8).toFixed(2)),n(".lb"+e).setAttribute("opacity",r.toFixed(2))}break;case"seg7":for(let e of"abcdefg")n(".sg-"+e).setAttribute("fill",G9(d.ledLevel(t.id,e)));n(".sg-dp").setAttribute("fill",G9(d.ledLevel(t.id,"dp")));break;case"button":n(".bcap").setAttribute("r",t.state.pressed?8:10),n(".bcap").setAttribute("fill",t.state.pressed?"#a22":"#d33");break;case"servo":{let e=d.running?d.servoAngle(t.id+".PWM"):null;e!==null&&n(".horn").setAttribute("transform",`translate(-20 0) rotate(${e-180})`);break}case"lcd1602":{let e=d.lcds.get(t.id),r=e?e.text():["",""];["0","1"].forEach(E=>{let s=(r[+E]||"").padEnd(16," ").replace(/ /g,"\xA0"),i=n(".lcdr"+E);i.textContent!==s&&(i.textContent=s)});break}case"neo":{let e=d.neos.get(t.id),r=e&&d.powered(t,3)?e.pixels:[],E=Math.max(1,Math.min(16,+t.props.n||8));for(let s=0;s<E;s++){let i=r[s]||[0,0,0],C=Math.max(i[0],i[1],i[2]),o=C?255/C:0;n(".np"+s).setAttribute("fill",C?`rgb(${Math.round(Math.max(i[0],30+i[0]*.9))},${Math.round(Math.max(i[1],30+i[1]*.9))},${Math.round(Math.max(i[2],30+i[2]*.9))})`:"#222");let B=n(".ng"+s);B.setAttribute("fill",`rgb(${Math.round(i[0]*o)},${Math.round(i[1]*o)},${Math.round(i[2]*o)})`),B.setAttribute("opacity",(C/255*.8).toFixed(2))}break}case"keypad":for(let e of F.querySelectorAll("[data-key]"))e.setAttribute("opacity",t.state.keys&&t.state.keys[e.getAttribute("data-key")]?.55:1);break;case"stepper":{let e=d.steppers.get(t.id),r=n(".rotor");r&&r.setAttribute("transform",`rotate(${e?e.dec.degrees%360:0})`);let E=n(".stdeg");E&&(E.textContent=e?Math.round(e.dec.degrees)+" deg":"");break}case"sr595":{let e=t.state||{},r=n(".srq");r&&(r.textContent="Q "+(e.q||0).toString(2).padStart(8,"0"));break}case"oled":c8(t,n(".oimg"));break;case"buzzer":{let e=d.running?d.freqOn(t.id+".1"):0;n(".bw").setAttribute("opacity",e>20?.9:0),t.state.freq=e;break}}}h8()}var x1=document.createElement("canvas");x1.width=128;x1.height=64;function c8(t,F){let n=d.oleds.get(t.id);if(!F)return;let e=n&&d.oledWired(n.part)?n.dev.version+":"+n.dev.on:"off";if(F._ver===e)return;F._ver=e;let r=x1.getContext("2d"),E=r.createImageData(128,64),s=n&&e!=="off"?n.dev.pixels():null;for(let i=0;i<8192;i++){let C=s&&s[i];E.data[i*4]=C?190:4,E.data[i*4+1]=C?225:6,E.data[i*4+2]=C?255:10,E.data[i*4+3]=255}r.putImageData(E,0,0),F.setAttribute("href",x1.toDataURL())}var G9=t=>t<.02?"#3a1717":`rgb(${Math.round(58+197*t)},${Math.round(23+40*t)},${Math.round(23+40*t)})`;function h8(){let t=0;if(K0&&d.running)for(let F of l.parts)F.type==="buzzer"&&F.state.freq>t&&(t=F.state.freq);if(V)if(t>20&&t<2e4){if(!z){z=V.createOscillator();let F=V.createGain();F.gain.value=.04,z.type="square",z.connect(F),F.connect(V.destination),z.start()}z.frequency.value=t}else z&&(z.stop(),z=null)}A("sound").addEventListener("click",()=>{if(K0=!K0,K0&&!V)try{V=new(window.AudioContext||window.webkitAudioContext)}catch{V=null}V&&V.state==="suspended"&&V.resume(),A("sound").innerHTML=K0?"&#128266; Sound on":"&#128263; Sound off"});function v0(){let t=A("props");t.innerHTML="";let F=r=>{let E=document.createElement("span");return E.innerHTML=r,t.appendChild(E),E};if(!m){t.innerHTML='<span class="muted">Select a part or wire to edit it. Tap a part button above to add one.</span>';return}if(m.kind==="wire"){let r=l.wires.find(s=>s.id===m.id);if(!r)return;F("<b>Wire</b>"),D8.forEach(s=>{let i=document.createElement("button");i.className="swatch"+(r.color===s?" on":""),i.style.background=s,i.title=s,i.onclick=()=>{r.color=s,r9=s,U(),X()},t.appendChild(i)});let E=document.createElement("button");E.textContent="Delete",E.onclick=Z1,t.appendChild(E);return}let n=n0(m.id);if(!n)return;F(`<b>${k[n.type].name}</b> <span class="muted">${n.id}</span>`);let e=(r,E)=>{let s=F(r),i=s.querySelector("input,select");return i&&i.addEventListener("input",()=>E(i)),s};if(n.type==="led"&&k.led.colors.forEach(r=>{let E=document.createElement("button");E.className="swatch"+(n.props.color===r?" on":""),E.style.background=Y1(r),E.title=r,E.onclick=()=>{n.props.color=r,U(),X()},t.appendChild(E)}),n.type==="resistor"&&e(`<label>Ohms <input type="number" min="1" step="1" value="${n.props.ohms}"></label>`,r=>{n.props.ohms=Math.max(1,+r.value||1),d.touch(),U();let E=j.get(n.id);E.innerHTML=S0(n),Y()}),n.type==="pot"&&e(`<label>Position <input type="range" min="0" max="1" step="0.005" value="${n.props.pos}"></label>`,r=>{Q9(n,+r.value)}),n.type==="ldr"){let r=F(`<label>Light <input type="range" min="0" max="1" step="0.01" value="${((Math.log10(+n.props.lux||1)+1)/4).toFixed(2)}"></label> <span class="muted lux">${n.props.lux} lux</span>`);r.querySelector("input").addEventListener("input",E=>{n.props.lux=Math.round(Math.pow(10,+E.target.value*4-1)*10)/10,r.querySelector(".lux").textContent=n.props.lux+" lux",d.touch(),U()})}if(n.type==="hcsr04"){let r=F(`<label>Distance <input type="range" min="2" max="450" step="1" value="${n.props.cm}"></label> <span class="muted cmv">${+n.props.cm>400?"out of range":n.props.cm+" cm"}</span>`);r.querySelector("input").addEventListener("input",E=>{n.props.cm=+E.target.value,r.querySelector(".cmv").textContent=n.props.cm>400?"out of range":n.props.cm+" cm",U()}),r.querySelector("input").addEventListener("change",()=>{let E=j.get(n.id);E&&(E.innerHTML=S0(n))})}if(n.type==="dht22"||n.type==="dht11"){let r=n.type==="dht11",E=F(`<label>Temp <input type="range" min="${r?0:-40}" max="${r?50:80}" step="${r?1:.5}" value="${n.props.temp}"></label> <span class="muted tv">${n.props.temp} &deg;C</span> <label>Humidity <input type="range" min="0" max="100" step="1" value="${n.props.hum}"></label> <span class="muted hv">${n.props.hum} %</span>`),[s,i]=E.querySelectorAll("input"),C=()=>{let o=j.get(n.id);o&&(o.innerHTML=S0(n))};s.addEventListener("input",()=>{n.props.temp=+s.value,E.querySelector(".tv").innerHTML=n.props.temp+" &deg;C",U()}),i.addEventListener("input",()=>{n.props.hum=+i.value,E.querySelector(".hv").textContent=n.props.hum+" %",U()}),s.addEventListener("change",C),i.addEventListener("change",C)}if(n.type==="neo"&&e(`<label>Pixels <input type="number" min="1" max="16" step="1" value="${n.props.n}"></label>`,r=>{n.props.n=Math.max(1,Math.min(16,Math.round(+r.value)||8)),U();let E=j.get(n.id);E.innerHTML=S0(n),Y()}),n.type==="bb"&&F('<span class="muted">Drop parts so their legs sit in the holes, they snap and connect by column. Wire to any hole. Columns connect a-e and f-j; the four rails run the full length.</span>'),n.type==="lcd1602"&&F('<span class="muted">Wire RS, E and D4 to D7 to Uno pins and use LiquidCrystal in the sketch.</span>'),n.type==="oled"&&e(`<label>I2C address <select><option value="60"${+n.props.addr==60?" selected":""}>0x3C</option><option value="61"${+n.props.addr==61?" selected":""}>0x3D</option></select></label> <span class="muted">SDA to A4, SCL to A5, VCC to 5V, GND to GND.</span>`,r=>{n.props.addr=+r.value,U()}),n.type==="keypad"&&F('<span class="muted">Click and hold a key. Rows R1-R4 and columns C1-C4. Scan it with INPUT_PULLUP on the rows and a LOW on one column at a time.</span>'),n.type==="stepper"&&F('<span class="muted">28BYJ-48: 4096 half steps per turn. Wire IN1 to IN4 to four pins, and VCC and GND for power. Library order is pins 8, 10, 9, 11 for IN1 to IN4.</span>'),n.type==="sr595"&&F('<span class="muted">Data on DS, shift on SHCP, latch on STCP. OE low enables the outputs. MR counts as low only when tied to GND or driven low. Q7S chains to a second chip.</span>'),n.type==="switch"&&e(`<label><input type="checkbox" ${n.props.on?"checked":""}> On</label>`,r=>{n.props.on=r.checked,d.touch(),X(),U()}),n.type==="button"&&F('<span class="muted">Click and hold the red cap in the circuit.</span>'),_(n))e(`<label>Board <select><option value="uno"${n.type==="uno"?" selected":""}>Arduino Uno</option><option value="nano"${n.type==="nano"?" selected":""}>Arduino Nano</option></select></label>`,r=>x8(r.value)),F('<span class="muted">The board cannot be moved or deleted. The orange L LED is wired to pin 13. Wires to pins the other board does not have are dropped when you switch.</span>');else{let r=document.createElement("button");r.textContent="Rotate",r.onclick=()=>J9(),t.appendChild(r);let E=document.createElement("button");E.textContent="Duplicate",E.onclick=f8,t.appendChild(E);let s=document.createElement("button");s.textContent="Delete",s.onclick=Z1,t.appendChild(s)}}function Q9(t,F){t.props.pos=Math.min(1,Math.max(0,F)),d.touch();let n=j.get(t.id);n&&n.querySelector(".pk").setAttribute("transform",`rotate(${-135+270*t.props.pos})`),U()}function z0(t){m=t?{kind:"part",id:t}:null,k0(),x0(),v0()}function d8(t){m={kind:"wire",id:t},k0(),x0(),v0()}function Z1(){if(m){if(m.kind==="wire")l.wires=l.wires.filter(t=>t.id!==m.id);else{let t=n0(m.id);if(!t||_(t))return;l.parts=l.parts.filter(F=>F!==t),l.wires=l.wires.filter(F=>!F.a.startsWith(t.id+".")&&!F.b.startsWith(t.id+"."))}m=null,Q(),X(),U()}}function J9(){let t=m&&m.kind==="part"&&n0(m.id);!t||_(t)||(t.rot=((t.rot||0)+90)%360,Q(),X(),U())}function f8(){let t=m&&m.kind==="part"&&n0(m.id);if(!t||_(t))return;let F=p1({...t,state:void 0});F.id=j9(t.type),F.x+=30,F.y+=30,F.state={},l.parts.push(F),m={kind:"part",id:F.id},Q(),X(),U()}function p8(t,F,n){if(t.type==="bb"||_(t))return[F,n];let e=l.parts.filter(i=>i.type==="bb");if(!e.length)return[F,n];let r=t.x,E=t.y;t.x=F,t.y=n;let s=null;for(let i of k[t.type].pins){let[C,o]=r0(t,i.n);for(let B of e)if(!(Math.abs(C-B.x)>230||Math.abs(o-B.y)>150))for(let a of k.bb.pins){let[D,c]=r0(B,a.n),p=Math.hypot(D-C,c-o);p<=10&&(!s||p<s.dd)&&(s={dd:p,dx:D-C,dy:c-o})}}return t.x=r,t.y=E,s?[F+s.dx,n+s.dy]:[F,n]}function u8(t){let F=S.x+S.w/2,n=S.y+S.h/2,e=l.parts.length,r={id:j9(t),type:t,x:Math.round((F+e%5*14-28)/10)*10,y:Math.round((n-120+e%4*14)/10)*10,rot:0,props:p1(k[t].defaults),state:{}};l.parts.push(r),m={kind:"part",id:r.id},Q(),X(),U()}function x8(t){let F=l.parts.find(e=>_(e));if(!F||F.type===t)return;F.type=t;let n=new Set(k[t].pins.map(e=>e.n));l.wires=l.wires.filter(e=>[e.a,e.b].every(r=>!r.startsWith("uno.")||n.has(r.slice(4)))),m={kind:"part",id:F.id},Q(),J0(),X(),v0(),U()}function Z9(t,F){if(t===F||l.wires.some(e=>e.a===t&&e.b===F||e.a===F&&e.b===t))return;let n=1;for(;l.wires.some(e=>e.id==="w"+n);)n++;l.wires.push({id:"w"+n,a:t,b:F,color:r9}),Q(),x0(),U()}var g8=[["led","LED"],["rgb","RGB LED"],["resistor","Resistor"],["button","Button"],["switch","Switch"],["pot","Potentiometer"],["buzzer","Buzzer"],["servo","Servo"],["seg7","7-segment"],["lcd1602","LCD 1602"],["ldr","Photoresistor"],["neo","NeoPixel strip"],["hcsr04","HC-SR04"],["dht22","DHT22"],["dht11","DHT11"],["oled","OLED SSD1306"],["sr595","74HC595"],["keypad","Keypad 4x4"],["stepper","Stepper"],["bb","Breadboard"],["gnd","GND"],["vcc","5V"]];for(let[t,F]of g8){let n=document.createElement("button");n.textContent="+ "+F,n.onclick=()=>u8(t),A("palette").appendChild(n)}function e9(t){let F=P.createSVGPoint();F.x=t.clientX,F.y=t.clientY;let n=P.getScreenCTM();return n?F.matrixTransform(n.inverse()):{x:0,y:0}}var f=null,X0=null,C0=new Map,q=null;P.addEventListener("pointerdown",t=>{if(C0.set(t.pointerId,{x:t.clientX,y:t.clientY}),C0.size===2){let[s,i]=[...C0.values()];q={d:Math.hypot(s.x-i.x,s.y-i.y),view:{...S}},f=null;return}let F=t.target,n=F.closest&&F.closest("[data-pin]"),e=e9(t);if(n){let s=n.getAttribute("data-pin");if(N&&N!==s){Z9(N,s),N=null,D0();return}if(N===s){N=null,D0();return}f={kind:"wire",from:s,moved:!1,pid:t.pointerId},X0=W("path",{class:"wire",stroke:r9,"stroke-dasharray":"5 4"},H.over),P.setPointerCapture(t.pointerId);return}let r=F.closest&&F.closest("[data-wire]");if(r){N=null,d8(r.getAttribute("data-wire")),D0();return}let E=F.closest&&F.closest("[data-part]");if(E){let s=E.getAttribute("data-part"),i=n0(s);N=null;let C=F.getAttribute&&F.getAttribute("data-act");if(C==="press"){i.state.pressed=!0,d.touch(),Y(),f={kind:"press",p:i,pid:t.pointerId},P.setPointerCapture(t.pointerId),z0(s);return}if(C==="key"){let o=F.getAttribute("data-key");i.state.keys=i.state.keys||{},i.state.keys[o]=!0,d.touch(),Y(),f={kind:"key",p:i,k:o,pid:t.pointerId},P.setPointerCapture(t.pointerId),z0(s);return}if(C==="toggle"){i.props.on=!i.props.on,d.touch(),z0(s),X(),U();return}if(C==="turn"){f={kind:"turn",p:i,y0:t.clientY,x0:t.clientX,v0:+i.props.pos,pid:t.pointerId},P.setPointerCapture(t.pointerId),z0(s);return}z0(s),_(i)||(f={kind:"move",p:i,dx:e.x-i.x,dy:e.y-i.y,moved:!1,pid:t.pointerId},i.type==="bb"&&(f.carry=t1(l.parts).filter(([,o])=>o.startsWith(i.id+".")).map(([o])=>n0(u0(o)[0])).filter((o,B,a)=>o&&a.indexOf(o)===B).map(o=>({q:o,x:o.x,y:o.y}))),P.setPointerCapture(t.pointerId));return}N=null,m=null,k0(),x0(),D0(),v0(),f={kind:"pan",x:t.clientX,y:t.clientY,view:{...S},pid:t.pointerId},P.setPointerCapture(t.pointerId)});P.addEventListener("pointermove",t=>{if(C0.has(t.pointerId)&&C0.set(t.pointerId,{x:t.clientX,y:t.clientY}),q&&C0.size===2){let[n,e]=[...C0.values()],r=Math.hypot(n.x-e.x,n.y-e.y),E=q.d/(r||1),s=q.view.x+q.view.w/2,i=q.view.y+q.view.h/2;S={x:s-q.view.w*E/2,y:i-q.view.h*E/2,w:q.view.w*E,h:q.view.h*E},Y0();return}if(!f)return;let F=e9(t);if(f.kind==="wire"){f.moved=!0;let n=n0(u0(f.from)[0]),e=r0(n,u0(f.from)[1]);X0.setAttribute("d",`M${e[0]} ${e[1]} L${F.x} ${F.y}`)}else if(f.kind==="move"){let[n,e]=p8(f.p,Math.round((F.x-f.dx)/10)*10,Math.round((F.y-f.dy)/10)*10);if(n!==f.p.x||e!==f.p.y){let r=n-f.p.x,E=e-f.p.y;if(f.moved=!0,f.p.x=n,f.p.y=e,j.get(f.p.id).setAttribute("transform",`translate(${n} ${e}) rotate(${f.p.rot||0})`),f.carry)for(let s of f.carry)s.q.x+=r,s.q.y+=E,j.get(s.q.id).setAttribute("transform",`translate(${s.q.x} ${s.q.y}) rotate(${s.q.rot||0})`);x0(),D0(),k0()}}else if(f.kind==="turn"){let n=(t.clientX-f.x0-(t.clientY-f.y0))/160;Q9(f.p,f.v0+n);let e=A("props").querySelector("input[type=range]");e&&(e.value=f.p.props.pos),Y()}else if(f.kind==="pan"){let n=P.getBoundingClientRect();S.x=f.view.x-(t.clientX-f.x)*f.view.w/n.width,S.y=f.view.y-(t.clientY-f.y)*f.view.h/n.height,Y0()}});function FF(t){if(C0.delete(t.pointerId),C0.size<2&&(q=null),!f)return;let F=f;if(f=null,F.kind==="wire"){X0&&(X0.remove(),X0=null);let n=document.elementFromPoint(t.clientX,t.clientY),e=n&&n.closest&&n.closest("[data-pin]");e&&e.getAttribute("data-pin")!==F.from?Z9(F.from,e.getAttribute("data-pin")):F.moved||(N=F.from,D0())}else F.kind==="press"?(F.p.state.pressed=!1,d.touch(),Y()):F.kind==="key"?(F.p.state.keys&&delete F.p.state.keys[F.k],d.touch(),Y()):F.kind==="move"&&F.moved&&(Q(),U())}P.addEventListener("pointerup",FF);P.addEventListener("pointercancel",FF);P.addEventListener("wheel",t=>{t.preventDefault();let F=e9(t),n=t.deltaY>0?1.12:1/1.12;S={x:F.x-(F.x-S.x)*n,y:F.y-(F.y-S.y)*n,w:S.w*n,h:S.h*n},Y0()},{passive:!1});var tF=t=>{let F=S.x+S.w/2,n=S.y+S.h/2;S={x:F-S.w*t/2,y:n-S.h*t/2,w:S.w*t,h:S.h*t},Y0()};A("zin").onclick=()=>tF(1/1.25);A("zout").onclick=()=>tF(1.25);A("zfit").onclick=J0;document.addEventListener("keydown",t=>{let F=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);if(t.key==="Enter"&&(t.ctrlKey||t.metaKey)){t.preventDefault(),y1();return}if(!F&&(t.ctrlKey||t.metaKey)&&!t.altKey&&(t.key==="z"||t.key==="Z"||t.key==="y")){t.preventDefault(),t.shiftKey||t.key==="y"?iF():sF();return}F||(t.key==="Delete"||t.key==="Backspace"?(Z1(),t.preventDefault()):t.key==="r"||t.key==="R"?J9():t.key==="Escape"&&(N=null,m=null,D0(),k0(),x0(),v0()))});function o0(t,F=""){let n=A("status");n.textContent=t,n.className=F}function nF(t){let F=t&&t.line;A("errors").textContent=(F?`Line ${F}: `:"")+(t&&t.message?t.message:String(t)),Q0(F),o0("Error","err")}function E9(){A("errors").textContent="",Q0()}function y1(){E9();let t=A("engine").value;try{if(t==="avr"&&!l.hex)throw new Error("No .hex loaded. Load an example, or import a compiled .hex (see the README).");Q(),t0="",A("serialOut").textContent="",d.start({engine:t,code:l.code,hex:l.hex}),l.engine=t,o0(t==="avr"?"Running (ATmega328P @ 16 MHz)":"Running (interpreted sketch)","run"),F9=performance.now(),V&&V.state==="suspended"&&V.resume()}catch(F){d.stop(),nF(F)}document.documentElement.clientWidth<=900&&!A("circuit").classList.contains("on")&&o9("circuit")}function m1(){d.stop(),o0("Stopped"),z&&(z.stop(),z=null),d.board.reset(),d.touch(),Y()}function y8(){m1(),d.lcds=new Map,d.neos=new Map,t0="",A("serialOut").textContent="";for(let t of l.parts)t.state={};Q(),E9(),Y()}A("speed").onchange=()=>{d.speed=+A("speed").value};A("shareBtn").onclick=async()=>{let t=location.origin+location.pathname+"#p="+await V9(l),F=l.hex?"The compiled .hex is not part of the link: it opens in Sketch mode (an unmodified example keeps its hex).":"Opens in Sketch mode.";I0(`<h3>Share link</h3><p class="muted">The project is stored inside the link itself. Nothing is uploaded. ${F}</p>${t.length>W9?'<p class="muted">This link is very long and may not work everywhere. Use Export instead.</p>':""}<div class="row"><input id="shareUrl" style="flex:1" readonly><button id="shareCopy">Copy</button></div>`,n=>{let e=n.querySelector("#shareUrl");e.value=t,n.querySelector("#shareCopy").onclick=async()=>{e.select();try{await navigator.clipboard.writeText(t),n.querySelector("#shareCopy").textContent="Copied"}catch{document.execCommand&&document.execCommand("copy"),n.querySelector("#shareCopy").textContent="Copied"}}})};A("run").onclick=y1;A("stop").onclick=m1;A("reset").onclick=y8;A("engine").addEventListener("change",()=>{l.engine=A("engine").value,d.running&&y1(),C9()});var F9=performance.now(),q9=0;async function rF(t){let F=Math.min(t-F9,100);if(F9=t,d.running){try{await d.tick(F)}catch(n){d.stop(),nF(n)}!d.running&&d.error?(o0("Runtime error","err"),X9("")):d.running||o0("Sketch stopped"),d.running&&t-q9>500&&(q9=t,o0(`${l.engine==="avr"?"AVR":"Sketch"} running, ${(d.time/1e3).toFixed(1)} s`,"run"))}(d.running||d.board.dirty)&&Y(),requestAnimationFrame(rF)}var A0=[],T0=[],p0="",eF=()=>JSON.stringify({parts:l.parts.map(t=>({id:t.id,type:t.type,x:t.x,y:t.y,rot:t.rot||0,props:t.props})),wires:l.wires.map(t=>({id:t.id,a:t.a,b:t.b,color:t.color}))});function s9(){A("undo").disabled=!A0.length,A("redo").disabled=!T0.length}function m8(){A0=[],T0=[],p0=eF(),s9()}function i9(){let t=eF();t!==p0&&(A0.push(p0),A0.length>100&&A0.shift(),p0=t,T0=[],s9())}function EF(t){let F=JSON.parse(t);l.parts=F.parts.map(n=>({...n,props:{...k[n.type].defaults,...n.props},state:{}})),l.wires=F.wires.map(n=>({...n})),m=null,N=null,Q(),X(),p0=t,s9(),CF()}function sF(){clearTimeout(g1),i9(),A0.length&&(T0.push(p0),EF(A0.pop()))}function iF(){clearTimeout(g1),i9(),T0.length&&(A0.push(p0),EF(T0.pop()))}A("undo").onclick=sF;A("redo").onclick=iF;var g1=null;function C9(){clearTimeout(g1),g1=setTimeout(t9,400)}var U=C9;function b1(){return{app:"tinkerbench",version:1,name:l.name,code:l.code,hex:l.hex,engine:A("engine").value,exampleId:l.exampleId,parts:l.parts.map(t=>({id:t.id,type:t.type,x:t.x,y:t.y,rot:t.rot||0,props:t.props})),wires:l.wires.map(t=>({id:t.id,a:t.a,b:t.b,color:t.color}))}}function CF(){try{localStorage.setItem("tinkerbench:autosave",JSON.stringify(b1()))}catch{}}function t9(){i9();try{localStorage.setItem("tinkerbench:autosave",JSON.stringify(b1()))}catch{}}function b8(t){if(!t||typeof t!="object"||!Array.isArray(t.parts)||!Array.isArray(t.wires))throw new Error("Not a Tinkerbench project file.");for(let n of t.parts)if(!k[n.type])throw new Error("Unknown part type: "+n.type);let F=new Set(t.parts.map(n=>n.id));t.wires=t.wires.filter(n=>F.has(u0(n.a)[0])&&F.has(u0(n.b)[0])),t.parts.some(n=>_(n))||t.parts.unshift(n9()),t.hex&&B1(t.hex)}function R0(t){b8(t),m1(),l={name:t.name||"Untitled",code:t.code||"",hex:t.hex||null,engine:t.engine||"sketch",exampleId:t.exampleId||null,parts:t.parts.map(F=>({...F,rot:F.rot||0,props:{...k[F.type].defaults,...F.props||{}},state:{}})),wires:t.wires.map((F,n)=>({id:F.id||"w"+(n+1),a:F.a,b:F.b,color:F.color||"#2e86de"}))},m=null,N=null,A("src").value=l.code,A("engine").value=l.hex&&l.engine==="avr"?"avr":"sketch",t0="",A("serialOut").textContent="",E9(),u1(),Q(),X(),J0(),CF(),m8()}function oF(t){let F=q0.find(n=>n.id===t);F&&R0({name:F.title,code:F.code,hex:F.hex,engine:"sketch",exampleId:F.id,parts:p1(F.circuit.parts),wires:p1(F.circuit.wires)})}var j0=A("examples");j0.innerHTML='<option value="">Examples...</option>'+q0.map(t=>`<option value="${t.id}">${t.title}</option>`).join("");j0.onchange=()=>{j0.value&&oF(j0.value),j0.value=""};function z9(t,F,n="application/json"){let e=document.createElement("a");e.href=URL.createObjectURL(new Blob([F],{type:n})),e.download=t,document.body.appendChild(e),e.click(),e.remove(),setTimeout(()=>URL.revokeObjectURL(e.href),2e3)}var K9=()=>(l.name||"project").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"project";function I0(t,F){A("dlgBody").innerHTML=t,F&&F(A("dlgBody")),A("dlg").open||A("dlg").showModal()}A("newBtn").onclick=()=>R0({name:"Untitled",code:`void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
 }
 
@@ -2820,4 +4921,4 @@ void loop() {
   digitalWrite(LED_BUILTIN, LOW);
   delay(1000);
 }
-`,parts:[K1()],wires:[]});h("saveBtn").onclick=()=>{R0('<h3>Save project</h3><p class="muted">Saved in this browser (localStorage).</p><div class="row"><input id="pname" style="flex:1"><button id="pdo">Save</button></div>',e=>{e.querySelector("#pname").value=B.name,e.querySelector("#pdo").onclick=()=>{B.name=e.querySelector("#pname").value.trim()||"Untitled";let t=JSON.parse(localStorage.getItem("tinkerbench:projects")||"{}");t[B.name]=p1();try{localStorage.setItem("tinkerbench:projects",JSON.stringify(t))}catch{alert("Could not save: browser storage is full or blocked.");return}h("dlg").close(),o0('Saved "'+B.name+'"')}})};h("openBtn").onclick=()=>{let e=JSON.parse(localStorage.getItem("tinkerbench:projects")||"{}"),t=Object.keys(e);R0("<h3>Open project</h3>"+(t.length?t.map((n,r)=>`<div class="row"><span>${n.replace(/</g,"&lt;")}</span><button data-o="${r}">Open</button><button data-d="${r}">Delete</button></div>`).join(""):'<p class="muted">No saved projects yet.</p>'),n=>{n.querySelectorAll("[data-o]").forEach(r=>{r.onclick=()=>{try{S0(e[t[r.dataset.o]]),h("dlg").close()}catch(F){alert(F.message)}}}),n.querySelectorAll("[data-d]").forEach(r=>{r.onclick=()=>{delete e[t[r.dataset.d]],localStorage.setItem("tinkerbench:projects",JSON.stringify(e)),h("openBtn").onclick()}})})};h("exportBtn").onclick=()=>{R0('<h3>Export</h3><div class="row"><span>Project (.json: code, circuit, hex)</span><button id="e1">Download</button></div><div class="row"><span>Sketch (.ino)</span><button id="e2">Download</button></div>',e=>{e.querySelector("#e1").onclick=()=>$t(Ot()+".tinkerbench.json",JSON.stringify(p1(),null,2)),e.querySelector("#e2").onclick=()=>$t(Ot()+".ino",B.code,"text/plain")})};h("importBtn").onclick=()=>h("importFile").click();h("importFile").onchange=async e=>{let t=e.target.files[0];if(e.target.value="",!t)return;let n=await t.text();try{/\.hex$/i.test(t.name)?(o1(n),B.hex=n.trim(),B.exampleId=null,h("engine").value="avr",B.engine="avr",B1(),q1(),o0("Loaded "+t.name+". Engine switched to AVR. Press Run.")):/\.(ino|cpp|txt)$/i.test(t.name)?(B.code=n,h("src").value=n,B.exampleId=null,X0(),B1(),q1()):S0(JSON.parse(n))}catch(r){R0("<h3>Import failed</h3><p>"+String(r.message).replace(/</g,"&lt;")+"</p>")}};h("clearSerial").onclick=()=>{Y="",h("serialOut").textContent=""};h("serialForm").onsubmit=e=>{e.preventDefault();let t=h("serialIn").value+h("eol").value;t&&(d.sendSerial(t),h("serialIn").value="")};function Q1(e){document.querySelectorAll(".pane").forEach(t=>t.classList.toggle("on",t.id===e)),document.querySelectorAll("#tabs button").forEach(t=>t.classList.toggle("on",t.dataset.tab===e)),e==="serial"&&(document.querySelector("[data-tab=serial]").textContent="Serial"),e==="circuit"&&requestAnimationFrame(()=>{D1()}),e==="code"&&X0()}document.querySelectorAll("#tabs button").forEach(e=>{e.onclick=()=>Q1(e.dataset.tab)});window.addEventListener("resize",()=>{document.documentElement.clientWidth>900&&document.querySelectorAll(".pane").forEach(e=>e.classList.add("on"))});(function(){let t=!1;try{let n=localStorage.getItem("tinkerbench:autosave");n&&(S0(JSON.parse(n)),t=!0)}catch{t=!1}t||Qt("blink"),document.documentElement.clientWidth>900?document.querySelectorAll(".pane").forEach(n=>n.classList.add("on")):Q1("code"),requestAnimationFrame(()=>{D1(),requestAnimationFrame(zt)}),/^#p=/.test(location.hash)&&Pt(location.hash.slice(3)).then(n=>{let r=H0.find(F=>F.id===n.exampleId);r&&r.code===n.code&&(n.hex=r.hex),S0(n),o0('Loaded shared project "'+B.name+'"')}).catch(n=>R0("<h3>Could not open the link</h3><p>"+String(n.message).replace(/</g,"&lt;")+"</p>")),window.tinkerbench={sim:d,get state(){return B},run:A1,stop:f1}})();})();
+`,parts:[n9()],wires:[]});A("saveBtn").onclick=()=>{I0('<h3>Save project</h3><p class="muted">Saved in this browser (localStorage).</p><div class="row"><input id="pname" style="flex:1"><button id="pdo">Save</button></div>',t=>{t.querySelector("#pname").value=l.name,t.querySelector("#pdo").onclick=()=>{l.name=t.querySelector("#pname").value.trim()||"Untitled";let F=JSON.parse(localStorage.getItem("tinkerbench:projects")||"{}");F[l.name]=b1();try{localStorage.setItem("tinkerbench:projects",JSON.stringify(F))}catch{alert("Could not save: browser storage is full or blocked.");return}A("dlg").close(),o0('Saved "'+l.name+'"')}})};A("openBtn").onclick=()=>{let t=JSON.parse(localStorage.getItem("tinkerbench:projects")||"{}"),F=Object.keys(t);I0("<h3>Open project</h3>"+(F.length?F.map((n,e)=>`<div class="row"><span>${n.replace(/</g,"&lt;")}</span><button data-o="${e}">Open</button><button data-d="${e}">Delete</button></div>`).join(""):'<p class="muted">No saved projects yet.</p>'),n=>{n.querySelectorAll("[data-o]").forEach(e=>{e.onclick=()=>{try{R0(t[F[e.dataset.o]]),A("dlg").close()}catch(r){alert(r.message)}}}),n.querySelectorAll("[data-d]").forEach(e=>{e.onclick=()=>{delete t[F[e.dataset.d]],localStorage.setItem("tinkerbench:projects",JSON.stringify(t)),A("openBtn").onclick()}})})};A("exportBtn").onclick=()=>{I0('<h3>Export</h3><div class="row"><span>Project (.json: code, circuit, hex)</span><button id="e1">Download</button></div><div class="row"><span>Sketch (.ino)</span><button id="e2">Download</button></div>',t=>{t.querySelector("#e1").onclick=()=>z9(K9()+".tinkerbench.json",JSON.stringify(b1(),null,2)),t.querySelector("#e2").onclick=()=>z9(K9()+".ino",l.code,"text/plain")})};A("importBtn").onclick=()=>A("importFile").click();A("importFile").onchange=async t=>{let F=t.target.files[0];if(t.target.value="",!F)return;let n=await F.text();try{/\.hex$/i.test(F.name)?(B1(n),l.hex=n.trim(),l.exampleId=null,A("engine").value="avr",l.engine="avr",u1(),t9(),o0("Loaded "+F.name+". Engine switched to AVR. Press Run.")):/\.(ino|cpp|txt)$/i.test(F.name)?(l.code=n,A("src").value=n,l.exampleId=null,Q0(),u1(),t9()):R0(JSON.parse(n))}catch(e){I0("<h3>Import failed</h3><p>"+String(e.message).replace(/</g,"&lt;")+"</p>")}};A("clearSerial").onclick=()=>{t0="",A("serialOut").textContent=""};A("serialForm").onsubmit=t=>{t.preventDefault();let F=A("serialIn").value+A("eol").value;F&&(d.sendSerial(F),A("serialIn").value="")};function o9(t){document.querySelectorAll(".pane").forEach(F=>F.classList.toggle("on",F.id===t)),document.querySelectorAll("#tabs button").forEach(F=>F.classList.toggle("on",F.dataset.tab===t)),t==="serial"&&(document.querySelector("[data-tab=serial]").textContent="Serial"),t==="circuit"&&requestAnimationFrame(()=>{J0()}),t==="code"&&Q0()}document.querySelectorAll("#tabs button").forEach(t=>{t.onclick=()=>o9(t.dataset.tab)});window.addEventListener("resize",()=>{document.documentElement.clientWidth>900&&document.querySelectorAll(".pane").forEach(t=>t.classList.add("on"))});(function(){let F=!1;try{let n=localStorage.getItem("tinkerbench:autosave");n&&(R0(JSON.parse(n)),F=!0)}catch{F=!1}F||oF("blink"),document.documentElement.clientWidth>900?document.querySelectorAll(".pane").forEach(n=>n.classList.add("on")):o9("code"),requestAnimationFrame(()=>{J0(),requestAnimationFrame(rF)}),/^#p=/.test(location.hash)&&H9(location.hash.slice(3)).then(n=>{let e=q0.find(r=>r.id===n.exampleId);e&&e.code===n.code&&(n.hex=e.hex),R0(n),o0('Loaded shared project "'+l.name+'"')}).catch(n=>I0("<h3>Could not open the link</h3><p>"+String(n.message).replace(/</g,"&lt;")+"</p>")),window.tinkerbench={sim:d,get state(){return l},run:y1,stop:m1}})();})();

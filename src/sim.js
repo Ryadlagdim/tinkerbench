@@ -5,6 +5,7 @@ import { compileSketch, Runtime } from './interp.js';
 import { AvrEngine } from './avr.js';
 import { HD44780, LCD_PINS } from './lcd.js';
 import { NeoDecoder, echoUs, dhtWave } from './sensors.js';
+import { SSD1306, Shift595, StepperDecoder } from './devices.js';
 
 export class Sim {
   constructor() {
@@ -22,6 +23,9 @@ export class Sim {
     this.neos = new Map();   // part id -> { pins, pixels }
     this.sonars = [];
     this.dhts = [];
+    this.oleds = new Map();  // part id -> { part, dev }
+    this.srs = [];
+    this.steppers = new Map();
   }
   setCircuit(parts, wires) {
     this.parts = parts; this.wires = wires;
@@ -41,7 +45,7 @@ export class Sim {
     this.attachDevices();
     const volt = (p) => this.voltage('uno.' + (p < 14 ? 'D' + p : 'A' + (p - 14)));
     if (engine === 'avr') {
-      this.avr = new AvrEngine(hex, b, this.circuit, { onSerial: (s) => this.onSerial(s) });
+      this.avr = new AvrEngine(hex, b, this.circuit, { onSerial: (s) => this.onSerial(s), i2c: this.i2cBus() });
     } else {
       const io = {
         pinMode: (p, m) => b.setMode(p, m),
@@ -56,7 +60,10 @@ export class Sim {
         tone: (p, f) => { b.setMode(p, OUTPUT); b.freq[p] = f; b.setDuty(p, 0.5); },
         noTone: (p) => { b.freq[p] = 0; b.setDuty(p, 0); },
         neoShow: (p, px) => { for (const r of this.neos.values()) if (r.pins.includes(p)) r.pixels = px; },
-        dhtRead: (p) => { const r = this.dhts.find((d) => d.data.includes(p)); return r && this.powered(r.part, 3) ? { temp: +r.part.props.temp, hum: +r.part.props.hum } : null; },
+        dhtRead: (p) => { const r = this.dhts.find((d) => d.data.includes(p)); if (!r || !this.powered(r.part, 3)) return null; const t = +r.part.props.temp, h = +r.part.props.hum; return r.kind === 11 ? { temp: Math.round(Math.min(50, Math.max(0, t))), hum: Math.round(Math.min(100, Math.max(0, h))) } : { temp: t, hum: h }; },
+        oledInit: (d) => { const o = this.oleds.get(this.oledPartFor(d)); if (!o) return false; d.part = o.part; return this.oledWired(o.part); },
+        oledShow: (d) => { const o = d.part && this.oleds.get(d.part.id); if (o && this.oledWired(o.part)) o.dev.loadLinear(d.buf); },
+        oledInvert: (d, inv) => { const o = d.part && this.oleds.get(d.part.id); if (o) { o.dev.invert = inv; o.dev.version++; } },
         pulseIn: (p, lvl, timeout) => this.pulseIn(p, lvl, timeout),
         servoPulse: (p, us) => { b.setMode(p, OUTPUT); b.pulseUs[p] = us; b.setDuty(p, us ? 0.07 : 0); },
       };
@@ -77,7 +84,7 @@ export class Sim {
   }
   /** Create the models for LCD, NeoPixel, HC-SR04 and DHT22 parts and route pin edges to them. */
   attachDevices() {
-    this.lcds = new Map(); this.neos = new Map(); this.sonars = []; this.dhts = [];
+    this.lcds = new Map(); this.neos = new Map(); this.sonars = []; this.dhts = []; this.oleds = new Map(); this.srs = []; this.steppers = new Map();
     const links = [];
     const dec = {};
     for (const part of this.parts) {
@@ -94,18 +101,34 @@ export class Sim {
         for (const p of rec.pins) dec[p] = (dec[p] || []).concat(new NeoDecoder((px) => { rec.pixels = px; }));
       } else if (part.type === 'hcsr04') {
         this.sonars.push({ part, trig: this.circuit.unoPinsOn(part.id + '.TRIG'), echo: this.circuit.unoPinsOn(part.id + '.ECHO'), rise: 0, busy: false, wave: null });
-      } else if (part.type === 'dht22') {
-        this.dhts.push({ part, data: this.circuit.unoPinsOn(part.id + '.DATA'), fall: Infinity });
+      } else if (part.type === 'dht22' || part.type === 'dht11') {
+        this.dhts.push({ part, kind: part.type === 'dht11' ? 11 : 22, data: this.circuit.unoPinsOn(part.id + '.DATA'), fall: Infinity });
+      } else if (part.type === 'oled') {
+        this.oleds.set(part.id, { part, dev: new SSD1306(128, 64) });
+      } else if (part.type === 'sr595') {
+        part.state = part.state || {}; part.state.q = 0; part.state.q7s = 0;
+        const pn = (n) => this.circuit.unoPinsOn(part.id + '.' + n);
+        this.srs.push({ part, chip: new Shift595(), ds: pn('DS'), shcp: pn('SHCP'), stcp: pn('STCP'), mr: pn('MR'), dsNet: this.circuit.netOf(part.id + '.DS') });
+      } else if (part.type === 'stepper') {
+        this.steppers.set(part.id, { part, dec: new StepperDecoder(), pins: [1, 2, 3, 4].map((i) => this.circuit.unoPinsOn(part.id + '.IN' + i)) });
       }
     }
     this.board.neoDec = Object.keys(dec).length ? dec : null;
+    this.board.liveInputs = this.parts.some((p) => p.type === 'keypad');
     this.board.onRelease = this.dhts.length ? (pin, cyc) => { for (const d of this.dhts) if (d.data.includes(pin)) this.dhtEdge(d, 1, cyc / 16, true); } : null;
     const lvl = (list) => list.some((p) => this.board.level[p]) ? 1 : 0;
-    const any = links.length || this.sonars.length || this.dhts.length;
+    const any = links.length || this.sonars.length || this.dhts.length || this.srs.length || this.steppers.size;
     this.board.onEdge = any ? (pin, v, cyc) => {
       const t = cyc !== undefined ? cyc / 16 : this.nowUs();
       for (const s of this.sonars) if (s.trig.includes(pin)) this.sonarEdge(s, v, t);
       for (const d of this.dhts) if (d.data.includes(pin)) this.dhtEdge(d, v, t);
+      if (this.srs.length) this.srEdge(pin, v);
+      for (const st of this.steppers.values()) {
+        if (st.pend || !st.pins.some((ps) => ps.includes(pin))) continue;
+        // the four coil pins are written one after another: look at the pattern once they have all settled
+        st.pend = true;
+        this.at(100, () => { st.pend = false; st.dec.update(st.pins.reduce((a, ps, i) => a | (lvl(ps) << i), 0)); });
+      }
       if (v) return;
       for (const { lcd, pins } of links) {
         if (!pins.E.includes(pin)) continue;
@@ -114,6 +137,37 @@ export class Sim {
       }
     } : null;
   }
+  /** True while the pin sits on a net that is tied to ground (MR held low). */
+  isLow(pins, part, name) {
+    if (this.circuit.netOf(part.id + '.' + name) === this.circuit.netOf('GND')) return true;
+    return pins.some((p) => this.board.mode[p] === OUTPUT && !this.board.level[p]);
+  }
+  srEdge(pin, v) {
+    if (!v) return;
+    const lv = (pins) => (pins.some((p) => this.board.level[p]) ? 1 : 0);
+    const clocked = this.srs.filter((r) => r.shcp.includes(pin));
+    // sample every data input before any chip shifts, so chained chips pass the old bit on
+    const ds = clocked.map((r) => {
+      if (r.ds.length) return lv(r.ds);
+      const up = this.srs.find((o) => o !== r && this.circuit.netOf(o.part.id + '.Q7S') === r.dsNet);
+      return up ? up.chip.q7s : 0;
+    });
+    clocked.forEach((r, i) => { if (this.isLow(r.mr, r.part, 'MR')) r.chip.sr = 0; else r.chip.clock(ds[i]); r.part.state.q7s = r.chip.q7s; });
+    for (const r of this.srs) if (r.stcp.includes(pin)) { r.chip.latch(); r.part.state.q = r.chip.q; }
+    if (this.srs.some((r) => r.shcp.includes(pin) || r.stcp.includes(pin))) this.board.dirty = true;
+  }
+  i2cBus() {
+    return {
+      has: (addr) => [...this.oleds.values()].some((o) => +o.part.props.addr === addr && this.oledWired(o.part)),
+      start: (addr) => { for (const o of this.oleds.values()) if (+o.part.props.addr === addr) o.dev.start(); },
+      byte: (addr, v) => { for (const o of this.oleds.values()) if (+o.part.props.addr === addr && this.oledWired(o.part)) o.dev.i2cByte(v); },
+    };
+  }
+  /** SDA on A4 and SCL on A5 (the hardware I2C pins), with power. */
+  oledWired(part) {
+    return this.circuit.unoPinsOn(part.id + '.SDA').includes(18) && this.circuit.unoPinsOn(part.id + '.SCL').includes(19) && this.powered(part, 2.7);
+  }
+  oledPartFor() { const first = [...this.oleds.keys()][0]; return first; }
   setLine(part, key, v, pins) {
     part.state[key] = v; this.board.dirty = true;
     if (this.avr) for (const p of pins) this.avr.forcePin(p, key === 'echo' ? !!v : !v);
@@ -136,7 +190,7 @@ export class Sim {
     if (d.busy || t - d.fall < 700 || !this.powered(d.part, 3)) return;
     d.busy = true; d.fall = Infinity;
     const base = release ? 20 : 60;
-    const ev = dhtWave(+d.part.props.temp, +d.part.props.hum);
+    const ev = dhtWave(+d.part.props.temp, +d.part.props.hum, d.kind);
     for (const [off, low] of ev) this.at(base + off - 60, () => this.setLine(d.part, 'line', low, d.data));
     this.at(base + ev[ev.length - 1][0] + 60, () => { d.busy = false; });
   }

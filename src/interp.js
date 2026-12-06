@@ -8,8 +8,8 @@ export class CompileError extends Error {
 
 // ---------------------------------------------------------------- tokenizer
 const KEYWORD_TYPES = new Set(['void', 'int', 'long', 'short', 'byte', 'bool', 'boolean', 'char', 'float', 'double',
-  'String', 'unsigned', 'signed', 'uint8_t', 'uint16_t', 'uint32_t', 'int8_t', 'int16_t', 'int32_t', 'size_t', 'Servo', 'LiquidCrystal', 'Adafruit_NeoPixel', 'DHT', 'word']);
-const OBJ_CTORS = { LiquidCrystal: 'LiquidCrystal needs 6 pins: LiquidCrystal(rs, en, d4, d5, d6, d7)', Adafruit_NeoPixel: 'Adafruit_NeoPixel(count, pin, flags) needs at least a count and a pin', DHT: 'DHT(pin, type) needs a pin and a type (DHT22 or DHT11)' };
+  'String', 'unsigned', 'signed', 'uint8_t', 'uint16_t', 'uint32_t', 'int8_t', 'int16_t', 'int32_t', 'size_t', 'Servo', 'LiquidCrystal', 'Adafruit_NeoPixel', 'DHT', 'Stepper', 'Adafruit_SSD1306', 'word']);
+const OBJ_CTORS = { LiquidCrystal: 'LiquidCrystal needs 6 pins: LiquidCrystal(rs, en, d4, d5, d6, d7)', Adafruit_NeoPixel: 'Adafruit_NeoPixel(count, pin, flags) needs at least a count and a pin', DHT: 'DHT(pin, type) needs a pin and a type (DHT22 or DHT11)', Stepper: 'Stepper(steps, pin1, pin2, pin3, pin4) needs the steps per revolution and four pins', Adafruit_SSD1306: 'Adafruit_SSD1306(width, height, &Wire, reset) needs a width and a height' };
 const QUALS = new Set(['const', 'static', 'volatile', 'extern', 'register']);
 
 function tokenize(src) {
@@ -142,9 +142,10 @@ function resultInt(a, b) {
 
 const CONSTS = {
   HIGH: 1, LOW: 0, INPUT, OUTPUT, INPUT_PULLUP, LED_BUILTIN: 13, true: 1, false: 1 && 0,
-  A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, PI: Math.PI, HEX: 16, DEC: 10, BIN: 2, OCT: 8,
+  A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, A6: 20, A7: 21, PI: Math.PI, HEX: 16, DEC: 10, BIN: 2, OCT: 8,
   MSBFIRST: 1, LSBFIRST: 0, SDA: 18, SCL: 19,
   NEO_GRB: 0x52, NEO_RGB: 0x06, NEO_RGBW: 0x1b, NEO_GRBW: 0x52, NEO_KHZ800: 0, NEO_KHZ400: 0x100, DHT11: 11, DHT21: 21, DHT22: 22, NAN: NaN,
+  SSD1306_BLACK: 0, SSD1306_WHITE: 1, SSD1306_INVERSE: 2, BLACK: 0, WHITE: 1, INVERSE: 2, SSD1306_SWITCHCAPVCC: 2, SSD1306_EXTERNALVCC: 1,
 };
 for (let i = 0; i < 20; i++) CONSTS['PIN_' + i] = i;
 const FLOAT_CONSTS = new Set(['PI']);
@@ -164,6 +165,8 @@ const BUILTINS = {
   pulseIn: ['ulong', (a) => `(await rt.pulseIn(${a}))`],
   pulseInLong: ['ulong', (a) => `(await rt.pulseIn(${a}))`],
   isnan: ['bool', (a) => `(Number.isNaN(${a})?1:0)`],
+  shiftOut: ['void', (a) => `rt.shiftOut(${a})`],
+  shiftIn: ['byte', (a) => `rt.shiftIn(${a})`],
   tone: ['void', (a) => `rt.tone(${a})`],
   noTone: ['void', (a) => `rt.noTone(${a})`],
   randomSeed: ['void', (a) => `rt.randomSeed(${a})`],
@@ -190,10 +193,17 @@ const BUILTINS = {
   digitalPinToInterrupt: ['int', (a) => `(${a})`],
 };
 
+import { GLCD_FONT } from './font.js';
 // ---------------------------------------------------------------- compiler
 class Compiler {
   constructor(src) {
     this.toks = expandMacros(tokenize(src));
+    // '&Wire' (a pointer argument) becomes a plain 0
+    this.toks = this.toks.flatMap((t, i, arr) => {
+      if (t.t === 'op' && t.v === '&' && arr[i + 1] && arr[i + 1].t === 'id' && arr[i + 1].v === 'Wire') return [{ ...t, t: 'num', v: 0 }];
+      if (t.t === 'id' && t.v === 'Wire' && i && arr[i - 1].t === 'op' && arr[i - 1].v === '&') return [];
+      return [t];
+    });
     this.p = 0;
     this.scopes = [new Map()];
     this.funcs = new Map();
@@ -243,7 +253,7 @@ class Compiler {
       case 'float': case 'double': t = 'float'; break;
       case 'String': t = 'String'; break;
       case 'Servo': t = 'Servo'; break;
-      case 'LiquidCrystal': case 'Adafruit_NeoPixel': case 'DHT': t = base; break;
+      case 'LiquidCrystal': case 'Adafruit_NeoPixel': case 'DHT': case 'Stepper': case 'Adafruit_SSD1306': t = base; break;
       default: t = 'int';
     }
     if (this.isOp('*')) { // char* / const char* -> String
@@ -668,6 +678,35 @@ class Compiler {
       if (!known.includes(name)) this.err(`dht.${name}() is not supported`);
       return { code: `${obj.code}.${name}(${a.map((x) => x.code).join(',')})`, type: name === 'begin' ? 'void' : 'float' };
     }
+    if (obj.type === 'Wire') {
+      const a = this.args();
+      const known = ['begin', 'setClock', 'beginTransmission', 'write', 'endTransmission', 'requestFrom', 'available', 'read'];
+      if (!known.includes(name)) this.err(`Wire.${name}() is not supported`);
+      if (!['begin', 'setClock'].includes(name)) this.err(`Wire.${name}() is not supported in sketch mode (raw I2C). Use the Adafruit_SSD1306 library calls, or run a compiled hex in AVR mode.`);
+      return { code: `0`, type: 'void' };
+    }
+    if (obj.type === 'Stepper') {
+      const a = this.args();
+      if (!['setSpeed', 'step'].includes(name)) this.err(`stepper.${name}() is not supported`);
+      return { code: name === 'step' ? `(await ${obj.code}.step(${a.map((x) => x.code).join(',')}))` : `${obj.code}.${name}(${a.map((x) => x.code).join(',')})`, type: 'void' };
+    }
+    if (obj.type === 'Adafruit_SSD1306') {
+      const a = this.args();
+      const known = ['begin', 'clearDisplay', 'display', 'setTextSize', 'setTextColor', 'setCursor', 'print', 'println', 'write', 'drawPixel', 'drawLine', 'drawFastHLine', 'drawFastVLine', 'drawRect', 'fillRect', 'drawCircle', 'fillCircle', 'drawTriangle', 'fillTriangle', 'fillScreen', 'invertDisplay', 'dim', 'width', 'height', 'setTextWrap', 'cp437', 'getCursorX', 'getCursorY', 'setRotation', 'ssd1306_command'];
+      if (!known.includes(name)) this.err(`display.${name}() is not supported`);
+      if (name === 'print' || name === 'println') {
+        let sv = "''";
+        if (a.length) {
+          const x = a[0];
+          if (a.length > 1 && x.type === 'float') sv = `Number(${x.code}).toFixed(${a[1].code})`;
+          else if (a.length > 1 && x.type !== 'String' && x.type !== 'cstr' && x.type !== 'char') sv = `((${x.code})>>>0).toString(${a[1].code}).toUpperCase()`;
+          else sv = `rt.str(${x.code},'${x.type}')`;
+        }
+        return { code: `${obj.code}.${name}(${sv})`, type: 'void' };
+      }
+      const ret = ['width', 'height', 'getCursorX', 'getCursorY'].includes(name) ? 'int' : name === 'begin' ? 'bool' : 'void';
+      return { code: `${obj.code}.${name}(${a.map((x) => x.code).join(',')})`, type: ret };
+    }
     if (obj.type === 'Servo') {
       const a = this.args();
       const known = ['attach', 'detach', 'write', 'writeMicroseconds', 'read', 'attached'];
@@ -720,6 +759,7 @@ class Compiler {
     if (t.t === 'id') {
       const name = t.v;
       if (name === 'Serial') { this.p++; return { code: 'rt', type: 'Serial', serial: true }; }
+      if (name === 'Wire' && this.peek().v === '.') { this.p++; return { code: 'rt.wire', type: 'Wire' }; }
       if (name === 'sizeof') {
         this.p++; this.expect('(');
         let r;
@@ -869,6 +909,84 @@ export class Runtime {
         return isF ? hi : this.convertFtoC(hi);
       }
     };
+    this.wire = {};
+    this.Stepper = class {
+      constructor(steps, a, b, c, d) { this.steps = steps || 200; this.p = [a, b, c, d]; this.n = 0; this.rpm = 10; for (const q of this.p) self.io.pinMode(q, 1); }
+      setSpeed(r) { this.rpm = Math.max(0.01, +r || 0.01); }
+      _out(n) {
+        const seq = [[1, 0, 1, 0], [0, 1, 1, 0], [0, 1, 0, 1], [1, 0, 0, 1]][n & 3];
+        this.p.forEach((q, i) => self.io.digitalWrite(q, seq[i]));
+      }
+      async step(k) {
+        const dir = k < 0 ? -1 : 1, delay = 60000 / this.steps / this.rpm;
+        for (let i = Math.abs(k | 0); i > 0; i--) { this.n = (this.n + dir + 4000000) % 4; this._out(this.n); await self.delay(delay); }
+      }
+    };
+    this.Adafruit_SSD1306 = class {
+      constructor(w, h) { this.w = w | 0 || 128; this.h = h | 0 || 64; this.buf = new Uint8Array(this.w * this.h); this.cx = 0; this.cy = 0; this.ts = 1; this.fg = 1; this.bg = 0; this.wrap = true; this.inv = false; this.rot = 0; }
+      begin() { self.io.oledInit(this); return 1; }   // like the real library, begin() does not check that a display answers
+      ssd1306_command() {}
+      width() { return this.rot & 1 ? this.h : this.w; }
+      height() { return this.rot & 1 ? this.w : this.h; }
+      setRotation(r) { this.rot = r & 3; }
+      clearDisplay() { this.buf.fill(0); }
+      fillScreen(c) { this.buf.fill(c ? 1 : 0); }
+      display() { self.io.oledShow(this); }
+      invertDisplay(i) { this.inv = !!i; self.io.oledInvert(this, !!i); }
+      dim() {}
+      setTextSize(s) { this.ts = Math.max(1, s | 0); }
+      setTextColor(f, b) { this.fg = f; this.bg = b === undefined ? f : b; this.opaque = b !== undefined && b !== f; }
+      setTextWrap(w) { this.wrap = !!w; }
+      cp437() {}
+      setCursor(x, y) { this.cx = x | 0; this.cy = y | 0; }
+      getCursorX() { return this.cx; }
+      getCursorY() { return this.cy; }
+      drawPixel(x, y, c) {
+        x |= 0; y |= 0;
+        if (this.rot === 1) { const t = x; x = this.w - 1 - y; y = t; } else if (this.rot === 2) { x = this.w - 1 - x; y = this.h - 1 - y; } else if (this.rot === 3) { const t = x; x = y; y = this.h - 1 - t; }
+        if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+        const i = y * this.w + x;
+        this.buf[i] = c === 2 ? this.buf[i] ^ 1 : c ? 1 : 0;
+      }
+      drawFastHLine(x, y, l, c) { for (let i = 0; i < l; i++) this.drawPixel(x + i, y, c); }
+      drawFastVLine(x, y, l, c) { for (let i = 0; i < l; i++) this.drawPixel(x, y + i, c); }
+      drawLine(x0, y0, x1, y1, c) {
+        let dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx + dy;
+        for (let n = 0; n < 4096; n++) { this.drawPixel(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+      }
+      drawRect(x, y, w, h, c) { this.drawFastHLine(x, y, w, c); this.drawFastHLine(x, y + h - 1, w, c); this.drawFastVLine(x, y, h, c); this.drawFastVLine(x + w - 1, y, h, c); }
+      fillRect(x, y, w, h, c) { for (let j = 0; j < h; j++) this.drawFastHLine(x, y + j, w, c); }
+      drawCircle(cx, cy, r, c) { let x = r, y = 0, e = 1 - r; while (x >= y) { for (const [a, b] of [[x, y], [y, x], [-y, x], [-x, y], [-x, -y], [-y, -x], [y, -x], [x, -y]]) this.drawPixel(cx + a, cy + b, c); y++; if (e < 0) e += 2 * y + 1; else { x--; e += 2 * (y - x) + 1; } } }
+      fillCircle(cx, cy, r, c) { for (let j = -r; j <= r; j++) { const w = Math.floor(Math.sqrt(r * r - j * j) + 0.5); this.drawFastHLine(cx - w, cy + j, 2 * w + 1, c); } }
+      drawTriangle(x0, y0, x1, y1, x2, y2, c) { this.drawLine(x0, y0, x1, y1, c); this.drawLine(x1, y1, x2, y2, c); this.drawLine(x2, y2, x0, y0, c); }
+      fillTriangle(x0, y0, x1, y1, x2, y2, c) {
+        const minY = Math.min(y0, y1, y2), maxY = Math.max(y0, y1, y2);
+        for (let y = minY; y <= maxY; y++) {
+          const xs = [];
+          for (const [ax, ay, bx, by] of [[x0, y0, x1, y1], [x1, y1, x2, y2], [x2, y2, x0, y0]]) if ((ay <= y && by > y) || (by <= y && ay > y)) xs.push(ax + ((y - ay) * (bx - ax)) / (by - ay));
+          if (xs.length >= 2) { const a = Math.floor(Math.min(...xs) + 0.5), b = Math.floor(Math.max(...xs) + 0.5); this.drawFastHLine(a, y, b - a + 1, c); }
+        }
+      }
+      _ch(code) {
+        const W = this.width();
+        if (code === 10) { this.cx = 0; this.cy += 8 * this.ts; return; }
+        if (code === 13) return;
+        if (this.wrap && this.cx + 6 * this.ts > W) { this.cx = 0; this.cy += 8 * this.ts; }
+        const g = GLCD_FONT.slice((code & 255) * 5, (code & 255) * 5 + 5), ts = this.ts;
+        for (let i = 0; i < 6; i++) {
+          const col = i < 5 ? g[i] : 0;
+          for (let j = 0; j < 8; j++) {
+            const on = (col >> j) & 1, c = on ? this.fg : this.opaque ? this.bg : -1;
+            if (c < 0) continue;
+            if (ts === 1) this.drawPixel(this.cx + i, this.cy + j, c); else this.fillRect(this.cx + i * ts, this.cy + j * ts, ts, ts, c);
+          }
+        }
+        this.cx += 6 * ts;
+      }
+      write(v) { this._ch(v & 255); }
+      print(str) { for (const ch of String(str)) this._ch(ch.charCodeAt(0)); }
+      println(str = '') { this.print(str); this._ch(10); }
+    };
     this.Servo = class {
       constructor() { this.pin = -1; this.angle = 90; }
       attach(pin) { this.pin = pin; self.io.servoPulse(pin, this.us()); }
@@ -916,6 +1034,17 @@ export class Runtime {
   tone(p, f, d) {
     this.io.tone(p, f);
     if (d) { const mine = (this.toneTok = (this.toneTok || 0) + 1); this.schedule(d, () => { if (this.toneTok === mine) this.io.noTone(p); }); }
+  }
+  shiftOut(d, c, order, v) {
+    for (let i = 0; i < 8; i++) {
+      this.digitalWrite(d, order ? (v >> (7 - i)) & 1 : (v >> i) & 1);
+      this.digitalWrite(c, 1); this.digitalWrite(c, 0);
+    }
+  }
+  shiftIn(d, c, order) {
+    let v = 0;
+    for (let i = 0; i < 8; i++) { this.digitalWrite(c, 1); const b = this.digitalRead(d); this.digitalWrite(c, 0); v |= order ? b << (7 - i) : b << i; }
+    return v;
   }
   noTone(p) { this.toneTok = (this.toneTok || 0) + 1; this.io.noTone(p); }
   // ---- math helpers

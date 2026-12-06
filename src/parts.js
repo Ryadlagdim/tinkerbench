@@ -19,6 +19,16 @@ const unoPins = [];
   bot.forEach((n, i) => { if (n) unoPins.push({ n, x: 62 + i * 14, y: 170, label: n.replace(/\.\d/, ''), side: 'bottom' }); });
 }
 
+// ---- Arduino Nano: same chip, different header. Pins D13 3V3 AREF A0..A7 5V RESET GND VIN on top, D12..D2 GND D0 D1 on the bottom.
+const nanoPins = [];
+{
+  const top = ['D13', '3V3', 'AREF', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', '5V', 'RESET', 'GND.2', 'VIN'];
+  top.forEach((n, i) => nanoPins.push({ n, x: 24 + i * 14, y: 10, label: n.replace(/\.\d/, ''), side: 'top' }));
+  const bot = ['D12', 'D11', 'D10', 'D9', 'D8', 'D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'GND.1', 'D0', 'D1'];
+  bot.forEach((n, i) => nanoPins.push({ n, x: 24 + i * 14, y: 66, label: n.replace(/\.\d/, ''), side: 'bottom' }));
+}
+export const isBoard = (p) => p.type === 'uno' || p.type === 'nano';
+
 // ---- breadboard (half size): 30 columns, rows a-e / f-j, two power rails on each side. Pitch 12.
 export const BB_PITCH = 12;
 export const BB_ROWS = { a: -48, b: -36, c: -24, d: -12, e: 0, f: 24, g: 36, h: 48, i: 60, j: 72 };
@@ -29,6 +39,7 @@ for (const r in BB_RAILS) for (let i = 1; i <= 25; i++) bbPins.push({ n: r + i, 
 
 export const PART_TYPES = {
   uno: { name: 'Arduino Uno', w: 270, h: 180, ox: 0, oy: 0, pins: unoPins, fixed: true, defaults: {} },
+  nano: { name: 'Arduino Nano', w: 230, h: 76, ox: 0, oy: 0, pins: nanoPins, fixed: true, defaults: {} },
   led: { name: 'LED', pins: [{ n: 'A', x: 6, y: 34, label: 'A' }, { n: 'C', x: -6, y: 34, label: 'C' }], defaults: { color: 'red' }, colors: ['red', 'green', 'blue', 'yellow', 'white'] },
   rgb: { name: 'RGB LED', pins: [{ n: 'R', x: -18, y: 34, label: 'R' }, { n: 'COM', x: -6, y: 34, label: '-' }, { n: 'G', x: 6, y: 34, label: 'G' }, { n: 'B', x: 18, y: 34, label: 'B' }], defaults: {} },
   resistor: { name: 'Resistor', pins: [{ n: '1', x: -36, y: 0 }, { n: '2', x: 36, y: 0 }], defaults: { ohms: 220 } },
@@ -44,6 +55,11 @@ export const PART_TYPES = {
   neo: { name: 'NeoPixel strip', pins: [{ n: 'GND', x: -12, y: 30, label: 'GND' }, { n: 'VCC', x: 0, y: 30, label: '5V' }, { n: 'DIN', x: 12, y: 30, label: 'DIN' }], defaults: { n: 8 } },
   hcsr04: { name: 'HC-SR04 ultrasonic', pins: [{ n: 'VCC', x: -18, y: 34, label: 'VCC' }, { n: 'TRIG', x: -6, y: 34, label: 'TRIG' }, { n: 'ECHO', x: 6, y: 34, label: 'ECHO' }, { n: 'GND', x: 18, y: 34, label: 'GND' }], defaults: { cm: 100 } },
   dht22: { name: 'DHT22', pins: [{ n: 'VCC', x: -18, y: 34, label: 'VCC' }, { n: 'DATA', x: -6, y: 34, label: 'DATA' }, { n: 'NC', x: 6, y: 34, label: 'NC' }, { n: 'GND', x: 18, y: 34, label: 'GND' }], defaults: { temp: 24, hum: 40 } },
+  dht11: { name: 'DHT11', pins: [{ n: 'VCC', x: -18, y: 34, label: 'VCC' }, { n: 'DATA', x: -6, y: 34, label: 'DATA' }, { n: 'NC', x: 6, y: 34, label: 'NC' }, { n: 'GND', x: 18, y: 34, label: 'GND' }], defaults: { temp: 24, hum: 40 } },
+  sr595: { name: '74HC595 shift register', pins: [...['VCC', 'Q0', 'DS', 'OE', 'STCP', 'SHCP', 'MR', 'Q7S'].map((n, i) => ({ n, x: -42 + i * 12, y: 0, label: n })), ...['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'GND'].map((n, i) => ({ n, x: -42 + i * 12, y: 24, label: n }))], defaults: {} },
+  keypad: { name: 'Keypad 4x4', pins: [...[1, 2, 3, 4].map((i) => ({ n: 'R' + i, x: -42 + (i - 1) * 12, y: 74, label: 'R' + i })), ...[1, 2, 3, 4].map((i) => ({ n: 'C' + i, x: 6 + (i - 1) * 12, y: 74, label: 'C' + i }))], defaults: {} },
+  stepper: { name: 'Stepper 28BYJ-48 + ULN2003', pins: ['IN1', 'IN2', 'IN3', 'IN4', 'GND', 'VCC'].map((n, i) => ({ n, x: -30 + i * 12, y: 50, label: n })), defaults: {} },
+  oled: { name: 'OLED SSD1306 (I2C)', pins: ['GND', 'VCC', 'SCL', 'SDA'].map((n, i) => ({ n, x: -18 + i * 12, y: 58, label: n })), defaults: { addr: 60 } },
   gnd: { name: 'GND', pins: [{ n: 'P', x: 0, y: 0 }], defaults: {} },
   vcc: { name: '5V', pins: [{ n: 'P', x: 0, y: 0 }], defaults: {} },
 };
@@ -63,7 +79,7 @@ export function autoLinks(parts) {
   for (const b of bbs) for (const q of PART_TYPES.bb.pins) { const [x, y] = pinAbs(b, q.n); holes.set(Math.round(x) + ',' + Math.round(y), b.id + '.' + q.n); }
   const out = [];
   for (const p of parts) {
-    if (p.type === 'bb' || p.type === 'uno') continue;
+    if (p.type === 'bb' || isBoard(p)) continue;
     for (const q of PART_TYPES[p.type].pins) {
       const [x, y] = pinAbs(p, q.n);
       const h = holes.get(Math.round(x) + ',' + Math.round(y));
@@ -75,7 +91,7 @@ export function autoLinks(parts) {
 export function pinAbs(part, pinName) {
   const p = pinLocal(part.type, pinName);
   if (!p) return null;
-  if (part.type === 'uno') return [part.x + p.x, part.y + p.y];
+  if (isBoard(part)) return [part.x + p.x, part.y + p.y];
   const [rx, ry] = rot(p.x, p.y, part.rot || 0);
   return [part.x + rx, part.y + ry];
 }
@@ -94,6 +110,12 @@ export const MODELS = {
   neo: { elements: () => [{ k: 'r', a: 'VCC', b: 'GND', ohms: 400 }] },
   hcsr04: { elements: () => [{ k: 'r', a: 'VCC', b: 'GND', ohms: 1000 }] },
   dht22: { elements: () => [{ k: 'r', a: 'VCC', b: 'GND', ohms: 5000 }, { k: 'r', a: 'VCC', b: 'DATA', ohms: 10000 }] },
+  dht11: { elements: () => [{ k: 'r', a: 'VCC', b: 'GND', ohms: 5000 }, { k: 'r', a: 'VCC', b: 'DATA', ohms: 10000 }] },
+  sr595: { elements: () => [{ k: 'r', a: 'VCC', b: 'GND', ohms: 20000 }] },
+  stepper: { elements: () => [{ k: 'r', a: 'VCC', b: 'GND', ohms: 2000 }] },
+  oled: { elements: () => [{ k: 'r', a: 'VCC', b: 'GND', ohms: 3000 }] },
+  keypad: { elements: (p) => { const out = []; for (let i = 1; i <= 4; i++) for (let j = 1; j <= 4; j++) out.push({ k: 'r', a: 'R' + i, b: 'C' + j, ohms: p.state && p.state.keys && p.state.keys[i + '' + j] ? SW_ON : SW_OFF }); return out; } },
+  nano: {},
   gnd: { ties: () => [['P', 'GND']] },
   vcc: { ties: () => [['P', 'VCC5']] },
   resistor: { elements: (p) => [{ k: 'r', a: '1', b: '2', ohms: +p.props.ohms || 1 }] },

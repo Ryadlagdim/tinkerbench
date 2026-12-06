@@ -70,4 +70,32 @@ export const circuits = {
     parts: [UNO, P('dht1', 'dht22', 580, 120, { temp: 24, hum: 40 })],
     wires: [W('dht1.VCC', 'uno.5V', '#e74c3c'), W('dht1.DATA', 'uno.D2', '#f39c12'), W('dht1.GND', 'uno.GND.1', '#222')],
   },
+  oled: {
+    parts: [UNO, P('oled1', 'oled', 640, 360, { addr: 60 })],
+    wires: [W('oled1.GND', 'uno.GND.2', '#222'), W('oled1.VCC', 'uno.5V', '#e74c3c'), W('oled1.SCL', 'uno.A5', '#f1c40f'), W('oled1.SDA', 'uno.A4', '#2e86de')],
+  },
+  shiftreg: (() => {
+    const parts = [UNO, P('sr1', 'sr595', 380, 140)], wires = [W('sr1.VCC', 'uno.5V', '#e74c3c'), W('sr1.GND', 'uno.GND.1', '#222'), W('sr1.DS', 'uno.D8', '#2e86de'), W('sr1.SHCP', 'uno.D9', '#f1c40f'), W('sr1.STCP', 'uno.D10', '#27ae60'), W('sr1.OE', 'uno.GND.1', '#222')];
+    for (let i = 0; i < 8; i++) {
+      parts.push(P('r' + (i + 1), 'resistor', 110 + i * 80, 30, { ohms: 220 }), P('led' + (i + 1), 'led', 110 + i * 80, -60, { color: i < 4 ? 'red' : 'green' }));
+      wires.push(W('sr1.Q' + i, 'r' + (i + 1) + '.1', '#8e44ad'), W('r' + (i + 1) + '.2', 'led' + (i + 1) + '.A', '#2e86de'), W('led' + (i + 1) + '.C', 'uno.GND.1', '#222'));
+    }
+    return { parts, wires };
+  })(),
+  keypad: {
+    parts: [UNO, P('kp1', 'keypad', 520, 100)],
+    wires: [W('kp1.R1', 'uno.D9', '#e67e22'), W('kp1.R2', 'uno.D8', '#f1c40f'), W('kp1.R3', 'uno.D7', '#27ae60'), W('kp1.R4', 'uno.D6', '#2e86de'), W('kp1.C1', 'uno.D5', '#8e44ad'), W('kp1.C2', 'uno.D4', '#ecf0f1'), W('kp1.C3', 'uno.D3', '#95a5a6'), W('kp1.C4', 'uno.D2', '#e74c3c')],
+  },
+  stepper: {
+    parts: [UNO, P('st1', 'stepper', 540, 120)],
+    wires: [W('st1.IN1', 'uno.D8', '#e67e22'), W('st1.IN2', 'uno.D9', '#f1c40f'), W('st1.IN3', 'uno.D10', '#27ae60'), W('st1.IN4', 'uno.D11', '#2e86de'), W('st1.VCC', 'uno.5V', '#e74c3c'), W('st1.GND', 'uno.GND.1', '#222')],
+  },
+  dht11: {
+    parts: [UNO, P('dht1', 'dht11', 580, 120, { temp: 24, hum: 40 })],
+    wires: [W('dht1.VCC', 'uno.5V', '#e74c3c'), W('dht1.DATA', 'uno.D2', '#f39c12'), W('dht1.GND', 'uno.GND.1', '#222')],
+  },
+  nano: {
+    parts: [{ id: 'uno', type: 'nano', x: 300, y: 260, rot: 0, props: {} }, P('pot1', 'pot', 520, 420, { ohms: 10000, pos: 0.5 })],
+    wires: [W('pot1.SIG', 'uno.A6', '#f39c12'), W('pot1.VCC', 'uno.5V', '#e74c3c'), W('pot1.GND', 'uno.GND.2', '#222')],
+  },
 };

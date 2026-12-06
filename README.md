@@ -8,7 +8,9 @@ A Wokwi-style Arduino Uno simulator that runs entirely in your browser. No serve
 
 <img src="assets/mobile.png" width="260" alt="Phone layout">
 
-This is version 0.3, the third round (0.1 and 0.2 came before). It is useful today, and it is not Wokwi. The honest list of what works and what does not is below.
+![OLED example](assets/oled.png)
+
+This is version 0.4, the fourth round (0.1 to 0.3 came before). It is useful today, and it is not Wokwi. The honest list of what works and what does not is below.
 
 ## How code runs (the important part)
 
@@ -30,7 +32,19 @@ tools/compile.sh path/to/MySketch        # writes build/MySketch.ino.hex
 
 Then use **Import** in Tinkerbench. The engine switches to AVR.
 
-## New in version 0.3
+## New in version 0.4
+
+- **OLED SSD1306, 128x64, I2C** (SDA to A4, SCL to A5, VCC, GND, address 0x3C or 0x3D). In AVR mode the real `Adafruit_SSD1306` and `Adafruit_GFX` code runs on the emulated chip's TWI (I2C) peripheral, and a controller model decodes the command and data bytes (horizontal, vertical and page addressing, contrast, invert, display on/off, all-on, segment remap and COM direction). In Sketch mode `Adafruit_SSD1306 display(w, h, &Wire, -1)` supports `begin clearDisplay display setTextSize setTextColor setCursor print println write drawPixel drawLine drawFastHLine drawFastVLine drawRect fillRect drawCircle fillCircle drawTriangle fillTriangle fillScreen invertDisplay setTextWrap setRotation width height`, with the real Adafruit 5x7 font. A test checks that the first frame of the example is pixel-identical in both engines. An unwired or unpowered display stays dark, and (like the real library) `begin()` does not notice.
+- **74HC595 shift register**: shift on SHCP, latch on STCP, OE (high disables the outputs), MR (counts as low only when tied to GND or driven low; floating counts as high), Q0 to Q7 drive LEDs through the circuit solver, and **Q7S chains** a second chip. `shiftOut` and `shiftIn` work in Sketch mode. Power (VCC and GND) must be wired.
+- **Keypad 4x4**: click and hold keys; it is a matrix of switches between rows R1 to R4 and columns C1 to C4, so any scanning code works (the `Keypad` library in AVR mode, or your own loop). In AVR mode, circuits with a keypad refresh the input pins after every output change so that a scan loop reads the right row right after it drives a column.
+- **Stepper 28BYJ-48 with a ULN2003 board** (IN1 to IN4, VCC, GND): the coil pattern is decoded into a rotor angle, 4096 half steps per turn. The real `Stepper` library works in AVR mode, and `Stepper stepper(steps, p1, p2, p3, p4)` with `setSpeed` and `step` in Sketch mode. The classic pin order mistake (8, 9, 10, 11 instead of 8, 10, 9, 11) makes it buzz in place, like the real motor.
+- **DHT11** (whole numbers, 0 to 50 C, 0 to 100 percent) next to the DHT22, with its own reply format. AVR mode runs the real `DHT` library.
+- **Arduino Nano**: pick it in the properties panel when the board is selected (Uno or Nano). Same ATmega328P and the same engines, a different pin header, and the two analog-only pins **A6 and A7**. Wires to pins the other board lacks are dropped when you switch.
+- 6 new examples (OLED, 74HC595 sweep, keypad, stepper, DHT11, Nano with A6), 21 in total. Tests: 77 unit tests (25 are new) and a Chrome UI suite.
+
+Not done in this round: Arduino Mega and other chips (a different CPU), chained NeoPixels, I2C devices other than the OLED, raw `Wire` calls in Sketch mode. See the list below.
+
+## What was new in version 0.3
 
 - **Breadboard** (half size: 30 columns, rows a to e and f to j, two power rails on each side). Drag a part so a leg is near a hole and it snaps; every leg that sits in a hole is connected to that column strip (a to e are one strip, f to j another, the centre gap separates them, each rail is one strip). You can also wire to any hole. Moving the breadboard carries the parts plugged into it. Part pins are on a 12 px pitch so legs line up with holes. The circuit solver treats the strips as ideal wires, so shorting two legs in one column really shorts them.
 - **NeoPixel (WS2812) strip**, 1 to 16 pixels. In AVR mode the real `Adafruit_NeoPixel` library code runs and the 800 kHz bit stream is decoded from pin timing. In Sketch mode `Adafruit_NeoPixel strip(n, pin, flags)` supports `begin show clear setPixelColor setBrightness fill numPixels Color ColorHSV gamma32 getPixelColor rainbow`. Colour order is assumed GRB (the common one). The strip needs 5V and GND wired.
@@ -64,15 +78,15 @@ Not done in this round, on purpose: OLED (needs an I2C and SSD1306 emulation), o
 
 ### Sketch mode: supported C++
 
-`setup`/`loop`, your own functions, `int long byte bool float char String unsigned ...` with Arduino sizes (16-bit `int` wraps like the real board), `const`, `#define NAME value`, 1-D arrays, `if/else for while do switch break continue return`, casts, ternary, `sizeof`, `Serial.print/println/available/read/parseInt/...`, `pinMode digitalWrite digitalRead analogRead analogWrite delay delayMicroseconds millis micros tone noTone map constrain min max abs pow sqrt sin cos random randomSeed`, and `Servo`. Integer division, float printing with 2 decimals, and HEX/BIN printing follow Arduino.
+`setup`/`loop`, your own functions, `int long byte bool float char String unsigned ...` with Arduino sizes (16-bit `int` wraps like the real board), `const`, `#define NAME value`, 1-D arrays, `if/else for while do switch break continue return`, casts, ternary, `sizeof`, `Serial.print/println/available/read/parseInt/...`, `pinMode digitalWrite digitalRead analogRead analogWrite delay delayMicroseconds millis micros shiftOut shiftIn tone noTone map constrain min max abs pow sqrt sin cos random randomSeed`, and `Servo`. Integer division, float printing with 2 decimals, and HEX/BIN printing follow Arduino.
 
 ### Not supported yet (be aware)
 
-- Sketch mode: classes, structs, pointers (except `char*` strings), 2-D arrays, `#include` of libraries other than Servo, LiquidCrystal, Adafruit_NeoPixel and DHT (the line is accepted, the library is not), function-like macros, interrupts, `pulseIn` on anything except the HC-SR04, EEPROM, `PROGMEM`. These give a clear error or are ignored. Use AVR mode with a hex for them.
-- AVR mode: no on-chip I2C/SPI devices, only USART0, ADC, timers and GPIO. Servo works because it is just pulse timing.
-- Parts: no OLED, I2C LCD, keypad, stepper, relay or shift register yet. Wires go pin to pin or pin to breadboard hole. The breadboard is one size (half), parts do not bend legs to span between strips, and the LED and other parts must be dropped so legs land exactly in holes (they snap within 10 px). DHT11 is not modelled, DHT22 only; other DHT libraries that send a different start handshake than the Adafruit one may not work. NeoPixel pixels are not chained (one strip per pin, no DOUT). The LCD has no backlight, contrast or R/W modelling, and 8-bit mode is not supported.
+- Sketch mode: raw `Wire` reads and writes (only `Wire.begin` and `setClock` are accepted, for the OLED), the `Keypad` library, `AccelStepper`, classes, structs, pointers (except `char*` strings), 2-D arrays, `#include` of libraries other than Servo, LiquidCrystal, Adafruit_NeoPixel, DHT, Stepper, Adafruit_SSD1306 and Wire (the line is accepted, the library is not), function-like macros, interrupts, `pulseIn` on anything except the HC-SR04, EEPROM, `PROGMEM`. These give a clear error or are ignored. Use AVR mode with a hex for them.
+- AVR mode: USART0, ADC, timers, GPIO and I2C (TWI) are emulated; SPI is not. The only I2C device is the SSD1306 OLED. Servo works because it is just pulse timing.
+- Parts: no I2C LCD, relay, SPI devices, motor drivers other than the ULN2003 stepper board, or other shift registers (74HC165 and so on) yet. Only one OLED works in Sketch mode (the first one). A 74HC595 has no daisy-chain timing beyond Q7S, and the stepper's motor current is not modelled. Wires go pin to pin or pin to breadboard hole. The breadboard is one size (half), parts do not bend legs to span between strips, and the LED and other parts must be dropped so legs land exactly in holes (they snap within 10 px). other DHT libraries that send a different start handshake than the Adafruit one may not work. NeoPixel pixels are not chained (one strip per pin, no DOUT). The LCD has no backlight, contrast or R/W modelling, and 8-bit mode is not supported.
 - Electronics: DC only. No capacitors, transistors or inductors. Pins are modelled as 5 V sources with 25 ohm output resistance. Power draw limits are not enforced.
-- Boards: Uno only (no Mega, Nano, ESP32, Pico). The Nano has the same chip but a different pin layout, it is not added yet. No logic analyser, no debugger, no library manager, no real-time collaboration.
+- Boards: Uno and Nano (same ATmega328P). No Mega, ESP32 or Pico. On the Nano, A6 and A7 are analog-only, there is no USB-serial chip model, and the 'Nano' hex target is the same as the Uno's (the examples are compiled for the Uno). No logic analyser, no debugger, no library manager, no real-time collaboration.
 - Very heavy sketches on slow phones can fall behind real time. Share links are for the circuit and code only (no hex, no serial history). Undo covers the circuit, not the code text or running state.
 - Not tested on a real iPhone or in Safari. Tested in Chrome desktop and in a Chrome phone-sized viewport with touch events.
 
@@ -86,12 +100,12 @@ npm run test:ui      # browser test with Chrome (set CHROME=/path/to/chrome)
 npm run examples     # rebuild src/examples.js (needs arduino-cli) or set HEXDIR to prebuilt hex
 ```
 
-Layout: `src/circuit.js` (netlist and solver), `src/interp.js` (Arduino to JS), `src/avr.js` (hex loading and avr8js wiring), `src/sim.js` (glue), `src/sensors.js` (NeoPixel decoder, HC-SR04 and DHT22 waveforms), `src/lcd.js` (HD44780), `src/share.js` (share links), `src/highlight.js`, `src/app.js` and `src/draw.js` (UI), `examples/` (sketch sources and circuits). The site is the `docs/` folder on GitHub Pages.
+Layout: `src/circuit.js` (netlist and solver), `src/interp.js` (Arduino to JS), `src/avr.js` (hex loading and avr8js wiring), `src/sim.js` (glue), `src/sensors.js` (NeoPixel decoder, HC-SR04 and DHT waveforms), `src/devices.js` (SSD1306, 74HC595, stepper decoder), `src/font.js` (Adafruit 5x7 font), `src/lcd.js` (HD44780), `src/share.js` (share links), `src/highlight.js`, `src/app.js` and `src/draw.js` (UI), `examples/` (sketch sources and circuits). The site is the `docs/` folder on GitHub Pages.
 
 ## Roadmap
 
-OLED (SSD1306 over I2C), shift register, keypad, stepper, DHT11, Arduino Nano and Mega, compile through a user-supplied backend, autocomplete, logic analyser, wire waypoints, undo for code and the editor's own history, multiple files.
+Arduino Mega, chained NeoPixels, more I2C and SPI parts, compile through a user-supplied backend, autocomplete, logic analyser, wire waypoints, undo for code and the editor's own history, multiple files.
 
 ## Credits
 
-[avr8js](https://github.com/wokwi/avr8js) by Uri Shaked (MIT) emulates the ATmega328P. Tinkerbench is an independent project and is not affiliated with Wokwi or Arduino.
+[avr8js](https://github.com/wokwi/avr8js) by Uri Shaked (MIT) emulates the ATmega328P. The 5x7 text font is from [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library) (BSD). Tinkerbench is an independent project and is not affiliated with Wokwi or Arduino.

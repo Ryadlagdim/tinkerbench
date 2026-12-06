@@ -36,10 +36,14 @@ export function echoUs(cm) {
 }
 
 /** DHT22 reply: list of [offset us, driveLow] where offset 60 is the first low pulse (20 us after the host releases the line). */
-export function dhtWave(temp, hum) {
-  const h = Math.round(Math.min(100, Math.max(0, hum)) * 10);
-  const tt = Math.round(Math.abs(temp) * 10) | (temp < 0 ? 0x8000 : 0);
-  const b = [h >> 8, h & 255, tt >> 8, tt & 255];
+export function dhtWave(temp, hum, kind = 22) {
+  let b;
+  if (kind === 11) b = [Math.round(Math.min(100, Math.max(0, hum))), 0, Math.round(Math.min(50, Math.max(0, temp))), 0];
+  else {
+    const h = Math.round(Math.min(100, Math.max(0, hum)) * 10);
+    const tt = Math.round(Math.abs(temp) * 10) | (temp < 0 ? 0x8000 : 0);
+    b = [h >> 8, h & 255, tt >> 8, tt & 255];
+  }
   b.push((b[0] + b[1] + b[2] + b[3]) & 255);
   const ev = [[60, 1], [140, 0]];
   let t = 220;
@@ -51,5 +55,5 @@ export function dhtWave(temp, hum) {
   return ev;
 }
 
-export const SENSOR_TYPES = ['neo', 'hcsr04', 'dht22'];
+export const SENSOR_TYPES = ['neo', 'hcsr04', 'dht22', 'dht11'];
 export const hasPart = (parts, type) => parts.some((p) => p.type === type) && !!PART_TYPES[type];

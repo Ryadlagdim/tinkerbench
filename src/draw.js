@@ -134,6 +134,58 @@ export function drawPart(p) {
         ${[-28, -22, -16, -10, -4, 2].map((y) => `<line x1="-16" y1="${y}" x2="16" y2="${y}" stroke="#b9c0c6" stroke-width="2"/>`).join('')}
         <text x="0" y="10" fill="#334" font-size="7" text-anchor="middle">DHT22</text>
         <text class="partname" y="-42">${p.id} ${props.temp}&deg;C ${props.hum}%</text>`;
+    case 'nano': {
+      const pins = PART_TYPES.nano.pins;
+      const lbl = (n) => (n.startsWith('D') ? n.slice(1) : n === 'AREF' ? 'AR' : n.startsWith('GND') ? 'G' : n === '3V3' ? '3V' : n === 'RESET' ? 'RS' : n);
+      return `<rect width="250" height="76" rx="6" fill="#1b4f8f" data-drag="1"/>
+        <rect x="-14" y="22" width="34" height="32" rx="3" fill="#aab" opacity=".9"/>
+        <rect x="22" y="3" width="212" height="14" rx="2" fill="#111"/><rect x="22" y="59" width="196" height="14" rx="2" fill="#111"/>
+        <rect x="96" y="32" width="40" height="18" rx="2" fill="#222"/><text x="116" y="43" fill="#aaa" font-size="6" text-anchor="middle">ATmega328</text>
+        <text x="180" y="45" fill="#e6f0ff" font-size="10" font-weight="700" text-anchor="middle">NANO</text>
+        <circle class="lg" cx="62" cy="36" r="8" fill="#ff9b3b" opacity="0" style="filter:blur(4px)"/><circle cx="62" cy="36" r="3" fill="#ff9b3b" opacity=".4"/><circle class="lb" cx="62" cy="36" r="3" fill="#fff" opacity="0"/>
+        <text x="62" y="50" fill="#e6f0ff" font-size="6" text-anchor="middle">L</text>
+        ${pins.map((q) => `<text class="pinlbl" x="${q.x}" y="${q.side === 'top' ? 28 : 54}" font-size="6">${lbl(q.n)}</text>`).join('')}`;
+    }
+    case 'dht11':
+      return `${leg(-18, 14, 34)}${leg(-6, 14, 34)}${leg(6, 14, 34)}${leg(18, 14, 34)}
+        <rect x="-24" y="-36" width="48" height="50" rx="4" fill="#3b82d6" stroke="#1d4f94" data-drag="1"/>
+        ${[-28, -22, -16, -10, -4, 2].map((y) => `<line x1="-16" y1="${y}" x2="16" y2="${y}" stroke="#2a64ab" stroke-width="2"/>`).join('')}
+        <text x="0" y="10" fill="#e8f1ff" font-size="7" text-anchor="middle">DHT11</text>
+        <text class="partname" y="-42">${p.id} ${props.temp}&deg;C ${props.hum}%</text>`;
+    case 'sr595': {
+      const xs = Array.from({ length: 8 }, (_, i) => -42 + i * 12);
+      return `${xs.map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="6" stroke="#c9ced3" stroke-width="2"/><line x1="${x}" y1="18" x2="${x}" y2="24" stroke="#c9ced3" stroke-width="2"/>`).join('')}
+        <rect x="-50" y="5" width="100" height="14" rx="2" fill="#1a1a1a" data-drag="1"/><path d="M-50 9 a4 4 0 0 1 0 6" fill="#444"/>
+        <text x="0" y="15.5" fill="#bbb" font-size="7" text-anchor="middle" pointer-events="none">74HC595</text>
+        <text class="srq partname" y="-8" font-family="monospace">Q 00000000</text>
+        <text fill="#8a8f95" font-size="5" y="-2" x="-42" pointer-events="none">VCC Q0 DS OE STCP SHCP MR Q7S</text>`;
+    }
+    case 'keypad': {
+      const labs = ['1', '2', '3', 'A', '4', '5', '6', 'B', '7', '8', '9', 'C', '*', '0', '#', 'D'];
+      let keys = '';
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+        const x = -44 + j * 24, y = -44 + i * 24;
+        keys += `<g data-key="${i + 1}${j + 1}" data-act="key"><rect data-act="key" data-key="${i + 1}${j + 1}" x="${x}" y="${y}" width="20" height="20" rx="3" fill="#d9dde2" stroke="#8a8f95"/><text data-act="key" data-key="${i + 1}${j + 1}" x="${x + 10}" y="${y + 14}" font-size="11" text-anchor="middle" fill="#222" style="pointer-events:none">${labs[i * 4 + j]}</text></g>`;
+      }
+      return `<rect x="-52" y="-52" width="104" height="114" rx="6" fill="#2d333b" data-drag="1"/>${keys}
+        ${PART_TYPES.keypad.pins.map((q) => `<line x1="${q.x}" y1="62" x2="${q.x}" y2="74" stroke="#c9ced3" stroke-width="2"/>`).join('')}
+        <text class="partname" y="-58">${p.id}</text>`;
+    }
+    case 'stepper':
+      return `${PART_TYPES.stepper.pins.map((q) => `<line x1="${q.x}" y1="34" x2="${q.x}" y2="50" stroke="#c9ced3" stroke-width="2"/>`).join('')}
+        <rect x="-44" y="14" width="88" height="24" rx="3" fill="#2a6f4a" data-drag="1"/><rect x="-22" y="20" width="44" height="12" fill="#111"/>
+        <text x="0" y="29" fill="#9ab" font-size="6" text-anchor="middle" pointer-events="none">ULN2003</text>
+        <circle cx="0" cy="-22" r="30" fill="#b9bec5" stroke="#6b7078" stroke-width="2" data-drag="1"/><circle cx="0" cy="-22" r="23" fill="#9aa0a8"/>
+        <g transform="translate(0 -22)"><g class="rotor"><circle r="7" fill="#e5e7ea" stroke="#555"/><line x1="0" y1="0" x2="0" y2="-20" stroke="#d33" stroke-width="4" stroke-linecap="round"/></g></g>
+        <text class="stdeg" x="0" y="-54" fill="#9fb0c0" font-size="8" text-anchor="middle"></text>
+        <text class="partname" y="-62">${p.id}</text>`;
+    case 'oled':
+      return `${PART_TYPES.oled.pins.map((q) => `<line x1="${q.x}" y1="42" x2="${q.x}" y2="58" stroke="#c9ced3" stroke-width="2"/>`).join('')}
+        <rect x="-76" y="-52" width="152" height="94" rx="5" fill="#16202c" stroke="#2c3c50" data-drag="1"/>
+        <rect x="-66" y="-46" width="132" height="68" fill="#000"/>
+        <image class="oimg" x="-64" y="-44" width="128" height="64" preserveAspectRatio="none" style="image-rendering:pixelated" pointer-events="none"/>
+        <text x="0" y="36" fill="#8aa" font-size="7" text-anchor="middle" pointer-events="none">SSD1306 128x64 I2C 0x${(+props.addr || 60).toString(16).toUpperCase()}</text>
+        <text class="partname" y="-58">${p.id}</text>`;
     case 'gnd':
       return `<line x1="0" y1="0" x2="0" y2="8" stroke="#ccc" stroke-width="2"/><line x1="-10" y1="8" x2="10" y2="8" stroke="#ccc" stroke-width="2"/><line x1="-6" y1="12" x2="6" y2="12" stroke="#ccc" stroke-width="2"/><line x1="-2" y1="16" x2="2" y2="16" stroke="#ccc" stroke-width="2"/>${frame(-12, 0, 24, 18)}`;
     case 'vcc':

@@ -320,6 +320,72 @@ await check('no horizontal overflow on mobile', async () => {
   assert.ok(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
 });
 await m.close();
+const r4 = await newPage(1400, 800);
+await check('round 4: OLED example draws pixels on the screen image (AVR engine, real library)', async () => {
+  await r4.select('#examples', 'oled'); await sleep(300);
+  await r4.select('#engine', 'avr'); await sleep(200);
+  await r4.click('#run'); await sleep(2200);
+  const lit = await r4.evaluate(async () => {
+    const img = document.querySelector('[data-part=oled1] .oimg');
+    const href = img.getAttribute('href');
+    if (!href || !href.startsWith('data:')) return -1;
+    const im = new Image(); im.src = href; await im.decode();
+    const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+    const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, 128, 64).data; let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] > 100) n++;
+    return n;
+  });
+  assert.ok(lit > 200, 'lit pixels ' + lit);
+  await r4.screenshot({ path: out + '/desktop-oled.png' });
+  await r4.click('#stop');
+});
+await check('round 4: keypad key press reaches the sketch, stepper turns, shift register lights LEDs', async () => {
+  await r4.select('#engine', 'sketch');
+  await r4.select('#examples', 'keypad'); await sleep(300);
+  await r4.click('#run'); await sleep(400);
+  const box = await (await r4.$('[data-part=kp1] [data-key="32"]')).boundingBox();
+  await r4.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await r4.mouse.down(); await sleep(500); await r4.mouse.up(); await sleep(300);
+  assert.match(await r4.$eval('#serialOut', (e) => e.textContent), /Key: 8/);
+  await r4.screenshot({ path: out + '/desktop-keypad.png' });
+  await r4.click('#stop');
+  await r4.select('#examples', 'stepper'); await sleep(300);
+  await r4.click('#run'); await sleep(2500);
+  const tf = await r4.$eval('[data-part=st1] .rotor', (e) => e.getAttribute('transform'));
+  assert.ok(/rotate\((?!0\))/.test(tf), tf);
+  await r4.screenshot({ path: out + '/desktop-stepper.png' });
+  await r4.click('#stop');
+  await r4.select('#examples', 'shiftreg'); await sleep(300);
+  await r4.click('#run'); await sleep(900);
+  const q = await r4.$eval('[data-part=sr1] .srq', (e) => e.textContent);
+  assert.match(q, /Q [01]{8}/); assert.notEqual(q, 'Q 00000000');
+  await r4.screenshot({ path: out + '/desktop-shiftreg.png' });
+  await r4.click('#stop');
+});
+await check('round 4: switching the board to Nano keeps working wires and runs', async () => {
+  await r4.select('#examples', 'blink'); await sleep(300);
+  await r4.click('[data-part=uno]'); await sleep(200);
+  await r4.select('#props select', 'nano'); await sleep(400);
+  assert.ok(await r4.$('[data-part=uno] [class=lb]'), 'nano drawn');
+  assert.ok((await r4.$$('.wire')).length >= 2, 'wires to pins both boards have are kept');
+  await r4.click('#run'); await sleep(900);
+  assert.match(await r4.$eval('#status', (e) => e.textContent), /running/i);
+  await r4.screenshot({ path: out + '/desktop-nano.png' });
+  await r4.click('#stop');
+  await r4.select('#examples', 'nano'); await sleep(300);
+  await r4.click('#run'); await sleep(900);
+  assert.match(await r4.$eval('#serialOut', (e) => e.textContent), /A6 = 5\d\d/);
+  await r4.click('#stop');
+});
+await check('round 4: DHT11, OLED and keypad can be added from the palette', async () => {
+  for (const label of ['DHT11', 'OLED SSD1306', '74HC595', 'Keypad 4x4', 'Stepper']) {
+    const n = (await r4.$$('[data-part]')).length;
+    const btn = await r4.evaluateHandle((l) => [...document.querySelectorAll('#palette button')].find((b) => b.textContent.includes(l)), label);
+    await btn.asElement().click(); await sleep(150);
+    assert.equal((await r4.$$('[data-part]')).length, n + 1, label);
+  }
+});
 await check('no console or page errors', async () => { assert.deepEqual(errors, []); });
 await browser.close(); server.close();
 console.log(failed ? `${failed} FAILED` : 'all UI checks passed');

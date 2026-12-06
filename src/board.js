@@ -14,11 +14,11 @@ export function pinName(n) { return n < 14 ? 'D' + n : 'A' + (n - 14); }
 export class Board {
   constructor() { this.reset(); }
   reset() {
-    this.mode = new Array(20).fill(INPUT);
-    this.duty = new Array(20).fill(0);      // 0..1 average drive level when OUTPUT
-    this.freq = new Array(20).fill(0);      // Hz, tone / fast toggling
-    this.pulseUs = new Array(20).fill(0);   // last high pulse width, for servos
-    this.level = new Array(20).fill(0);     // last digital level written, for edge listeners
+    this.mode = new Array(22).fill(INPUT);
+    this.duty = new Array(22).fill(0);      // 0..1 average drive level when OUTPUT
+    this.freq = new Array(22).fill(0);      // Hz, tone / fast toggling
+    this.pulseUs = new Array(22).fill(0);   // last high pulse width, for servos
+    this.level = new Array(22).fill(0);     // last digital level written, for edge listeners
     this.dirty = true;
   }
   writeLevel(p, v, cyc) {

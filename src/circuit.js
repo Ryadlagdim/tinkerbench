@@ -68,11 +68,21 @@ export class Circuit {
   unoPinsOn(key) {
     if (!this.uf) this.buildNets();
     const net = this.uf.find(key), out = [];
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 22; i++) {
       const k = 'uno.' + (i < 14 ? 'D' + i : 'A' + (i - 14));
       if (this.uf.find(k) === net) out.push(i);
     }
     return out;
+  }
+
+  /** A 74HC595 drives its outputs when VCC is on a supply net, GND on ground and OE is not held high. */
+  srDriven(p, board, duty) {
+    const uf = this.uf, f = (n) => uf.find(p.id + '.' + n);
+    if (f('GND') !== uf.find('GND')) return false;
+    if (f('VCC') !== uf.find('VCC5') && f('VCC') !== uf.find('uno.3V3')) return false;
+    if (f('OE') === uf.find('VCC5')) return false;
+    for (const pin of this.unoPinsOn(p.id + '.OE')) if (board.mode[pin] === OUTPUT && duty[pin] > 0.5) return false;
+    return true;
   }
 
   /** Solve the circuit. Pins with PWM duty between 0 and 1 are solved as on/off states and the
@@ -80,7 +90,7 @@ export class Circuit {
   solve(board) {
     this.buildNets();
     const frac = [];
-    for (let p = 0; p < 20; p++) if (board.mode[p] === OUTPUT && board.duty[p] > 0 && board.duty[p] < 1) frac.push(p);
+    for (let p = 0; p < 22; p++) if (board.mode[p] === OUTPUT && board.duty[p] > 0 && board.duty[p] < 1) frac.push(p);
     if (frac.length === 0 || frac.length > 4) {
       this.result = this.solveState(board, board.duty);
     } else {
@@ -115,7 +125,7 @@ export class Circuit {
     srcs.push([node('uno.5V'), 5, 100]);
     srcs.push([node('uno.3V3'), 3.3, 100]);
     // Uno pins
-    for (let p = 0; p < 20; p++) {
+    for (let p = 0; p < 22; p++) {
       const key = 'uno.' + (p < 14 ? 'D' + p : 'A' + (p - 14));
       const m = board.mode[p];
       if (m === OUTPUT) srcs.push([node(key), 5 * duty[p], 1 / R_PIN]);
@@ -124,7 +134,12 @@ export class Circuit {
     }
     for (const p of this.parts) {
       if (p.type === 'hcsr04' && p.state && p.state.echo) srcs.push([node(p.id + '.ECHO'), 5, 100]);
-      if (p.type === 'dht22' && p.state && p.state.line) srcs.push([node(p.id + '.DATA'), 0, 100]);
+      if ((p.type === 'dht22' || p.type === 'dht11') && p.state && p.state.line) srcs.push([node(p.id + '.DATA'), 0, 100]);
+      if (p.type === 'sr595' && this.srDriven(p, board, duty)) {
+        const st = p.state || {}, q = st.q || 0;
+        for (let i = 0; i < 8; i++) srcs.push([node(p.id + '.Q' + i), (q >> i) & 1 ? 5 : 0, 1 / 60]);
+        srcs.push([node(p.id + '.Q7S'), (st.q7s | 0) ? 5 : 0, 1 / 60]);
+      }
     }
     // onboard LED (D13 through 1k)
     addR('uno.D13', 'uno.L', 1000);

@@ -1,7 +1,7 @@
 // Real ATmega328P emulation (avr8js) running a compiled .hex file.
 import {
   CPU, avrInstruction, AVRTimer, timer0Config, timer1Config, timer2Config,
-  AVRIOPort, portBConfig, portCConfig, portDConfig, AVRUSART, usart0Config, AVRADC, adcConfig, PinState,
+  AVRIOPort, portBConfig, portCConfig, portDConfig, AVRUSART, usart0Config, AVRADC, adcConfig, AVRTWI, twiConfig, PinState,
 } from 'avr8js';
 import { INPUT, OUTPUT, INPUT_PULLUP } from './board.js';
 
@@ -45,7 +45,7 @@ const PORTS = [
 ];
 
 export class AvrEngine {
-  constructor(hexText, board, circuit, { onSerial } = {}) {
+  constructor(hexText, board, circuit, { onSerial, i2c } = {}) {
     this.board = board; this.circuit = circuit; this.onSerial = onSerial || (() => {});
     const mem = parseHex(hexText);
     const prog = new Uint16Array(mem.buffer.slice(0));
@@ -54,16 +54,40 @@ export class AvrEngine {
     this.adc = new AVRADC(cpu, adcConfig);
     this.usart = new AVRUSART(cpu, usart0Config, CPU_HZ);
     this.usart.onByteTransmit = (b) => this.onSerial(String.fromCharCode(b));
+    this.twi = new AVRTWI(cpu, twiConfig, CPU_HZ);
+    const twi = this.twi;
+    // I2C: the sim supplies has(addr), start(), byte(addr, value) and stop()
+    this.twi.eventHandler = {
+      addr: -1,
+      start() { twi.completeStart(); },
+      stop() { twi.completeStop(); },
+      connectToSlave: (addr, write) => { const ok = !!(i2c && write && i2c.has(addr)); this.twi.eventHandler.addr = ok ? addr : -1; if (ok) i2c.start(addr); twi.completeConnect(ok); },
+      writeByte: (v) => { const a = this.twi.eventHandler.addr; if (a >= 0) i2c.byte(a, v); twi.completeWrite(a >= 0); },
+      readByte: () => { twi.completeRead(0xff); },
+    };
+    this.i2c = i2c;
     this.rx = [];
-    this.stat = Array.from({ length: 20 }, () => ({ level: false, last: 0, high: 0, rise: 0, edges: 0, fwin: 0 }));
+    this.stat = Array.from({ length: 22 }, () => ({ level: false, last: 0, high: 0, rise: 0, edges: 0, fwin: 0 }));
     this.ports = PORTS.map((p) => ({ ...p, port: new AVRIOPort(cpu, p.cfg) }));
     for (const p of this.ports) p.port.addListener(() => this.pinsChanged(p));
     this.winStart = 0;
     this.events = []; this.evMin = Infinity;
     board.reset();
   }
+  /** Feed every input pin from the circuit (done at each step, and after each output change when the circuit has a matrix keypad). */
+  refreshInputs() {
+    const { board, circuit } = this;
+    for (const p of this.ports) for (let i = 0; i < p.n; i++) {
+      const pin = p.base + i;
+      if (board.mode[pin] !== OUTPUT) {
+        const key = 'uno.' + (pin < 14 ? 'D' + pin : 'A' + (pin - 14));
+        p.port.setPin(i, circuit.voltage(board, key) > 2.5);
+      }
+    }
+  }
   pinsChanged(p) {
     const c = this.cpu.cycles;
+    let liveRefresh = false;
     for (let i = 0; i < p.n; i++) {
       const pin = p.base + i, st = p.port.pinState(i), s = this.stat[pin];
       const mode = st === PinState.Input ? INPUT : st === PinState.InputPullUp ? INPUT_PULLUP : OUTPUT;
@@ -76,6 +100,7 @@ export class AvrEngine {
         s.last = c;
         s.level = level;
         this.board.writeLevel(pin, level, c);
+        liveRefresh = true;
         const nd = this.board.neoDec && this.board.neoDec[pin];
         if (nd) for (const d of nd) d.edge(level, c);
         if (level) { s.rise = c; s.edges++; }
@@ -86,7 +111,9 @@ export class AvrEngine {
       } else if (mode !== OUTPUT && s.level) {
         s.high += c - s.last; s.last = c; s.level = false;
       }
+      if (prevMode !== mode) liveRefresh = true;
     }
+    if (liveRefresh && this.board.liveInputs && !this._refreshing) { this._refreshing = true; try { this.refreshInputs(); } finally { this._refreshing = false; } }
   }
   /** Run fn after the given number of CPU cycles. */
   schedule(cycles, fn) { const at = this.cpu.cycles + cycles; this.events.push({ at, fn }); this.evMin = Math.min(this.evMin, at); }
@@ -107,15 +134,8 @@ export class AvrEngine {
   /** Run for dtMs of emulated time. */
   step(dtMs) {
     const { cpu, board, circuit } = this;
-    // feed inputs from the circuit
-    for (const p of this.ports) for (let i = 0; i < p.n; i++) {
-      const pin = p.base + i;
-      if (board.mode[pin] !== OUTPUT) {
-        const key = 'uno.' + (pin < 14 ? 'D' + pin : 'A' + (pin - 14));
-        p.port.setPin(i, circuit.voltage(board, key) > 2.5);
-      }
-    }
-    for (let ch = 0; ch < 6; ch++) this.adc.channelValues[ch] = circuit.voltage(board, 'uno.A' + ch);
+    this.refreshInputs();
+    for (let ch = 0; ch < 8; ch++) this.adc.channelValues[ch] = circuit.voltage(board, 'uno.A' + ch);
     while (this.rx.length && !this.usart.rxBusy) { if (this.usart.writeByte(this.rx[0]) === false) break; this.rx.shift(); }
     const start = cpu.cycles;
     const end = start + Math.round(dtMs * (CPU_HZ / 1000));
@@ -126,7 +146,7 @@ export class AvrEngine {
     while (cpu.cycles < end) { avrInstruction(cpu); cpu.tick(); if (cpu.cycles >= this.evMin) this.runEvents(); }
     if (board.neoDec) for (const k in board.neoDec) for (const d of board.neoDec[k]) d.flush(cpu.cycles);
     const span = cpu.cycles - start || 1;
-    for (let pin = 0; pin < 20; pin++) {
+    for (let pin = 0; pin < 22; pin++) {
       const s = this.stat[pin];
       if (s.level) { s.high += cpu.cycles - s.last; s.last = cpu.cycles; }
       if (board.mode[pin] === OUTPUT) {
