@@ -19,6 +19,10 @@ const meta = [
   ['seg7', '7-segment counter', 'Drive a 7-segment display with bit patterns.'],
   ['lcd', 'LCD1602 hello', 'LiquidCrystal on an HD44780 LCD (4-bit mode).'],
   ['ldr', 'Photoresistor night light', 'LDR divider on A1 switches an LED.'],
+  ['breadboard', 'Breadboard blink', 'LED and resistor plugged into a breadboard. Columns connect, rails run along the edges.'],
+  ['neopixel', 'NeoPixel rainbow', 'Adafruit NeoPixel library driving an 8 pixel WS2812 strip.'],
+  ['sonar', 'HC-SR04 distance', 'pulseIn on the echo pin. Change the distance with the slider.'],
+  ['dht', 'DHT22 weather', 'DHT library reading temperature and humidity.'],
   ['servo', 'Servo sweep', 'The Servo library sweeping 0 to 180 degrees.'],
 ];
 const out = [];

@@ -19,25 +19,58 @@ const unoPins = [];
   bot.forEach((n, i) => { if (n) unoPins.push({ n, x: 62 + i * 14, y: 170, label: n.replace(/\.\d/, ''), side: 'bottom' }); });
 }
 
+// ---- breadboard (half size): 30 columns, rows a-e / f-j, two power rails on each side. Pitch 12.
+export const BB_PITCH = 12;
+export const BB_ROWS = { a: -48, b: -36, c: -24, d: -12, e: 0, f: 24, g: 36, h: 48, i: 60, j: 72 };
+export const BB_RAILS = { 'T+': -84, 'T-': -72, 'B+': 96, 'B-': 108 };
+const bbPins = [];
+for (let c = 1; c <= 30; c++) for (const r in BB_ROWS) bbPins.push({ n: r + c, x: (c - 15.5) * BB_PITCH, y: BB_ROWS[r] });
+for (const r in BB_RAILS) for (let i = 1; i <= 25; i++) bbPins.push({ n: r + i, x: (i - 13) * BB_PITCH, y: BB_RAILS[r] });
+
 export const PART_TYPES = {
   uno: { name: 'Arduino Uno', w: 270, h: 180, ox: 0, oy: 0, pins: unoPins, fixed: true, defaults: {} },
   led: { name: 'LED', pins: [{ n: 'A', x: 6, y: 34, label: 'A' }, { n: 'C', x: -6, y: 34, label: 'C' }], defaults: { color: 'red' }, colors: ['red', 'green', 'blue', 'yellow', 'white'] },
-  rgb: { name: 'RGB LED', pins: [{ n: 'R', x: -15, y: 34, label: 'R' }, { n: 'COM', x: -5, y: 34, label: '-' }, { n: 'G', x: 5, y: 34, label: 'G' }, { n: 'B', x: 15, y: 34, label: 'B' }], defaults: {} },
-  resistor: { name: 'Resistor', pins: [{ n: '1', x: -32, y: 0 }, { n: '2', x: 32, y: 0 }], defaults: { ohms: 220 } },
-  button: { name: 'Pushbutton', pins: [{ n: '1', x: -28, y: 0 }, { n: '2', x: 28, y: 0 }], defaults: {} },
+  rgb: { name: 'RGB LED', pins: [{ n: 'R', x: -18, y: 34, label: 'R' }, { n: 'COM', x: -6, y: 34, label: '-' }, { n: 'G', x: 6, y: 34, label: 'G' }, { n: 'B', x: 18, y: 34, label: 'B' }], defaults: {} },
+  resistor: { name: 'Resistor', pins: [{ n: '1', x: -36, y: 0 }, { n: '2', x: 36, y: 0 }], defaults: { ohms: 220 } },
+  button: { name: 'Pushbutton', pins: [{ n: '1', x: -36, y: 0 }, { n: '2', x: 36, y: 0 }], defaults: {} },
   switch: { name: 'Slide switch', pins: [{ n: '1', x: -12, y: 24 }, { n: '2', x: 0, y: 24 }, { n: '3', x: 12, y: 24 }], defaults: { on: false } },
-  pot: { name: 'Potentiometer', pins: [{ n: 'GND', x: -14, y: 36, label: 'GND' }, { n: 'SIG', x: 0, y: 36, label: 'SIG' }, { n: 'VCC', x: 14, y: 36, label: 'VCC' }], defaults: { ohms: 10000, pos: 0.5 } },
-  buzzer: { name: 'Buzzer', pins: [{ n: '1', x: -8, y: 32, label: '+' }, { n: '2', x: 8, y: 32, label: '-' }], defaults: {} },
-  servo: { name: 'Servo', pins: [{ n: 'GND', x: -10, y: 26, label: 'GND' }, { n: 'V+', x: 0, y: 26, label: 'V+' }, { n: 'PWM', x: 10, y: 26, label: 'PWM' }], defaults: {} },
+  pot: { name: 'Potentiometer', pins: [{ n: 'GND', x: -12, y: 36, label: 'GND' }, { n: 'SIG', x: 0, y: 36, label: 'SIG' }, { n: 'VCC', x: 12, y: 36, label: 'VCC' }], defaults: { ohms: 10000, pos: 0.5 } },
+  buzzer: { name: 'Buzzer', pins: [{ n: '1', x: -6, y: 32, label: '+' }, { n: '2', x: 6, y: 32, label: '-' }], defaults: {} },
+  servo: { name: 'Servo', pins: [{ n: 'GND', x: -12, y: 26, label: 'GND' }, { n: 'V+', x: 0, y: 26, label: 'V+' }, { n: 'PWM', x: 12, y: 26, label: 'PWM' }], defaults: {} },
   seg7: { name: '7-segment', pins: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp', 'COM'].map((n, i) => ({ n, x: -48 + i * 12, y: 52, label: n })), defaults: {} },
-  lcd1602: { name: 'LCD 1602', w: 200, pins: ['VSS', 'VDD', 'RS', 'RW', 'E', 'D4', 'D5', 'D6', 'D7'].map((n, i) => ({ n, x: -64 + i * 16, y: 44, label: n })), defaults: {} },
+  lcd1602: { name: 'LCD 1602', w: 200, pins: ['VSS', 'VDD', 'RS', 'RW', 'E', 'D4', 'D5', 'D6', 'D7'].map((n, i) => ({ n, x: -48 + i * 12, y: 44, label: n })), defaults: {} },
   ldr: { name: 'Photoresistor (LDR)', pins: [{ n: '1', x: -6, y: 34, label: '1' }, { n: '2', x: 6, y: 34, label: '2' }], defaults: { lux: 100 } },
+  bb: { name: 'Breadboard', pins: bbPins, defaults: {} },
+  neo: { name: 'NeoPixel strip', pins: [{ n: 'GND', x: -12, y: 30, label: 'GND' }, { n: 'VCC', x: 0, y: 30, label: '5V' }, { n: 'DIN', x: 12, y: 30, label: 'DIN' }], defaults: { n: 8 } },
+  hcsr04: { name: 'HC-SR04 ultrasonic', pins: [{ n: 'VCC', x: -18, y: 34, label: 'VCC' }, { n: 'TRIG', x: -6, y: 34, label: 'TRIG' }, { n: 'ECHO', x: 6, y: 34, label: 'ECHO' }, { n: 'GND', x: 18, y: 34, label: 'GND' }], defaults: { cm: 100 } },
+  dht22: { name: 'DHT22', pins: [{ n: 'VCC', x: -18, y: 34, label: 'VCC' }, { n: 'DATA', x: -6, y: 34, label: 'DATA' }, { n: 'NC', x: 6, y: 34, label: 'NC' }, { n: 'GND', x: 18, y: 34, label: 'GND' }], defaults: { temp: 24, hum: 40 } },
   gnd: { name: 'GND', pins: [{ n: 'P', x: 0, y: 0 }], defaults: {} },
   vcc: { name: '5V', pins: [{ n: 'P', x: 0, y: 0 }], defaults: {} },
 };
 
+const pinIndex = new Map();
 export function pinLocal(type, pinName) {
-  return PART_TYPES[type].pins.find((p) => p.n === pinName);
+  let m = pinIndex.get(type);
+  if (!m) { m = new Map(PART_TYPES[type].pins.map((p) => [p.n, p])); pinIndex.set(type, m); }
+  return m.get(pinName);
+}
+
+/** Pins of other parts that sit exactly on a breadboard hole: [[partPinKey, holeKey], ...]. */
+export function autoLinks(parts) {
+  const bbs = parts.filter((p) => p.type === 'bb');
+  if (!bbs.length) return [];
+  const holes = new Map();
+  for (const b of bbs) for (const q of PART_TYPES.bb.pins) { const [x, y] = pinAbs(b, q.n); holes.set(Math.round(x) + ',' + Math.round(y), b.id + '.' + q.n); }
+  const out = [];
+  for (const p of parts) {
+    if (p.type === 'bb' || p.type === 'uno') continue;
+    for (const q of PART_TYPES[p.type].pins) {
+      const [x, y] = pinAbs(p, q.n);
+      const h = holes.get(Math.round(x) + ',' + Math.round(y));
+      if (h) out.push([p.id + '.' + q.n, h]);
+    }
+  }
+  return out;
 }
 export function pinAbs(part, pinName) {
   const p = pinLocal(part.type, pinName);
@@ -52,6 +85,15 @@ export const ldrOhms = (lux) => Math.min(2e6, Math.max(100, 10000 * Math.pow(100
 const SW_ON = 0.01, SW_OFF = 1e9;
 export const MODELS = {
   uno: {},
+  bb: { elements: () => [], ties: (p) => {
+    const t = [];
+    for (let c = 1; c <= 30; c++) for (const r in BB_ROWS) t.push([r + c, p.id + '#' + c + (r < 'f' ? 't' : 'b')]);
+    for (const r in BB_RAILS) for (let i = 1; i <= 25; i++) t.push([r + i, p.id + '#' + r]);
+    return t;
+  } },
+  neo: { elements: () => [{ k: 'r', a: 'VCC', b: 'GND', ohms: 400 }] },
+  hcsr04: { elements: () => [{ k: 'r', a: 'VCC', b: 'GND', ohms: 1000 }] },
+  dht22: { elements: () => [{ k: 'r', a: 'VCC', b: 'GND', ohms: 5000 }, { k: 'r', a: 'VCC', b: 'DATA', ohms: 10000 }] },
   gnd: { ties: () => [['P', 'GND']] },
   vcc: { ties: () => [['P', 'VCC5']] },
   resistor: { elements: (p) => [{ k: 'r', a: '1', b: '2', ohms: +p.props.ohms || 1 }] },

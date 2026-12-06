@@ -79,3 +79,6 @@ dialog .row span{flex:1}
   #palette button{flex:none}
   #status{min-width:0}
 }
+
+.pin.bbpin{fill:transparent;stroke:none}
+.pin.bbpin:hover,.pin.bbpin.hot{fill:#fff;stroke:var(--accent);stroke-width:1.5}

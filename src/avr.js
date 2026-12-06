@@ -59,6 +59,7 @@ export class AvrEngine {
     this.ports = PORTS.map((p) => ({ ...p, port: new AVRIOPort(cpu, p.cfg) }));
     for (const p of this.ports) p.port.addListener(() => this.pinsChanged(p));
     this.winStart = 0;
+    this.events = []; this.evMin = Infinity;
     board.reset();
   }
   pinsChanged(p) {
@@ -66,13 +67,17 @@ export class AvrEngine {
     for (let i = 0; i < p.n; i++) {
       const pin = p.base + i, st = p.port.pinState(i), s = this.stat[pin];
       const mode = st === PinState.Input ? INPUT : st === PinState.InputPullUp ? INPUT_PULLUP : OUTPUT;
+      const prevMode = this.board.mode[pin], wasLow = prevMode === OUTPUT && !s.level;
       this.board.setMode(pin, mode);
+      if (wasLow && mode !== OUTPUT && this.board.onRelease) this.board.onRelease(pin, c);
       const level = st === PinState.High;
       if (mode === OUTPUT && level !== s.level) {
         if (s.level) s.high += c - s.last;
         s.last = c;
         s.level = level;
-        this.board.writeLevel(pin, level);
+        this.board.writeLevel(pin, level, c);
+        const nd = this.board.neoDec && this.board.neoDec[pin];
+        if (nd) for (const d of nd) d.edge(level, c);
         if (level) { s.rise = c; s.edges++; }
         else if (s.rise) {
           const us = (c - s.rise) / (CPU_HZ / 1e6);
@@ -82,6 +87,20 @@ export class AvrEngine {
         s.high += c - s.last; s.last = c; s.level = false;
       }
     }
+  }
+  /** Run fn after the given number of CPU cycles. */
+  schedule(cycles, fn) { const at = this.cpu.cycles + cycles; this.events.push({ at, fn }); this.evMin = Math.min(this.evMin, at); }
+  runEvents() {
+    const c = this.cpu.cycles;
+    const due = this.events.filter((e) => e.at <= c).sort((x, y) => x.at - y.at);
+    this.events = this.events.filter((e) => e.at > c);
+    this.evMin = this.events.reduce((m, e) => Math.min(m, e.at), Infinity);
+    for (const e of due) e.fn();
+  }
+  /** Drive an input pin from a device (echo, data line). Ignored while the sketch drives the pin. */
+  forcePin(pin, level) {
+    if (this.board.mode[pin] === OUTPUT) return;
+    for (const p of this.ports) if (pin >= p.base && pin < p.base + p.n) p.port.setPin(pin - p.base, !!level);
   }
   sendSerial(text) { for (const ch of text) this.rx.push(ch.charCodeAt(0)); }
 
@@ -104,7 +123,8 @@ export class AvrEngine {
     for (let s of this.stat) { s.high = 0; s.last = start; }
     for (const p of this.ports) this.pinsChanged(p);
     for (let s of this.stat) { s.high = 0; s.last = start; }
-    while (cpu.cycles < end) { avrInstruction(cpu); cpu.tick(); }
+    while (cpu.cycles < end) { avrInstruction(cpu); cpu.tick(); if (cpu.cycles >= this.evMin) this.runEvents(); }
+    if (board.neoDec) for (const k in board.neoDec) for (const d of board.neoDec[k]) d.flush(cpu.cycles);
     const span = cpu.cycles - start || 1;
     for (let pin = 0; pin < 20; pin++) {
       const s = this.stat[pin];

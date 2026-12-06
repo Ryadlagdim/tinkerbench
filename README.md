@@ -8,7 +8,7 @@ A Wokwi-style Arduino Uno simulator that runs entirely in your browser. No serve
 
 <img src="assets/mobile.png" width="260" alt="Phone layout">
 
-This is version 0.2, the second round (0.1 was the first). It is useful today, and it is not Wokwi. The honest list of what works and what does not is below.
+This is version 0.3, the third round (0.1 and 0.2 came before). It is useful today, and it is not Wokwi. The honest list of what works and what does not is below.
 
 ## How code runs (the important part)
 
@@ -30,7 +30,17 @@ tools/compile.sh path/to/MySketch        # writes build/MySketch.ino.hex
 
 Then use **Import** in Tinkerbench. The engine switches to AVR.
 
-## New in version 0.2
+## New in version 0.3
+
+- **Breadboard** (half size: 30 columns, rows a to e and f to j, two power rails on each side). Drag a part so a leg is near a hole and it snaps; every leg that sits in a hole is connected to that column strip (a to e are one strip, f to j another, the centre gap separates them, each rail is one strip). You can also wire to any hole. Moving the breadboard carries the parts plugged into it. Part pins are on a 12 px pitch so legs line up with holes. The circuit solver treats the strips as ideal wires, so shorting two legs in one column really shorts them.
+- **NeoPixel (WS2812) strip**, 1 to 16 pixels. In AVR mode the real `Adafruit_NeoPixel` library code runs and the 800 kHz bit stream is decoded from pin timing. In Sketch mode `Adafruit_NeoPixel strip(n, pin, flags)` supports `begin show clear setPixelColor setBrightness fill numPixels Color ColorHSV gamma32 getPixelColor rainbow`. Colour order is assumed GRB (the common one). The strip needs 5V and GND wired.
+- **HC-SR04 ultrasonic sensor** with a distance slider (2 to 400 cm, above 400 means no echo). Trigger needs a pulse of at least 5 us; the echo is 58.3 us per cm. Works with `pulseIn` and with polling loops in AVR mode; in Sketch mode `pulseIn(pin, HIGH [, timeout])` is supported for this sensor.
+- **DHT22** with temperature and humidity sliders. AVR mode runs the real Adafruit `DHT` library against a bit-accurate reply. Sketch mode supports `DHT dht(pin, DHT22)` with `begin readTemperature readHumidity computeHeatIndex`.
+- `isnan` and `pulseIn` in Sketch mode. 4 new examples (Breadboard blink, NeoPixel rainbow, HC-SR04 distance, DHT22 weather), 15 in total.
+
+Not done in this round, on purpose: OLED (needs an I2C and SSD1306 emulation), other boards (Nano, Mega), shift register, keypad, stepper. See the list below.
+
+## What was new in version 0.2
 
 - **LCD1602** with a real HD44780 controller emulation in 4-bit mode (RS, E, D4 to D7). In AVR mode the actual `LiquidCrystal` library code from the hex drives it; in Sketch mode `LiquidCrystal lcd(rs, en, d4, d5, d6, d7)` with `begin print println setCursor clear home display noDisplay cursor noCursor blink noBlink scrollDisplayLeft scrollDisplayRight leftToRight rightToLeft createChar write` works. Power pins are drawn but not checked.
 - **Photoresistor (LDR)** with a light slider (0.1 to 1000 lux, about 10 kOhm at 100 lux). It is a resistor in the circuit solver, so dividers and analogRead work in both engines.
@@ -58,11 +68,11 @@ Then use **Import** in Tinkerbench. The engine switches to AVR.
 
 ### Not supported yet (be aware)
 
-- Sketch mode: classes, structs, pointers (except `char*` strings), 2-D arrays, `#include` of libraries other than Servo and LiquidCrystal (the line is accepted, the library is not), function-like macros, interrupts, `pulseIn`, EEPROM, `PROGMEM`. These give a clear error or are ignored. Use AVR mode with a hex for them.
+- Sketch mode: classes, structs, pointers (except `char*` strings), 2-D arrays, `#include` of libraries other than Servo, LiquidCrystal, Adafruit_NeoPixel and DHT (the line is accepted, the library is not), function-like macros, interrupts, `pulseIn` on anything except the HC-SR04, EEPROM, `PROGMEM`. These give a clear error or are ignored. Use AVR mode with a hex for them.
 - AVR mode: no on-chip I2C/SPI devices, only USART0, ADC, timers and GPIO. Servo works because it is just pulse timing.
-- Parts: no OLED, NeoPixel, I2C LCD, DHT or ultrasonic sensors, keypad, stepper, relay, shift register or breadboard yet. Wires go pin to pin. The LCD has no backlight, contrast or R/W modelling, and 8-bit mode is not supported.
+- Parts: no OLED, I2C LCD, keypad, stepper, relay or shift register yet. Wires go pin to pin or pin to breadboard hole. The breadboard is one size (half), parts do not bend legs to span between strips, and the LED and other parts must be dropped so legs land exactly in holes (they snap within 10 px). DHT11 is not modelled, DHT22 only; other DHT libraries that send a different start handshake than the Adafruit one may not work. NeoPixel pixels are not chained (one strip per pin, no DOUT). The LCD has no backlight, contrast or R/W modelling, and 8-bit mode is not supported.
 - Electronics: DC only. No capacitors, transistors or inductors. Pins are modelled as 5 V sources with 25 ohm output resistance. Power draw limits are not enforced.
-- Boards: Uno only (no Mega, Nano, ESP32, Pico). No logic analyser, no debugger, no library manager, no real-time collaboration.
+- Boards: Uno only (no Mega, Nano, ESP32, Pico). The Nano has the same chip but a different pin layout, it is not added yet. No logic analyser, no debugger, no library manager, no real-time collaboration.
 - Very heavy sketches on slow phones can fall behind real time. Share links are for the circuit and code only (no hex, no serial history). Undo covers the circuit, not the code text or running state.
 - Not tested on a real iPhone or in Safari. Tested in Chrome desktop and in a Chrome phone-sized viewport with touch events.
 
@@ -76,11 +86,11 @@ npm run test:ui      # browser test with Chrome (set CHROME=/path/to/chrome)
 npm run examples     # rebuild src/examples.js (needs arduino-cli) or set HEXDIR to prebuilt hex
 ```
 
-Layout: `src/circuit.js` (netlist and solver), `src/interp.js` (Arduino to JS), `src/avr.js` (hex loading and avr8js wiring), `src/sim.js` (glue), `src/lcd.js` (HD44780), `src/share.js` (share links), `src/highlight.js`, `src/app.js` and `src/draw.js` (UI), `examples/` (sketch sources and circuits). The site is the `docs/` folder on GitHub Pages.
+Layout: `src/circuit.js` (netlist and solver), `src/interp.js` (Arduino to JS), `src/avr.js` (hex loading and avr8js wiring), `src/sim.js` (glue), `src/sensors.js` (NeoPixel decoder, HC-SR04 and DHT22 waveforms), `src/lcd.js` (HD44780), `src/share.js` (share links), `src/highlight.js`, `src/app.js` and `src/draw.js` (UI), `examples/` (sketch sources and circuits). The site is the `docs/` folder on GitHub Pages.
 
 ## Roadmap
 
-Breadboard (next), OLED, NeoPixel, ultrasonic and DHT sensors, shift register, Arduino Nano and Mega, compile through a user-supplied backend, autocomplete, logic analyser, wire waypoints, undo for code and the editor's own history, multiple files.
+OLED (SSD1306 over I2C), shift register, keypad, stepper, DHT11, Arduino Nano and Mega, compile through a user-supplied backend, autocomplete, logic analyser, wire waypoints, undo for code and the editor's own history, multiple files.
 
 ## Credits
 

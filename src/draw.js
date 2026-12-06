@@ -1,5 +1,5 @@
 // SVG drawing for each part (local coordinates). Live bits carry classes the app updates each frame.
-import { PART_TYPES } from './parts.js';
+import { PART_TYPES, BB_ROWS, BB_RAILS } from './parts.js';
 
 const COL = { red: '#ff3b3b', green: '#27e06b', blue: '#3b82ff', yellow: '#ffd23b', white: '#f4f4f4', orange: '#ff9b3b' };
 export const ledColor = (c) => COL[c] || c;
@@ -36,7 +36,7 @@ export function drawPart(p) {
         <text class="partname" y="-18">${p.id}</text>`;
     }
     case 'rgb': {
-      return `${leg(-15, 12, 34)}${leg(-5, 12, 34)}${leg(5, 12, 34)}${leg(15, 12, 34)}<g data-drag="1">
+      return `${leg(-18, 12, 34)}${leg(-6, 12, 34)}${leg(6, 12, 34)}${leg(18, 12, 34)}<g data-drag="1">
         <circle class="lgR" r="26" fill="#ff2020" opacity="0" style="filter:blur(6px);mix-blend-mode:screen"/>
         <circle class="lgG" r="26" fill="#20ff40" opacity="0" style="filter:blur(6px);mix-blend-mode:screen"/>
         <circle class="lgB" r="26" fill="#2050ff" opacity="0" style="filter:blur(6px);mix-blend-mode:screen"/>
@@ -46,13 +46,13 @@ export function drawPart(p) {
     }
     case 'resistor': {
       const b = bands(props.ohms);
-      return `        <line x1="-32" y1="0" x2="32" y2="0" stroke="#c9ced3" stroke-width="2"/>
+      return `        <line x1="-36" y1="0" x2="36" y2="0" stroke="#c9ced3" stroke-width="2"/>
         <rect x="-22" y="-7" width="44" height="14" rx="6" fill="#d9b98a" data-drag="1"/>
         <rect x="-14" y="-7" width="4" height="14" fill="${b[0]}"/><rect x="-6" y="-7" width="4" height="14" fill="${b[1]}"/><rect x="2" y="-7" width="4" height="14" fill="${b[2]}"/><rect x="12" y="-7" width="3" height="14" fill="#c9b037"/>
         ${frame(-24, -9, 48, 18)}<text class="partname" y="-14">${fmtOhms(props.ohms)}&#937;</text>`;
     }
     case 'button':
-      return `<line x1="-28" y1="0" x2="-16" y2="0" stroke="#c9ced3" stroke-width="2"/><line x1="16" y1="0" x2="28" y2="0" stroke="#c9ced3" stroke-width="2"/>
+      return `<line x1="-36" y1="0" x2="-16" y2="0" stroke="#c9ced3" stroke-width="2"/><line x1="16" y1="0" x2="36" y2="0" stroke="#c9ced3" stroke-width="2"/>
         <rect x="-17" y="-17" width="34" height="34" rx="5" fill="#3a3f46" data-drag="1"/>
         <circle class="bcap" r="10" fill="#d33" stroke="#711" stroke-width="2" data-act="press" style="cursor:pointer"/>
         <text class="partname" y="-22">${p.id}</text>`;
@@ -63,18 +63,18 @@ export function drawPart(p) {
         <rect class="lever" x="${props.on ? 2 : -12}" y="-8" width="10" height="16" rx="2" fill="#ccd" data-act="toggle" style="cursor:pointer"/>
         <text class="partname" y="-15">${p.id}</text>`;
     case 'pot':
-      return `${leg(-14, 18, 36)}${leg(0, 18, 36)}${leg(14, 18, 36)}
+      return `${leg(-12, 18, 36)}${leg(0, 18, 36)}${leg(12, 18, 36)}
         <rect x="-24" y="-24" width="48" height="44" rx="6" fill="#2f5d94" data-drag="1"/>
         <circle r="15" fill="#d9dee3" stroke="#8b96a1" stroke-width="2" data-act="turn" style="cursor:grab"/>
         <line class="pk" x1="0" y1="0" x2="0" y2="-12" stroke="#2f5d94" stroke-width="3" stroke-linecap="round" data-act="turn" transform="rotate(${-135 + 270 * (+props.pos || 0)})"/>
         <text class="partname" y="-29">${p.id}</text>`;
     case 'buzzer':
-      return `${leg(-8, 10, 32)}${leg(8, 10, 32)}
+      return `${leg(-6, 10, 32)}${leg(6, 10, 32)}
         <circle r="19" fill="#1b1d20" stroke="#444" stroke-width="2" data-drag="1"/><circle r="4" fill="#000"/>
         <g class="bw" opacity="0" fill="none" stroke="#9fe" stroke-width="2"><path d="M22 -8 a14 14 0 0 1 0 16"/><path d="M28 -13 a22 22 0 0 1 0 26"/></g>
         <text x="-8" y="-6" fill="#aaa" font-size="8" text-anchor="middle">+</text><text class="partname" y="-25">${p.id}</text>`;
     case 'servo':
-      return `${leg(-10, 16, 26)}${leg(0, 16, 26)}${leg(10, 16, 26)}
+      return `${leg(-12, 16, 26)}${leg(0, 16, 26)}${leg(12, 16, 26)}
         <rect x="-38" y="-16" width="76" height="32" rx="4" fill="#2c3e50" data-drag="1"/>
         <rect x="-44" y="-4" width="8" height="8" fill="#2c3e50"/>
         <circle cx="-20" cy="0" r="9" fill="#1a252f"/>
@@ -102,8 +102,38 @@ export function drawPart(p) {
           <text class="lcdr0" x="-88" y="-6" textLength="176" lengthAdjust="spacingAndGlyphs" xml:space="preserve">                </text>
           <text class="lcdr1" x="-88" y="14" textLength="176" lengthAdjust="spacingAndGlyphs" xml:space="preserve">                </text></g>
         <text x="-96" y="32" fill="#9fb0c0" font-size="7">LCD1602 (power pins are decorative)</text>
-        ${[-64, -48, -32, -16, 0, 16, 32, 48, 64].map((x) => `<line x1="${x}" y1="38" x2="${x}" y2="44" stroke="#c9ced3" stroke-width="2"/>`).join('')}
+        ${[-48, -36, -24, -12, 0, 12, 24, 36, 48].map((x) => `<line x1="${x}" y1="38" x2="${x}" y2="44" stroke="#c9ced3" stroke-width="2"/>`).join('')}
         <text class="partname" y="-40">${p.id}</text>`;
+    case 'bb': {
+      const holes = PART_TYPES.bb.pins.map((q) => `<rect x="${q.x - 2.5}" y="${q.y - 2.5}" width="5" height="5" rx="1" fill="#4a4f55"/>`).join('');
+      const nums = Array.from({ length: 6 }, (_, i) => { const c = i === 0 ? 1 : i * 5; const x = (c - 15.5) * 12; return `<text x="${x}" y="-56" fill="#8a8f95" font-size="6" text-anchor="middle">${c}</text><text x="${x}" y="84" fill="#8a8f95" font-size="6" text-anchor="middle">${c}</text>`; }).join('');
+      const letters = Object.entries(BB_ROWS).map(([r, y]) => `<text x="-186" y="${y + 2}" fill="#8a8f95" font-size="6" text-anchor="middle">${r}</text><text x="186" y="${y + 2}" fill="#8a8f95" font-size="6" text-anchor="middle">${r}</text>`).join('');
+      const rails = Object.entries(BB_RAILS).map(([r, y]) => `<line x1="-156" y1="${y + (y < 0 ? -7 : 7)}" x2="156" y2="${y + (y < 0 ? -7 : 7)}" stroke="${r[1] === '+' ? '#e74c3c' : '#3b82f6'}" stroke-width="1.5"/><text x="-166" y="${y + 2}" fill="${r[1] === '+' ? '#e74c3c' : '#3b82f6'}" font-size="8" text-anchor="middle">${r[1]}</text>`).join('');
+      return `<rect x="-194" y="-98" width="388" height="218" rx="8" fill="#e9e5d8" stroke="#bdb8a8" stroke-width="2" data-drag="1"/>
+        <rect x="-186" y="9" width="372" height="12" fill="#cfcabb" data-drag="1"/><text x="0" y="18" fill="#9a957f" font-size="7" text-anchor="middle" pointer-events="none">drag the board here</text>${rails}${nums}${letters}${holes}
+        <text class="partname" y="-104">${p.id}</text>`;
+    }
+    case 'neo': {
+      const n = Math.max(1, Math.min(16, +props.n || 8));
+      let px = '';
+      for (let i = 0; i < n; i++) px += `<rect x="${i * 20 - 8}" y="-8" width="16" height="16" rx="2" fill="#d8d8d8"/><circle class="ng${i}" cx="${i * 20}" cy="0" r="14" fill="#fff" opacity="0" style="filter:blur(5px)"/><circle class="np${i}" cx="${i * 20}" cy="0" r="5.5" fill="#222" stroke="#999" stroke-width=".8"/>`;
+      return `${leg(-12, 14, 30)}${leg(0, 14, 30)}${leg(12, 14, 30)}
+        <rect x="-16" y="-14" width="${n * 20 + 4}" height="28" rx="3" fill="#20242a" data-drag="1"/>${px}
+        <text class="partname" y="-20">${p.id}</text>`;
+    }
+    case 'hcsr04':
+      return `${leg(-18, 20, 34)}${leg(-6, 20, 34)}${leg(6, 20, 34)}${leg(18, 20, 34)}
+        <rect x="-36" y="-22" width="72" height="42" rx="3" fill="#1f6fb5" data-drag="1"/>
+        <circle cx="-17" cy="-3" r="13" fill="#c8ccd0" stroke="#7b8087" stroke-width="2"/><circle cx="-17" cy="-3" r="8" fill="#555"/>
+        <circle cx="17" cy="-3" r="13" fill="#c8ccd0" stroke="#7b8087" stroke-width="2"/><circle cx="17" cy="-3" r="8" fill="#555"/>
+        <text x="0" y="15" fill="#cfe6ff" font-size="7" text-anchor="middle">HC-SR04</text>
+        <text class="partname" y="-28">${p.id} ${props.cm} cm</text>`;
+    case 'dht22':
+      return `${leg(-18, 14, 34)}${leg(-6, 14, 34)}${leg(6, 14, 34)}${leg(18, 14, 34)}
+        <rect x="-24" y="-36" width="48" height="50" rx="4" fill="#e8ecef" stroke="#aab" data-drag="1"/>
+        ${[-28, -22, -16, -10, -4, 2].map((y) => `<line x1="-16" y1="${y}" x2="16" y2="${y}" stroke="#b9c0c6" stroke-width="2"/>`).join('')}
+        <text x="0" y="10" fill="#334" font-size="7" text-anchor="middle">DHT22</text>
+        <text class="partname" y="-42">${p.id} ${props.temp}&deg;C ${props.hum}%</text>`;
     case 'gnd':
       return `<line x1="0" y1="0" x2="0" y2="8" stroke="#ccc" stroke-width="2"/><line x1="-10" y1="8" x2="10" y2="8" stroke="#ccc" stroke-width="2"/><line x1="-6" y1="12" x2="6" y2="12" stroke="#ccc" stroke-width="2"/><line x1="-2" y1="16" x2="2" y2="16" stroke="#ccc" stroke-width="2"/>${frame(-12, 0, 24, 18)}`;
     case 'vcc':

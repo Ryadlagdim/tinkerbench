@@ -8,7 +8,8 @@ export class CompileError extends Error {
 
 // ---------------------------------------------------------------- tokenizer
 const KEYWORD_TYPES = new Set(['void', 'int', 'long', 'short', 'byte', 'bool', 'boolean', 'char', 'float', 'double',
-  'String', 'unsigned', 'signed', 'uint8_t', 'uint16_t', 'uint32_t', 'int8_t', 'int16_t', 'int32_t', 'size_t', 'Servo', 'LiquidCrystal', 'word']);
+  'String', 'unsigned', 'signed', 'uint8_t', 'uint16_t', 'uint32_t', 'int8_t', 'int16_t', 'int32_t', 'size_t', 'Servo', 'LiquidCrystal', 'Adafruit_NeoPixel', 'DHT', 'word']);
+const OBJ_CTORS = { LiquidCrystal: 'LiquidCrystal needs 6 pins: LiquidCrystal(rs, en, d4, d5, d6, d7)', Adafruit_NeoPixel: 'Adafruit_NeoPixel(count, pin, flags) needs at least a count and a pin', DHT: 'DHT(pin, type) needs a pin and a type (DHT22 or DHT11)' };
 const QUALS = new Set(['const', 'static', 'volatile', 'extern', 'register']);
 
 function tokenize(src) {
@@ -143,6 +144,7 @@ const CONSTS = {
   HIGH: 1, LOW: 0, INPUT, OUTPUT, INPUT_PULLUP, LED_BUILTIN: 13, true: 1, false: 1 && 0,
   A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, PI: Math.PI, HEX: 16, DEC: 10, BIN: 2, OCT: 8,
   MSBFIRST: 1, LSBFIRST: 0, SDA: 18, SCL: 19,
+  NEO_GRB: 0x52, NEO_RGB: 0x06, NEO_RGBW: 0x1b, NEO_GRBW: 0x52, NEO_KHZ800: 0, NEO_KHZ400: 0x100, DHT11: 11, DHT21: 21, DHT22: 22, NAN: NaN,
 };
 for (let i = 0; i < 20; i++) CONSTS['PIN_' + i] = i;
 const FLOAT_CONSTS = new Set(['PI']);
@@ -159,6 +161,9 @@ const BUILTINS = {
   delayMicroseconds: ['void', (a) => `(await rt.delay((${a})/1000))`],
   millis: ['ulong', () => 'rt.millis()'],
   micros: ['ulong', () => 'rt.micros()'],
+  pulseIn: ['ulong', (a) => `(await rt.pulseIn(${a}))`],
+  pulseInLong: ['ulong', (a) => `(await rt.pulseIn(${a}))`],
+  isnan: ['bool', (a) => `(Number.isNaN(${a})?1:0)`],
   tone: ['void', (a) => `rt.tone(${a})`],
   noTone: ['void', (a) => `rt.noTone(${a})`],
   randomSeed: ['void', (a) => `rt.randomSeed(${a})`],
@@ -238,7 +243,7 @@ class Compiler {
       case 'float': case 'double': t = 'float'; break;
       case 'String': t = 'String'; break;
       case 'Servo': t = 'Servo'; break;
-      case 'LiquidCrystal': t = 'LiquidCrystal'; break;
+      case 'LiquidCrystal': case 'Adafruit_NeoPixel': case 'DHT': t = base; break;
       default: t = 'int';
     }
     if (this.isOp('*')) { // char* / const char* -> String
@@ -290,7 +295,7 @@ class Compiler {
     const startTok = this.tok;
     const type = this.parseType();
     const name = this.ident();
-    if (this.isOp('(') && type !== 'LiquidCrystal') return this.funcDef(type, name);
+    if (this.isOp('(') && !OBJ_CTORS[type]) return this.funcDef(type, name);
     this.p -= 1; // back to name
     return this.varDecl(type, true, startTok);
   }
@@ -349,7 +354,13 @@ class Compiler {
         if (this.isOp('[')) this.err('Multi-dimensional arrays are not supported');
       }
       let init = null, initT = null;
-      if (this.eat('=')) {
+      if (OBJ_CTORS[type] && this.isOp('=') && this.peek().t === 'id' && this.peek().v === type && this.peek(2).v === '(') {
+        this.p += 3;
+        const a = []; if (!this.isOp(')')) do { a.push(this.assign().code); } while (this.eat(','));
+        this.expect(')');
+        if (type === 'LiquidCrystal' ? a.length !== 6 : a.length < 2) this.err(OBJ_CTORS[type]);
+        init = `new rt.${type}(${a.join(',')})`;
+      } else if (this.eat('=')) {
         if (isArr) {
           this.expect('{');
           const items = [];
@@ -363,11 +374,11 @@ class Compiler {
           init = type === 'String' ? (e.type === 'String' || e.type === 'cstr' ? e.code : `rt.str(${e.code},'${e.type}')`) : coerce(e.code, e.type, type);
           initT = e.type;
         }
-      } else if (type === 'LiquidCrystal' && this.eat('(')) {
+      } else if (OBJ_CTORS[type] && this.eat('(')) {
         const a = []; if (!this.isOp(')')) do { a.push(this.assign().code); } while (this.eat(','));
         this.expect(')');
-        if (a.length !== 6) this.err('LiquidCrystal needs 6 pins: LiquidCrystal(rs, en, d4, d5, d6, d7)');
-        init = `new rt.LiquidCrystal(${a.join(',')})`;
+        if (type === 'LiquidCrystal' ? a.length !== 6 : a.length < 2) this.err(OBJ_CTORS[type]);
+        init = `new rt.${type}(${a.join(',')})`;
       } else if (type === 'Servo' && this.isOp('(')) { this.err('Unexpected ('); }
       const zero = type === 'String' ? "''" : type === 'Servo' ? 'new rt.Servo()' : '0';
       if (isArr) {
@@ -644,6 +655,19 @@ class Compiler {
       if (name === 'print' || name === 'println') return { code: `${obj.code}.print(${a.length ? `rt.str(${a[0].code},'${a[0].type}')` : "''"})`, type: 'void' };
       return { code: `${obj.code}.${name}(${a.map((x) => x.code).join(',')})`, type: 'void' };
     }
+    if (obj.type === 'Adafruit_NeoPixel') {
+      const a = this.args();
+      const known = ['begin', 'show', 'clear', 'setPixelColor', 'setBrightness', 'fill', 'numPixels', 'Color', 'getPixelColor', 'updateLength', 'setPin', 'canShow', 'rainbow', 'ColorHSV', 'gamma32', 'getBrightness'];
+      if (!known.includes(name)) this.err(`strip.${name}() is not supported`);
+      const ret = ['numPixels', 'Color', 'getPixelColor', 'ColorHSV', 'gamma32', 'getBrightness'].includes(name) ? 'ulong' : name === 'canShow' ? 'bool' : 'void';
+      return { code: `${obj.code}.${name}(${a.map((x) => x.code).join(',')})`, type: ret };
+    }
+    if (obj.type === 'DHT') {
+      const a = this.args();
+      const known = ['begin', 'readTemperature', 'readHumidity', 'computeHeatIndex', 'convertCtoF', 'convertFtoC'];
+      if (!known.includes(name)) this.err(`dht.${name}() is not supported`);
+      return { code: `${obj.code}.${name}(${a.map((x) => x.code).join(',')})`, type: name === 'begin' ? 'void' : 'float' };
+    }
     if (obj.type === 'Servo') {
       const a = this.args();
       const known = ['attach', 'detach', 'write', 'writeMicroseconds', 'read', 'attached'];
@@ -803,6 +827,48 @@ export class Runtime {
       rightToLeft() { this.mode &= ~2; this._send(0, 4 | this.mode); }
       createChar(n, arr) { this._send(0, 0x40 | ((n & 7) << 3)); for (let i = 0; i < 8; i++) this._send(1, arr[i] || 0); this._send(0, 0x80); }
     };
+    this.Adafruit_NeoPixel = class {
+      constructor(n, pin) { this.n = n | 0; this.pin = pin; this.px = new Array(this.n).fill(0); this.br = 255; }
+      begin() { self.io.pinMode(this.pin, 1); }
+      Color(r, g, b) { return (((r & 255) << 16) | ((g & 255) << 8) | (b & 255)) >>> 0; }
+      ColorHSV(h, s = 255, v = 255) {
+        h = (h & 0xffff) / 65536 * 6; const i = Math.floor(h), f = h - i, S = s / 255, V = v / 255;
+        const p = V * (1 - S), q = V * (1 - S * f), t = V * (1 - S * (1 - f));
+        const [r, g, b] = [[V, t, p], [q, V, p], [p, V, t], [p, q, V], [t, p, V], [V, p, q]][i % 6];
+        return this.Color(Math.round(r * 255), Math.round(g * 255), Math.round(b * 255));
+      }
+      gamma32(c) { const f = (x) => Math.round(255 * Math.pow(x / 255, 2.6)); return this.Color(f((c >> 16) & 255), f((c >> 8) & 255), f(c & 255)); }
+      setPixelColor(i, r, g, b) { if (i < 0 || i >= this.n) return; this.px[i] = g === undefined ? (r >>> 0) & 0xffffff : this.Color(r, g, b); }
+      getPixelColor(i) { return i >= 0 && i < this.n ? this.px[i] : 0; }
+      fill(c = 0, first = 0, count = 0) { const end = count ? Math.min(this.n, first + count) : this.n; for (let i = Math.max(0, first); i < end; i++) this.px[i] = c >>> 0; }
+      rainbow(first = 0, cycles = 1, sat = 255, bri = 255) { for (let i = 0; i < this.n; i++) this.px[i] = this.ColorHSV(first + Math.round(65536 * cycles * i / this.n), sat, bri); }
+      clear() { this.px.fill(0); }
+      setBrightness(b) { this.br = b & 255; }
+      getBrightness() { return this.br; }
+      updateLength(n) { this.n = n | 0; this.px = new Array(this.n).fill(0); }
+      setPin(p) { this.pin = p; self.io.pinMode(p, 1); }
+      canShow() { return 1; }
+      numPixels() { return this.n; }
+      show() {
+        const sc = (x) => (this.br === 255 ? x : (x * (this.br + 1)) >> 8);
+        self.io.neoShow(this.pin, this.px.map((c) => [sc((c >> 16) & 255), sc((c >> 8) & 255), sc(c & 255)]));
+      }
+    };
+    this.DHT = class {
+      constructor(pin) { this.pin = pin; }
+      begin() { self.io.pinMode(this.pin, 2); }
+      _r() { return self.io.dhtRead(this.pin); }
+      readTemperature(f) { const r = this._r(); return r ? (f ? r.temp * 1.8 + 32 : r.temp) : NaN; }
+      readHumidity() { const r = this._r(); return r ? r.hum : NaN; }
+      convertCtoF(c) { return c * 1.8 + 32; }
+      convertFtoC(f) { return (f - 32) * 0.55555; }
+      computeHeatIndex(t, h, isF) {
+        if (!isF) t = this.convertCtoF(t);
+        let hi = 0.5 * (t + 61 + (t - 68) * 1.2 + h * 0.094);
+        if (hi > 79) hi = -42.379 + 2.04901523 * t + 10.14333127 * h - 0.22475541 * t * h - 0.00683783 * t * t - 0.05481717 * h * h + 0.00122874 * t * t * h + 0.00085282 * t * h * h - 0.00000199 * t * t * h * h;
+        return isF ? hi : this.convertFtoC(hi);
+      }
+    };
     this.Servo = class {
       constructor() { this.pin = -1; this.angle = 90; }
       attach(pin) { this.pin = pin; self.io.servoPulse(pin, this.us()); }
@@ -816,6 +882,7 @@ export class Runtime {
   }
   // ---- timing
   millis() { return Math.floor(this.now) >>> 0; }
+  async pulseIn(p, level, timeout = 1000000) { return (await this.io.pulseIn(p, level ? 1 : 0, timeout)) || 0; }
   micros() { return Math.floor(this.now * 1000) >>> 0; }
   delay(ms) {
     ms = Math.max(0, +ms || 0);

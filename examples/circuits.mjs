@@ -53,4 +53,21 @@ export const circuits = {
     parts: [UNO, P('sv1', 'servo', 520, 110)],
     wires: [W('uno.D9', 'sv1.PWM', '#f39c12'), W('sv1.V+', 'uno.5V', '#e74c3c'), W('sv1.GND', 'uno.GND.1', '#222')],
   },
+  breadboard: {
+    // Breadboard at (435, 90): column c is at x = 435 + (c - 15.5) * 12, rows a-e at y = 90 - 48 .. 90.
+    parts: [UNO, P('bb1', 'bb', 435, 90), P('led1', 'led', 375, 56, { color: 'red' }), P('r1', 'resistor', 417, 66, { ohms: 220 })],
+    wires: [W('uno.D8', 'bb1.a17', '#2e86de'), W('bb1.a10', 'bb1.T-3', '#222'), W('bb1.T-1', 'uno.GND.1', '#222')],
+  },
+  neopixel: {
+    parts: [UNO, P('neo1', 'neo', 400, 100, { n: 8 })],
+    wires: [W('uno.D6', 'neo1.DIN', '#27ae60'), W('neo1.VCC', 'uno.5V', '#e74c3c'), W('neo1.GND', 'uno.GND.1', '#222')],
+  },
+  sonar: {
+    parts: [UNO, P('us1', 'hcsr04', 580, 120, { cm: 120 }), P('r1', 'resistor', 440, 170, { ohms: 220 }), P('led1', 'led', 400, 80, { color: 'red' })],
+    wires: [W('us1.VCC', 'uno.5V', '#e74c3c'), W('us1.TRIG', 'uno.D9', '#f1c40f'), W('us1.ECHO', 'uno.D10', '#27ae60'), W('us1.GND', 'uno.GND.1', '#222'), W('uno.D8', 'r1.1', '#2e86de'), W('r1.2', 'led1.A', '#2e86de'), W('led1.C', 'uno.GND.1', '#222')],
+  },
+  dht: {
+    parts: [UNO, P('dht1', 'dht22', 580, 120, { temp: 24, hum: 40 })],
+    wires: [W('dht1.VCC', 'uno.5V', '#e74c3c'), W('dht1.DATA', 'uno.D2', '#f39c12'), W('dht1.GND', 'uno.GND.1', '#222')],
+  },
 };

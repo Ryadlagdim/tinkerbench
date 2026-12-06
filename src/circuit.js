@@ -1,6 +1,6 @@
 // Netlist building and a small DC solver (modified nodal analysis).
 // Parts are described by their electrical model in parts.js.
-import { MODELS } from './parts.js';
+import { MODELS, autoLinks } from './parts.js';
 import { INPUT_PULLUP, OUTPUT, pinNumber } from './board.js';
 
 class UF {
@@ -52,6 +52,7 @@ export class Circuit {
     for (const g of ['uno.GND.1', 'uno.GND.2', 'uno.GND.3']) uf.union(g, 'GND');
     uf.union('uno.5V', 'VCC5');
     for (const w of this.wires) uf.union(w.a, w.b);
+    for (const [a, b] of autoLinks(this.parts)) uf.union(a, b);
     for (const p of this.parts) {
       const m = MODELS[p.type];
       if (m && m.ties) for (const [pin, net] of m.ties(p)) uf.union(p.id + '.' + pin, net);
@@ -120,6 +121,10 @@ export class Circuit {
       if (m === OUTPUT) srcs.push([node(key), 5 * duty[p], 1 / R_PIN]);
       else if (m === INPUT_PULLUP) srcs.push([node(key), 5, 1 / R_PULLUP]);
       else node(key);
+    }
+    for (const p of this.parts) {
+      if (p.type === 'hcsr04' && p.state && p.state.echo) srcs.push([node(p.id + '.ECHO'), 5, 100]);
+      if (p.type === 'dht22' && p.state && p.state.line) srcs.push([node(p.id + '.DATA'), 0, 100]);
     }
     // onboard LED (D13 through 1k)
     addR('uno.D13', 'uno.L', 1000);

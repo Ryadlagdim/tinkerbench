@@ -1,5 +1,5 @@
 import { Sim } from './sim.js';
-import { PART_TYPES, pinAbs } from './parts.js';
+import { PART_TYPES, pinAbs, autoLinks } from './parts.js';
 import { drawPart, ledColor } from './draw.js';
 import { EXAMPLES } from './examples.js';
 import { parseHex } from './avr.js';
@@ -93,8 +93,9 @@ function setView() { svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} 
 function fit() {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const p of state.parts) {
-    const w = p.type === 'uno' ? 270 : p.type === 'lcd1602' ? 230 : 130, h = p.type === 'uno' ? 180 : 60;
-    const ox = p.type === 'uno' ? 0 : -w / 2 - 10, oy = p.type === 'uno' ? 0 : -50;
+    const bb = p.type === 'bb';
+    const w = p.type === 'uno' ? 270 : bb ? 400 : p.type === 'lcd1602' ? 230 : 130, h = p.type === 'uno' ? 180 : bb ? 230 : 60;
+    const ox = p.type === 'uno' ? 0 : bb ? -200 : -w / 2 - 10, oy = p.type === 'uno' ? 0 : bb ? -100 : -50;
     x0 = Math.min(x0, p.x + ox - 10); y0 = Math.min(y0, p.y + oy - 10); x1 = Math.max(x1, p.x + ox + w + 30); y1 = Math.max(y1, p.y + oy + h + 80);
   }
   const r = svg.getBoundingClientRect(), asp = (r.width || 700) / (r.height || 500);
@@ -109,6 +110,7 @@ function dirOf(p, name) {
   let d;
   if (p.type === 'uno') d = loc.side === 'top' ? [0, -1] : [0, 1];
   else if (p.type === 'vcc') d = [0, -1];
+  else if (p.type === 'bb') d = [0, loc.y < 12 ? -1 : 1];
   else if (Math.abs(loc.y) < 12) d = [Math.sign(loc.x) || 1, 0];
   else d = [0, Math.sign(loc.y) || 1];
   const r = ((p.rot || 0) % 360 + 360) % 360;
@@ -139,7 +141,7 @@ function render() {
   svg.innerHTML = '';
   layers = { hits: el('g', {}, svg), parts: el('g', {}, svg), wires: el('g', {}, svg), pins: el('g', {}, svg), over: el('g', {}, svg) };
   partEls = new Map();
-  for (const p of state.parts) {
+  for (const p of drawOrder()) {
     const g = el('g', { 'data-part': p.id, transform: `translate(${p.x} ${p.y}) rotate(${p.type === 'uno' ? 0 : p.rot || 0})` }, layers.parts);
     g.innerHTML = drawPart(p);
     partEls.set(p.id, g);
@@ -161,16 +163,18 @@ function renderWires() {
     el('path', { d, class: 'wirehit' }, g);
   }
 }
+const drawOrder = () => [...state.parts.filter((p) => p.type === 'bb'), ...state.parts.filter((p) => p.type !== 'bb')];
 function renderPins() {
   layers.pins.innerHTML = '';
-  for (const p of state.parts) {
+  for (const p of drawOrder()) {
+    const small = p.type === 'bb';
     for (const q of PART_TYPES[p.type].pins) {
       const [x, y] = pinAbs(p, q.n);
       const key = p.id + '.' + q.n;
       const hot = pending === key;
-      el('circle', { cx: x, cy: y, r: 4, class: 'pin' + (hot ? ' hot' : ''), 'data-pin': key }, layers.pins);
-      el('circle', { cx: x, cy: y, r: 9, class: 'pinhit', 'data-pin': key }, layers.pins);
-      if (p.type !== 'uno' && q.label && PART_TYPES[p.type].pins.length > 1 && p.type !== 'seg7') {
+      el('circle', { cx: x, cy: y, r: small ? 2.5 : 4, class: 'pin' + (hot ? ' hot' : '') + (small ? ' bbpin' : ''), 'data-pin': key }, layers.pins);
+      el('circle', { cx: x, cy: y, r: small ? 5 : 9, class: 'pinhit', 'data-pin': key }, layers.pins);
+      if (!small && p.type !== 'uno' && q.label && PART_TYPES[p.type].pins.length > 1 && p.type !== 'seg7') {
         const [dx, dy] = dirOf(p, q.n);
         const t = el('text', { x: x + dx * 9, y: y + dy * 9 + 2, class: 'pinlbl', 'font-size': 6 }, layers.pins);
         t.textContent = q.label;
@@ -209,6 +213,17 @@ function updateLive() {
       case 'lcd1602': {
         const l = sim.lcds.get(p.id), rows = l ? l.text() : ['', ''];
         ['0', '1'].forEach((r) => { const t = (rows[+r] || '').padEnd(16, ' ').replace(/ /g, '\u00a0'); const n = q('.lcdr' + r); if (n.textContent !== t) n.textContent = t; });
+        break;
+      }
+      case 'neo': {
+        const rec = sim.neos.get(p.id), on = rec && sim.powered(p, 3) ? rec.pixels : [];
+        const n = Math.max(1, Math.min(16, +p.props.n || 8));
+        for (let i = 0; i < n; i++) {
+          const c = on[i] || [0, 0, 0], m = Math.max(c[0], c[1], c[2]);
+          const f = m ? 255 / m : 0;
+          q('.np' + i).setAttribute('fill', m ? `rgb(${Math.round(Math.max(c[0], 30 + c[0] * 0.9))},${Math.round(Math.max(c[1], 30 + c[1] * 0.9))},${Math.round(Math.max(c[2], 30 + c[2] * 0.9))})` : '#222');
+          const gl = q('.ng' + i); gl.setAttribute('fill', `rgb(${Math.round(c[0] * f)},${Math.round(c[1] * f)},${Math.round(c[2] * f)})`); gl.setAttribute('opacity', (m / 255 * 0.8).toFixed(2));
+        }
         break;
       }
       case 'buzzer': { const f = sim.running ? sim.freqOn(p.id + '.1') : 0; q('.bw').setAttribute('opacity', f > 20 ? 0.9 : 0); p.state.freq = f; break; }
@@ -260,6 +275,21 @@ function renderProps() {
     const lab = add(`<label>Light <input type="range" min="0" max="1" step="0.01" value="${((Math.log10(+p.props.lux || 1) + 1) / 4).toFixed(2)}"></label> <span class="muted lux">${p.props.lux} lux</span>`);
     lab.querySelector('input').addEventListener('input', (e) => { p.props.lux = Math.round(Math.pow(10, +e.target.value * 4 - 1) * 10) / 10; lab.querySelector('.lux').textContent = p.props.lux + ' lux'; sim.touch(); schedule(); });
   }
+  if (p.type === 'hcsr04') {
+    const lab = add(`<label>Distance <input type="range" min="2" max="450" step="1" value="${p.props.cm}"></label> <span class="muted cmv">${+p.props.cm > 400 ? 'out of range' : p.props.cm + ' cm'}</span>`);
+    lab.querySelector('input').addEventListener('input', (e) => { p.props.cm = +e.target.value; lab.querySelector('.cmv').textContent = p.props.cm > 400 ? 'out of range' : p.props.cm + ' cm'; schedule(); });
+    lab.querySelector('input').addEventListener('change', () => { const g = partEls.get(p.id); if (g) g.innerHTML = drawPart(p); });
+  }
+  if (p.type === 'dht22') {
+    const lab = add(`<label>Temp <input type="range" min="-40" max="80" step="0.5" value="${p.props.temp}"></label> <span class="muted tv">${p.props.temp} &deg;C</span> <label>Humidity <input type="range" min="0" max="100" step="1" value="${p.props.hum}"></label> <span class="muted hv">${p.props.hum} %</span>`);
+    const [t, h] = lab.querySelectorAll('input');
+    const redraw = () => { const g = partEls.get(p.id); if (g) g.innerHTML = drawPart(p); };
+    t.addEventListener('input', () => { p.props.temp = +t.value; lab.querySelector('.tv').innerHTML = p.props.temp + ' &deg;C'; schedule(); });
+    h.addEventListener('input', () => { p.props.hum = +h.value; lab.querySelector('.hv').textContent = p.props.hum + ' %'; schedule(); });
+    t.addEventListener('change', redraw); h.addEventListener('change', redraw);
+  }
+  if (p.type === 'neo') ctl(`<label>Pixels <input type="number" min="1" max="16" step="1" value="${p.props.n}"></label>`, (i) => { p.props.n = Math.max(1, Math.min(16, Math.round(+i.value) || 8)); schedule(); const g = partEls.get(p.id); g.innerHTML = drawPart(p); updateLive(); });
+  if (p.type === 'bb') add('<span class="muted">Drop parts so their legs sit in the holes, they snap and connect by column. Wire to any hole. Columns connect a-e and f-j; the four rails run the full length.</span>');
   if (p.type === 'lcd1602') add('<span class="muted">Wire RS, E and D4 to D7 to Uno pins and use LiquidCrystal in the sketch.</span>');
   if (p.type === 'switch') ctl(`<label><input type="checkbox" ${p.props.on ? 'checked' : ''}> On</label>`, (i) => { p.props.on = i.checked; sim.touch(); render(); schedule(); });
   if (p.type === 'button') add('<span class="muted">Click and hold the red cap in the circuit.</span>');
@@ -305,6 +335,28 @@ function duplicateSelected() {
   state.parts.push(c); selected = { kind: 'part', id: c.id };
   syncSim(); render(); schedule();
 }
+/** While dragging a part, line one of its pins up with the nearest breadboard hole (within 10 px). */
+function snapToHoles(p, nx, ny) {
+  if (p.type === 'bb' || p.type === 'uno') return [nx, ny];
+  const bbs = state.parts.filter((b) => b.type === 'bb');
+  if (!bbs.length) return [nx, ny];
+  const ox = p.x, oy = p.y;
+  p.x = nx; p.y = ny;
+  let best = null;
+  for (const q of PART_TYPES[p.type].pins) {
+    const [x, y] = pinAbs(p, q.n);
+    for (const b of bbs) {
+      if (Math.abs(x - b.x) > 230 || Math.abs(y - b.y) > 150) continue;
+      for (const h of PART_TYPES.bb.pins) {
+        const [hx, hy] = pinAbs(b, h.n);
+        const dd = Math.hypot(hx - x, hy - y);
+        if (dd <= 10 && (!best || dd < best.dd)) best = { dd, dx: hx - x, dy: hy - y };
+      }
+    }
+  }
+  p.x = ox; p.y = oy;
+  return best ? [nx + best.dx, ny + best.dy] : [nx, ny];
+}
 function addPart(type) {
   const cx = view.x + view.w / 2, cy = view.y + view.h / 2;
   const n = state.parts.length;
@@ -321,7 +373,7 @@ function addWire(a, b) {
 }
 
 // palette
-const PAL = [['led', 'LED'], ['rgb', 'RGB LED'], ['resistor', 'Resistor'], ['button', 'Button'], ['switch', 'Switch'], ['pot', 'Potentiometer'], ['buzzer', 'Buzzer'], ['servo', 'Servo'], ['seg7', '7-segment'], ['lcd1602', 'LCD 1602'], ['ldr', 'Photoresistor'], ['gnd', 'GND'], ['vcc', '5V']];
+const PAL = [['led', 'LED'], ['rgb', 'RGB LED'], ['resistor', 'Resistor'], ['button', 'Button'], ['switch', 'Switch'], ['pot', 'Potentiometer'], ['buzzer', 'Buzzer'], ['servo', 'Servo'], ['seg7', '7-segment'], ['lcd1602', 'LCD 1602'], ['ldr', 'Photoresistor'], ['neo', 'NeoPixel strip'], ['hcsr04', 'HC-SR04'], ['dht22', 'DHT22'], ['bb', 'Breadboard'], ['gnd', 'GND'], ['vcc', '5V']];
 for (const [t, label] of PAL) { const b = document.createElement('button'); b.textContent = '+ ' + label; b.onclick = () => addPart(t); $('palette').appendChild(b); }
 
 // ------------------------------------------------------------ pointer interaction
@@ -360,7 +412,11 @@ svg.addEventListener('pointerdown', (e) => {
     if (act === 'toggle') { p.props.on = !p.props.on; sim.touch(); selectPart(id); render(); schedule(); return; }
     if (act === 'turn') { drag = { kind: 'turn', p, y0: e.clientY, x0: e.clientX, v0: +p.props.pos, pid: e.pointerId }; svg.setPointerCapture(e.pointerId); selectPart(id); return; }
     selectPart(id);
-    if (p.type !== 'uno') { drag = { kind: 'move', p, dx: w.x - p.x, dy: w.y - p.y, moved: false, pid: e.pointerId }; svg.setPointerCapture(e.pointerId); }
+    if (p.type !== 'uno') {
+      drag = { kind: 'move', p, dx: w.x - p.x, dy: w.y - p.y, moved: false, pid: e.pointerId };
+      if (p.type === 'bb') drag.carry = autoLinks(state.parts).filter(([, h]) => h.startsWith(p.id + '.')).map(([k]) => partById(splitKey(k)[0])).filter((q, i, arr) => q && arr.indexOf(q) === i).map((q) => ({ q, x: q.x, y: q.y }));
+      svg.setPointerCapture(e.pointerId);
+    }
     return;
   }
   pending = null;
@@ -385,10 +441,12 @@ svg.addEventListener('pointermove', (e) => {
     const a = pinAbs(A, splitKey(drag.from)[1]);
     rubber.setAttribute('d', `M${a[0]} ${a[1]} L${w.x} ${w.y}`);
   } else if (drag.kind === 'move') {
-    const nx = Math.round((w.x - drag.dx) / 10) * 10, ny = Math.round((w.y - drag.dy) / 10) * 10;
+    let [nx, ny] = snapToHoles(drag.p, Math.round((w.x - drag.dx) / 10) * 10, Math.round((w.y - drag.dy) / 10) * 10);
     if (nx !== drag.p.x || ny !== drag.p.y) {
+      const mx = nx - drag.p.x, my = ny - drag.p.y;
       drag.moved = true; drag.p.x = nx; drag.p.y = ny;
       partEls.get(drag.p.id).setAttribute('transform', `translate(${nx} ${ny}) rotate(${drag.p.rot || 0})`);
+      if (drag.carry) for (const c of drag.carry) { c.q.x += mx; c.q.y += my; partEls.get(c.q.id).setAttribute('transform', `translate(${c.q.x} ${c.q.y}) rotate(${c.q.rot || 0})`); }
       renderWires(); renderPins(); renderSelection();
     }
   } else if (drag.kind === 'turn') {
@@ -469,7 +527,7 @@ function stop() {
   if (osc) { osc.stop(); osc = null; }
   sim.board.reset(); sim.touch(); updateLive();
 }
-function resetAll() { stop(); sim.lcds = new Map(); serialBuf = ''; $('serialOut').textContent = ''; for (const p of state.parts) p.state = {}; syncSim(); clearError(); updateLive(); }
+function resetAll() { stop(); sim.lcds = new Map(); sim.neos = new Map(); serialBuf = ''; $('serialOut').textContent = ''; for (const p of state.parts) p.state = {}; syncSim(); clearError(); updateLive(); }
 $('speed').onchange = () => { sim.speed = +$('speed').value; };
 $('shareBtn').onclick = async () => {
   const link = location.origin + location.pathname + '#p=' + await encodeShare(state);

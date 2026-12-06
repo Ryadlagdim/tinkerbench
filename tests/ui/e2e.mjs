@@ -176,6 +176,62 @@ await check('photoresistor slider changes the divider and the night light', asyn
   await page.screenshot({ path: out + '/desktop-ldr.png' });
   await page.click('#stop');
 });
+await check('breadboard example blinks on both engines', async () => {
+  await page.select('#examples', 'breadboard'); await sleep(250);
+  assert.ok(await page.$('[data-part=bb1]'));
+  for (const engine of ['sketch', 'avr']) {
+    await page.select('#engine', engine);
+    await page.click('#run'); await sleep(300);
+    assert.ok((await glow(page, 'led1')) > 0.5, engine + ' on');
+    await sleep(520);
+    assert.ok((await glow(page, 'led1')) < 0.05, engine + ' off');
+    if (engine === 'avr') await page.screenshot({ path: out + '/desktop-breadboard.png' });
+    await page.click('#stop');
+  }
+});
+await check('dragging a part near the breadboard snaps its legs into holes', async () => {
+  await page.select('#examples', 'breadboard'); await sleep(250);
+  const to = await page.evaluate(() => {
+    const svg = document.getElementById('svg'), m = svg.getScreenCTM();
+    const g = document.querySelector('[data-part=led1] [data-drag]').getBoundingClientRect();
+    const sx = g.x + g.width / 2, sy = g.y + g.height / 2;
+    return { sx, sy, k: m.a };
+  });
+  await page.mouse.move(to.sx, to.sy); await page.mouse.down();
+  await page.mouse.move(to.sx + 3 * to.k, to.sy + 20 * to.k, { steps: 6 }); await page.mouse.up(); await sleep(300);
+  const r = await page.evaluate(() => {
+    const { sim } = window.tinkerbench; sim.circuit.buildNets(); const uf = sim.circuit.uf;
+    return { a: uf.find('led1.A') === uf.find('bb1.f11'), c: uf.find('led1.C') === uf.find('bb1.f10'), off: uf.find('led1.A') !== uf.find('bb1.e11') };
+  });
+  assert.deepEqual(r, { a: true, c: true, off: true });
+});
+await check('NeoPixel strip lights up from the real Adafruit library hex', async () => {
+  await page.select('#examples', 'neopixel'); await sleep(250);
+  await page.select('#engine', 'avr'); await page.click('#run'); await sleep(900);
+  const fills = await page.evaluate(() => [...document.querySelectorAll('[data-part=neo1] circle[class^=np]')].map((c) => c.getAttribute('fill')));
+  assert.equal(fills.length, 8);
+  assert.ok(new Set(fills).size >= 6, fills.join(' '));
+  await page.screenshot({ path: out + '/desktop-neopixel.png' });
+  await page.click('#stop');
+});
+await check('HC-SR04 slider changes the distance the sketch measures', async () => {
+  await page.select('#examples', 'sonar'); await sleep(250);
+  await page.select('#engine', 'sketch'); await page.click('#run'); await sleep(900);
+  assert.match(await page.$eval('#serialOut', (e) => e.textContent), /Distance: 120 cm/);
+  await page.click('[data-part=us1]'); await sleep(100);
+  await page.$eval('#props input[type=range]', (e) => { e.value = 15; e.dispatchEvent(new Event('input')); }); await sleep(1000);
+  assert.match(await page.$eval('#serialOut', (e) => e.textContent), /Distance: 15 cm/);
+  assert.ok((await glow(page, 'led1')) > 0.5, 'close -> LED on');
+  await page.screenshot({ path: out + '/desktop-sonar.png' });
+  await page.click('#stop');
+});
+await check('DHT22 example reads temperature and humidity (AVR, real DHT library)', async () => {
+  await page.select('#examples', 'dht'); await sleep(250);
+  await page.select('#engine', 'avr'); await page.click('#run'); await sleep(2800);
+  assert.match(await page.$eval('#serialOut', (e) => e.textContent), /Humidity: 40\.0 %  Temperature: 24\.0 C/);
+  await page.screenshot({ path: out + '/desktop-dht.png' });
+  await page.click('#stop');
+});
 await check('undo and redo restore circuit changes (buttons and Ctrl+Z)', async () => {
   await page.select('#examples', 'melody'); await sleep(200);
   const count = () => page.evaluate(() => window.tinkerbench.state.parts.length);
