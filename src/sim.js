@@ -3,6 +3,7 @@ import { Board, INPUT, OUTPUT, INPUT_PULLUP } from './board.js';
 import { Circuit } from './circuit.js';
 import { compileSketch, Runtime } from './interp.js';
 import { AvrEngine } from './avr.js';
+import { HD44780, LCD_PINS } from './lcd.js';
 
 export class Sim {
   constructor() {
@@ -15,6 +16,8 @@ export class Sim {
     this.time = 0;           // emulated ms
     this.onSerial = () => {};
     this.error = null;
+    this.speed = 1;          // simulation speed multiplier
+    this.lcds = new Map();   // part id -> HD44780
   }
   setCircuit(parts, wires) {
     this.parts = parts; this.wires = wires;
@@ -31,6 +34,7 @@ export class Sim {
     this.board.reset();
     this.time = 0; this.error = null;
     const b = this.board;
+    this.attachLcds();
     const volt = (p) => this.voltage('uno.' + (p < 14 ? 'D' + p : 'A' + (p - 14)));
     if (engine === 'avr') {
       this.avr = new AvrEngine(hex, b, this.circuit, { onSerial: (s) => this.onSerial(s) });
@@ -38,7 +42,7 @@ export class Sim {
       const io = {
         pinMode: (p, m) => b.setMode(p, m),
         digitalWrite: (p, v) => {
-          if (b.mode[p] === OUTPUT) b.setDuty(p, v);
+          if (b.mode[p] === OUTPUT) { b.setDuty(p, v); b.writeLevel(p, v); }
           else if (b.mode[p] === INPUT && v) b.setMode(p, INPUT_PULLUP);
           else if (b.mode[p] === INPUT_PULLUP && !v) b.setMode(p, INPUT);
         },
@@ -57,6 +61,28 @@ export class Sim {
     this.engine = engine;
     this.running = true;
   }
+  /** Create a controller for each LCD part and route pin edges to it through the circuit nets. */
+  attachLcds() {
+    this.lcds = new Map();
+    const links = [];
+    for (const part of this.parts) {
+      if (part.type !== 'lcd1602') continue;
+      const lcd = new HD44780(16, 2);
+      this.lcds.set(part.id, lcd);
+      const pins = {};
+      for (const n of LCD_PINS) pins[n] = this.circuit.unoPinsOn(part.id + '.' + n);
+      links.push({ lcd, pins });
+    }
+    const lvl = (list) => list.some((p) => this.board.level[p]) ? 1 : 0;
+    this.board.onEdge = links.length ? (pin, v) => {
+      if (v) return;
+      for (const { lcd, pins } of links) {
+        if (!pins.E.includes(pin)) continue;
+        if (!pins.RS.length || pins.D4.length + pins.D5.length + pins.D6.length + pins.D7.length === 0) continue;
+        lcd.nibble(lvl(pins.RS), lvl(pins.D4) | (lvl(pins.D5) << 1) | (lvl(pins.D6) << 2) | (lvl(pins.D7) << 3));
+      }
+    } : null;
+  }
   stop() {
     if (this.rt) this.rt.stop();
     this.rt = null; this.avr = null; this.running = false;
@@ -67,6 +93,7 @@ export class Sim {
   }
   async tick(dtMs) {
     if (!this.running) return;
+    dtMs *= this.speed;
     this.board.dirty = true;
     if (this.avr) this.avr.step(dtMs);
     else if (this.rt) { await this.rt.advance(dtMs); if (this.rt && !this.rt.running) this.running = false; }

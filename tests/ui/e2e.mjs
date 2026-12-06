@@ -148,6 +148,97 @@ await check('save then open from the dialog; export produces valid JSON', async 
   const ser = await page.evaluate(() => JSON.stringify(window.tinkerbench.state.parts.length));
   assert.ok(+ser > 1);
 });
+
+const lcdText = (pg) => pg.evaluate(() => [...document.querySelectorAll('.lcdr0,.lcdr1')].map((n) => n.textContent.replace(/\u00a0/g, ' ')));
+await check('LCD1602 shows text from the real LiquidCrystal library (AVR) and from sketch mode', async () => {
+  for (const engine of ['avr', 'sketch']) {
+    await page.select('#examples', 'lcd'); await sleep(200);
+    await page.select('#engine', engine);
+    await page.click('#run'); await sleep(2800);
+    const [r0, r1] = await lcdText(page);
+    assert.match(r0, /^Tinkerbench/, engine + ' row 0: ' + r0);
+    assert.match(r1, /^Uptime: [1-3] s/, engine + ' row 1: ' + r1);
+    if (engine === 'avr') await page.screenshot({ path: out + '/desktop-lcd.png' });
+    await page.click('#stop');
+  }
+});
+await check('photoresistor slider changes the divider and the night light', async () => {
+  await page.select('#examples', 'ldr'); await sleep(200);
+  await page.select('#engine', 'sketch');
+  await page.click('#run'); await sleep(300);
+  await page.click('[data-part=ldr1]'); await sleep(100);
+  const setLight = (v) => page.$eval('#props input[type=range]', (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);
+  await setLight(0.05); await sleep(500);
+  assert.ok((await glow(page, 'led1')) > 0.5, 'dark -> LED on');
+  await setLight(0.95); await sleep(500);
+  assert.ok((await glow(page, 'led1')) < 0.05, 'bright -> LED off');
+  assert.match(await page.$eval('#serialOut', (e) => e.textContent), /A1 = \d+/);
+  await page.screenshot({ path: out + '/desktop-ldr.png' });
+  await page.click('#stop');
+});
+await check('undo and redo restore circuit changes (buttons and Ctrl+Z)', async () => {
+  await page.select('#examples', 'melody'); await sleep(200);
+  const count = () => page.evaluate(() => window.tinkerbench.state.parts.length);
+  const n0 = await count();
+  assert.ok(await page.$eval('#undo', (e) => e.disabled), 'undo disabled on a fresh project');
+  await page.click('#palette button:nth-child(1)'); await sleep(600);
+  await page.click('#palette button:nth-child(2)'); await sleep(600);
+  assert.equal(await count(), n0 + 2);
+  await page.click('#undo'); await sleep(150);
+  assert.equal(await count(), n0 + 1);
+  await page.click('#undo'); await sleep(150);
+  assert.equal(await count(), n0);
+  assert.ok(await page.$eval('#undo', (e) => e.disabled));
+  await page.click('#redo'); await sleep(150);
+  assert.equal(await count(), n0 + 1);
+  await page.keyboard.down('Control'); await page.keyboard.press('z'); await page.keyboard.up('Control'); await sleep(150);
+  assert.equal(await count(), n0);
+  await page.keyboard.down('Control'); await page.keyboard.down('Shift'); await page.keyboard.press('z'); await page.keyboard.up('Shift'); await page.keyboard.up('Control'); await sleep(150);
+  assert.equal(await count(), n0 + 1);
+  await page.click('#palette button:nth-child(3)'); await sleep(600);
+  assert.ok(await page.$eval('#redo', (e) => e.disabled), 'a new change clears redo');
+});
+await check('syntax highlighting overlay matches the code and follows edits', async () => {
+  await page.select('#examples', 'blink'); await sleep(200);
+  const r = await page.evaluate(() => ({ text: document.getElementById('hl').textContent.replace(/\n$/, ''), src: document.getElementById('src').value, kinds: [...new Set([...document.querySelectorAll('#hl span')].map((s) => s.className))] }));
+  assert.equal(r.text, r.src);
+  for (const k of ['tk-c', 'tk-t', 'tk-f', 'tk-k', 'tk-n', 'tk-s']) assert.ok(r.kinds.includes(k), 'missing ' + k);
+  await page.$eval('#src', (e) => { e.value += '\nint added = 42;'; e.dispatchEvent(new Event('input')); });
+  assert.ok((await page.$eval('#hl', (e) => e.textContent)).includes('int added = 42;'));
+  const a = await page.$eval('#src', (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y]; });
+  const b = await page.$eval('#hl', (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y]; });
+  assert.deepEqual(a, b);
+  await page.screenshot({ path: out + '/desktop-highlight.png' });
+});
+await check('simulation speed multiplies emulated time', async () => {
+  await page.select('#examples', 'blink'); await sleep(200);
+  await page.select('#engine', 'sketch');
+  await page.select('#speed', '4');
+  await page.click('#run'); await sleep(1500);
+  const t = await page.evaluate(() => window.tinkerbench.sim.time);
+  assert.ok(t > 3500 && t < 8500, 'sim time ' + t);
+  await page.click('#stop'); await page.select('#speed', '1');
+});
+await check('share link opens the same project in a new tab; broken links explain themselves', async () => {
+  await page.select('#examples', 'ldr'); await sleep(200);
+  await page.$eval('#src', (e) => { e.value = e.value.replace('500', '321'); e.dispatchEvent(new Event('input')); });
+  await page.click('#shareBtn'); await sleep(300);
+  const url = await page.$eval('#shareUrl', (e) => e.value);
+  assert.match(url, /#p=[zr]\./);
+  await page.click('#dlg form button'); await sleep(100);
+  const src = await page.$eval('#src', (e) => e.value);
+  const nparts = await page.evaluate(() => window.tinkerbench.state.parts.length);
+  const p2 = await browser.newPage();
+  await p2.setViewport({ width: 1400, height: 800 });
+  p2.on('pageerror', (e) => errors.push(String(e)));
+  await p2.goto(url.replace(/^https?:\/\/[^/]+/, `http://localhost:${port}`)); await sleep(700);
+  assert.equal(await p2.$eval('#src', (e) => e.value), src);
+  assert.equal(await p2.evaluate(() => window.tinkerbench.state.parts.length), nparts);
+  assert.match(await p2.$eval('#status', (e) => e.textContent), /Loaded shared project/);
+  await p2.goto(`http://localhost:${port}/#p=z.notvalid`); await p2.reload(); await sleep(500);
+  assert.match(await p2.$eval('#dlgBody', (e) => e.textContent), /damaged or cut off/);
+  await p2.close();
+});
 await page.select('#examples', 'rgb'); await sleep(300);
 await page.click('#run'); await sleep(1500);
 await page.screenshot({ path: out + '/desktop-rgb.png' });

@@ -72,6 +72,7 @@ export class AvrEngine {
         if (s.level) s.high += c - s.last;
         s.last = c;
         s.level = level;
+        this.board.writeLevel(pin, level);
         if (level) { s.rise = c; s.edges++; }
         else if (s.rise) {
           const us = (c - s.rise) / (CPU_HZ / 1e6);

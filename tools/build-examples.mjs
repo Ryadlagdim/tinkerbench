@@ -17,6 +17,8 @@ const meta = [
   ['traffic', 'Traffic light', 'Three LEDs in sequence.'],
   ['melody', 'Buzzer melody', 'tone() and noTone() on a buzzer.'],
   ['seg7', '7-segment counter', 'Drive a 7-segment display with bit patterns.'],
+  ['lcd', 'LCD1602 hello', 'LiquidCrystal on an HD44780 LCD (4-bit mode).'],
+  ['ldr', 'Photoresistor night light', 'LDR divider on A1 switches an LED.'],
   ['servo', 'Servo sweep', 'The Servo library sweeping 0 to 180 degrees.'],
 ];
 const out = [];

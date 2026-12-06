@@ -90,6 +90,20 @@ export function drawPart(p) {
         <line x1="-48" y1="46" x2="-48" y2="52" stroke="#c9ced3" stroke-width="2"/>${[-36, -24, -12, 0, 12, 24, 36, 48].map((x) => `<line x1="${x}" y1="46" x2="${x}" y2="52" stroke="#c9ced3" stroke-width="2"/>`).join('')}
         <text class="partname" y="-52">${p.id}</text>`;
     }
+    case 'ldr':
+      return `${leg(-6, 12, 34)}${leg(6, 12, 34)}
+        <circle r="17" fill="#c9a24a" stroke="#7a5d1c" stroke-width="2" data-drag="1"/>
+        <path d="M-10 -6 h20 M-10 0 h20 M-10 6 h20" stroke="#7a5d1c" stroke-width="2" fill="none" stroke-dasharray="6 3"/>
+        <text class="partname" y="-22">${p.id}</text>${frame(-18, -18, 36, 36)}`;
+    case 'lcd1602':
+      return `<rect x="-100" y="-34" width="200" height="72" rx="5" fill="#1c3b2a" data-drag="1"/>
+        <rect x="-92" y="-26" width="184" height="46" rx="3" fill="#7fbf3f"/>
+        <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" fill="#10250a" style="white-space:pre">
+          <text class="lcdr0" x="-88" y="-6" textLength="176" lengthAdjust="spacingAndGlyphs" xml:space="preserve">                </text>
+          <text class="lcdr1" x="-88" y="14" textLength="176" lengthAdjust="spacingAndGlyphs" xml:space="preserve">                </text></g>
+        <text x="-96" y="32" fill="#9fb0c0" font-size="7">LCD1602 (power pins are decorative)</text>
+        ${[-64, -48, -32, -16, 0, 16, 32, 48, 64].map((x) => `<line x1="${x}" y1="38" x2="${x}" y2="44" stroke="#c9ced3" stroke-width="2"/>`).join('')}
+        <text class="partname" y="-40">${p.id}</text>`;
     case 'gnd':
       return `<line x1="0" y1="0" x2="0" y2="8" stroke="#ccc" stroke-width="2"/><line x1="-10" y1="8" x2="10" y2="8" stroke="#ccc" stroke-width="2"/><line x1="-6" y1="12" x2="6" y2="12" stroke="#ccc" stroke-width="2"/><line x1="-2" y1="16" x2="2" y2="16" stroke="#ccc" stroke-width="2"/>${frame(-12, 0, 24, 18)}`;
     case 'vcc':

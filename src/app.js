@@ -4,6 +4,8 @@ import { drawPart, ledColor } from './draw.js';
 import { EXAMPLES } from './examples.js';
 import { parseHex } from './avr.js';
 import { OUTPUT } from './board.js';
+import { highlight } from './highlight.js';
+import { encodeShare, decodeShare, MAX_LINK } from './share.js';
 
 const $ = (id) => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -52,9 +54,11 @@ function updateGutter(errLine) {
   for (let i = 1; i <= n; i++) h += i === errLine ? `<span class="eline">${i}</span>\n` : i + '\n';
   $('gutter').innerHTML = h;
   $('gutter').scrollTop = $('src').scrollTop;
+  $('hl').innerHTML = highlight($('src').value) + '\n';
+  $('hl').scrollTop = $('src').scrollTop; $('hl').scrollLeft = $('src').scrollLeft;
 }
 $('src').addEventListener('input', () => { state.code = $('src').value; updateGutter(); scheduleAutosave(); updateHexLabel(); });
-$('src').addEventListener('scroll', () => { $('gutter').scrollTop = $('src').scrollTop; });
+$('src').addEventListener('scroll', () => { $('gutter').scrollTop = $('src').scrollTop; $('hl').scrollTop = $('src').scrollTop; $('hl').scrollLeft = $('src').scrollLeft; });
 $('src').addEventListener('keydown', (e) => {
   if (e.key === 'Tab') {
     e.preventDefault();
@@ -89,7 +93,7 @@ function setView() { svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} 
 function fit() {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const p of state.parts) {
-    const w = p.type === "uno" ? 270 : 130, h = p.type === 'uno' ? 180 : 60;
+    const w = p.type === 'uno' ? 270 : p.type === 'lcd1602' ? 230 : 130, h = p.type === 'uno' ? 180 : 60;
     const ox = p.type === 'uno' ? 0 : -w / 2 - 10, oy = p.type === 'uno' ? 0 : -50;
     x0 = Math.min(x0, p.x + ox - 10); y0 = Math.min(y0, p.y + oy - 10); x1 = Math.max(x1, p.x + ox + w + 30); y1 = Math.max(y1, p.y + oy + h + 80);
   }
@@ -202,6 +206,11 @@ function updateLive() {
       case 'seg7': for (const s of 'abcdefg') q('.sg-' + s).setAttribute('fill', segFill(sim.ledLevel(p.id, s))); q('.sg-dp').setAttribute('fill', segFill(sim.ledLevel(p.id, 'dp'))); break;
       case 'button': q('.bcap').setAttribute('r', p.state.pressed ? 8 : 10); q('.bcap').setAttribute('fill', p.state.pressed ? '#a22' : '#d33'); break;
       case 'servo': { const a = sim.running ? sim.servoAngle(p.id + '.PWM') : null; if (a !== null) q('.horn').setAttribute('transform', `translate(-20 0) rotate(${a - 180})`); break; }
+      case 'lcd1602': {
+        const l = sim.lcds.get(p.id), rows = l ? l.text() : ['', ''];
+        ['0', '1'].forEach((r) => { const t = (rows[+r] || '').padEnd(16, ' ').replace(/ /g, '\u00a0'); const n = q('.lcdr' + r); if (n.textContent !== t) n.textContent = t; });
+        break;
+      }
       case 'buzzer': { const f = sim.running ? sim.freqOn(p.id + '.1') : 0; q('.bw').setAttribute('opacity', f > 20 ? 0.9 : 0); p.state.freq = f; break; }
     }
   }
@@ -247,6 +256,11 @@ function renderProps() {
   }
   if (p.type === 'resistor') ctl(`<label>Ohms <input type="number" min="1" step="1" value="${p.props.ohms}"></label>`, (i) => { p.props.ohms = Math.max(1, +i.value || 1); sim.touch(); schedule(); const g = partEls.get(p.id); g.innerHTML = drawPart(p); updateLive(); });
   if (p.type === 'pot') ctl(`<label>Position <input type="range" min="0" max="1" step="0.005" value="${p.props.pos}"></label>`, (i) => { setPot(p, +i.value); });
+  if (p.type === 'ldr') {
+    const lab = add(`<label>Light <input type="range" min="0" max="1" step="0.01" value="${((Math.log10(+p.props.lux || 1) + 1) / 4).toFixed(2)}"></label> <span class="muted lux">${p.props.lux} lux</span>`);
+    lab.querySelector('input').addEventListener('input', (e) => { p.props.lux = Math.round(Math.pow(10, +e.target.value * 4 - 1) * 10) / 10; lab.querySelector('.lux').textContent = p.props.lux + ' lux'; sim.touch(); schedule(); });
+  }
+  if (p.type === 'lcd1602') add('<span class="muted">Wire RS, E and D4 to D7 to Uno pins and use LiquidCrystal in the sketch.</span>');
   if (p.type === 'switch') ctl(`<label><input type="checkbox" ${p.props.on ? 'checked' : ''}> On</label>`, (i) => { p.props.on = i.checked; sim.touch(); render(); schedule(); });
   if (p.type === 'button') add('<span class="muted">Click and hold the red cap in the circuit.</span>');
   if (p.type !== 'uno') {
@@ -307,7 +321,7 @@ function addWire(a, b) {
 }
 
 // palette
-const PAL = [['led', 'LED'], ['rgb', 'RGB LED'], ['resistor', 'Resistor'], ['button', 'Button'], ['switch', 'Switch'], ['pot', 'Potentiometer'], ['buzzer', 'Buzzer'], ['servo', 'Servo'], ['seg7', '7-segment'], ['gnd', 'GND'], ['vcc', '5V']];
+const PAL = [['led', 'LED'], ['rgb', 'RGB LED'], ['resistor', 'Resistor'], ['button', 'Button'], ['switch', 'Switch'], ['pot', 'Potentiometer'], ['buzzer', 'Buzzer'], ['servo', 'Servo'], ['seg7', '7-segment'], ['lcd1602', 'LCD 1602'], ['ldr', 'Photoresistor'], ['gnd', 'GND'], ['vcc', '5V']];
 for (const [t, label] of PAL) { const b = document.createElement('button'); b.textContent = '+ ' + label; b.onclick = () => addPart(t); $('palette').appendChild(b); }
 
 // ------------------------------------------------------------ pointer interaction
@@ -418,6 +432,7 @@ $('zfit').onclick = fit;
 document.addEventListener('keydown', (e) => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); return; }
+  if (!typing && (e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z' || e.key === 'y')) { e.preventDefault(); (e.shiftKey || e.key === 'y') ? redo() : undo(); return; }
   if (typing) return;
   if (e.key === 'Delete' || e.key === 'Backspace') { deleteSelected(); e.preventDefault(); }
   else if (e.key === 'r' || e.key === 'R') rotateSelected();
@@ -454,7 +469,16 @@ function stop() {
   if (osc) { osc.stop(); osc = null; }
   sim.board.reset(); sim.touch(); updateLive();
 }
-function resetAll() { stop(); serialBuf = ''; $('serialOut').textContent = ''; for (const p of state.parts) p.state = {}; syncSim(); clearError(); updateLive(); }
+function resetAll() { stop(); sim.lcds = new Map(); serialBuf = ''; $('serialOut').textContent = ''; for (const p of state.parts) p.state = {}; syncSim(); clearError(); updateLive(); }
+$('speed').onchange = () => { sim.speed = +$('speed').value; };
+$('shareBtn').onclick = async () => {
+  const link = location.origin + location.pathname + '#p=' + await encodeShare(state);
+  const note = state.hex ? 'The compiled .hex is not part of the link: it opens in Sketch mode (an unmodified example keeps its hex).' : 'Opens in Sketch mode.';
+  dialog(`<h3>Share link</h3><p class="muted">The project is stored inside the link itself. Nothing is uploaded. ${note}</p>${link.length > MAX_LINK ? '<p class="muted">This link is very long and may not work everywhere. Use Export instead.</p>' : ''}<div class="row"><input id="shareUrl" style="flex:1" readonly><button id="shareCopy">Copy</button></div>`, (d) => {
+    const i = d.querySelector('#shareUrl'); i.value = link;
+    d.querySelector('#shareCopy').onclick = async () => { i.select(); try { await navigator.clipboard.writeText(link); d.querySelector('#shareCopy').textContent = 'Copied'; } catch (e) { document.execCommand && document.execCommand('copy'); d.querySelector('#shareCopy').textContent = 'Copied'; } };
+  });
+};
 $('run').onclick = run; $('stop').onclick = stop; $('reset').onclick = resetAll;
 $('engine').addEventListener('change', () => { state.engine = $('engine').value; if (sim.running) run(); scheduleAutosave(); });
 
@@ -473,6 +497,27 @@ async function frame(now) {
 }
 
 // ------------------------------------------------------------ projects, import, export
+// ---- undo / redo (circuit only; the code editor keeps the browser's own undo)
+let undoStack = [], redoStack = [], histCur = '';
+const snap = () => JSON.stringify({ parts: state.parts.map((p) => ({ id: p.id, type: p.type, x: p.x, y: p.y, rot: p.rot || 0, props: p.props })), wires: state.wires.map((w) => ({ id: w.id, a: w.a, b: w.b, color: w.color })) });
+function histButtons() { $('undo').disabled = !undoStack.length; $('redo').disabled = !redoStack.length; }
+function histReset() { undoStack = []; redoStack = []; histCur = snap(); histButtons(); }
+function histCommit() {
+  const now = snap();
+  if (now === histCur) return;
+  undoStack.push(histCur); if (undoStack.length > 100) undoStack.shift();
+  histCur = now; redoStack = []; histButtons();
+}
+function histApply(text) {
+  const d = JSON.parse(text);
+  state.parts = d.parts.map((p) => ({ ...p, props: { ...PART_TYPES[p.type].defaults, ...p.props }, state: {} }));
+  state.wires = d.wires.map((w) => ({ ...w }));
+  selected = null; pending = null;
+  syncSim(); render(); histCur = text; histButtons(); autosaveNow();
+}
+function undo() { clearTimeout(saveTimer); histCommit(); if (!undoStack.length) return; redoStack.push(histCur); histApply(undoStack.pop()); }
+function redo() { clearTimeout(saveTimer); histCommit(); if (!redoStack.length) return; undoStack.push(histCur); histApply(redoStack.pop()); }
+$('undo').onclick = undo; $('redo').onclick = redo;
 let saveTimer = null;
 function scheduleAutosave() { clearTimeout(saveTimer); saveTimer = setTimeout(autosave, 400); }
 const schedule = scheduleAutosave;
@@ -483,7 +528,8 @@ function serialize() {
     wires: state.wires.map((w) => ({ id: w.id, a: w.a, b: w.b, color: w.color })),
   };
 }
-function autosave() { try { localStorage.setItem('tinkerbench:autosave', JSON.stringify(serialize())); } catch (e) { /* storage full or blocked */ } }
+function autosaveNow() { try { localStorage.setItem('tinkerbench:autosave', JSON.stringify(serialize())); } catch (e) { /* storage full or blocked */ } }
+function autosave() { histCommit(); try { localStorage.setItem('tinkerbench:autosave', JSON.stringify(serialize())); } catch (e) { /* storage full or blocked */ } }
 function validate(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.parts) || !Array.isArray(d.wires)) throw new Error('Not a Tinkerbench project file.');
   for (const p of d.parts) if (!PART_TYPES[p.type]) throw new Error('Unknown part type: ' + p.type);
@@ -504,7 +550,7 @@ function loadProject(d) {
   $('src').value = state.code;
   $('engine').value = state.hex && state.engine === 'avr' ? 'avr' : 'sketch';
   serialBuf = ''; $('serialOut').textContent = '';
-  clearError(); updateHexLabel(); syncSim(); render(); fit(); autosave();
+  clearError(); updateHexLabel(); syncSim(); render(); fit(); autosaveNow(); histReset();
 }
 function loadExample(id) {
   const e = EXAMPLES.find((x) => x.id === id);
@@ -595,5 +641,12 @@ window.addEventListener('resize', () => { if (document.documentElement.clientWid
   if (document.documentElement.clientWidth > 900) document.querySelectorAll('.pane').forEach((p) => p.classList.add('on'));
   else tab('code');
   requestAnimationFrame(() => { fit(); requestAnimationFrame(frame); });
+  if (/^#p=/.test(location.hash)) {
+    decodeShare(location.hash.slice(3)).then((d) => {
+      const ex = EXAMPLES.find((x) => x.id === d.exampleId);
+      if (ex && ex.code === d.code) d.hex = ex.hex;
+      loadProject(d); setStatus('Loaded shared project "' + state.name + '"');
+    }).catch((e) => dialog('<h3>Could not open the link</h3><p>' + String(e.message).replace(/</g, '&lt;') + '</p>'));
+  }
   window.tinkerbench = { sim, get state() { return state; }, run, stop };
 })();

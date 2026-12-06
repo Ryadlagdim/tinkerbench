@@ -6,6 +6,14 @@ const P = (id, type, x, y, props = {}, rot = 0) => ({ id, type, x, y, rot, props
 const W = (a, b, color) => ({ a, b, color });
 
 export const circuits = {
+  lcd: {
+    parts: [UNO, P('lcd1', 'lcd1602', 560, 60)],
+    wires: [W('uno.D12', 'lcd1.RS', '#f39c12'), W('uno.D11', 'lcd1.E', '#f1c40f'), W('uno.D5', 'lcd1.D4', '#27ae60'), W('uno.D4', 'lcd1.D5', '#2e86de'), W('uno.D3', 'lcd1.D6', '#8e44ad'), W('uno.D2', 'lcd1.D7', '#ecf0f1'), W('lcd1.VSS', 'uno.GND.1', '#222'), W('lcd1.VDD', 'uno.5V', '#e74c3c')],
+  },
+  ldr: {
+    parts: [UNO, P('ldr1', 'ldr', 580, 520, { lux: 300 }), P('r2', 'resistor', 440, 510, { ohms: 10000 }), P('r1', 'resistor', 440, 170, { ohms: 220 }), P('led1', 'led', 400, 80, { color: 'yellow' })],
+    wires: [W('ldr1.1', 'uno.5V', '#e74c3c'), W('ldr1.2', 'uno.A1', '#f39c12'), W('r2.1', 'uno.A1', '#f39c12'), W('r2.2', 'uno.GND.3', '#222'), W('uno.D9', 'r1.1', '#2e86de'), W('r1.2', 'led1.A', '#2e86de'), W('led1.C', 'uno.GND.1', '#222')],
+  },
   blink: {
     parts: [UNO, P('r1', 'resistor', 440, 190, { ohms: 220 }), P('led1', 'led', 520, 110, { color: 'red' })],
     wires: [W('uno.D8', 'r1.1', '#2e86de'), W('r1.2', 'led1.A', '#2e86de'), W('led1.C', 'uno.GND.1', '#222')],

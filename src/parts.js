@@ -30,6 +30,8 @@ export const PART_TYPES = {
   buzzer: { name: 'Buzzer', pins: [{ n: '1', x: -8, y: 32, label: '+' }, { n: '2', x: 8, y: 32, label: '-' }], defaults: {} },
   servo: { name: 'Servo', pins: [{ n: 'GND', x: -10, y: 26, label: 'GND' }, { n: 'V+', x: 0, y: 26, label: 'V+' }, { n: 'PWM', x: 10, y: 26, label: 'PWM' }], defaults: {} },
   seg7: { name: '7-segment', pins: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp', 'COM'].map((n, i) => ({ n, x: -48 + i * 12, y: 52, label: n })), defaults: {} },
+  lcd1602: { name: 'LCD 1602', w: 200, pins: ['VSS', 'VDD', 'RS', 'RW', 'E', 'D4', 'D5', 'D6', 'D7'].map((n, i) => ({ n, x: -64 + i * 16, y: 44, label: n })), defaults: {} },
+  ldr: { name: 'Photoresistor (LDR)', pins: [{ n: '1', x: -6, y: 34, label: '1' }, { n: '2', x: 6, y: 34, label: '2' }], defaults: { lux: 100 } },
   gnd: { name: 'GND', pins: [{ n: 'P', x: 0, y: 0 }], defaults: {} },
   vcc: { name: '5V', pins: [{ n: 'P', x: 0, y: 0 }], defaults: {} },
 };
@@ -45,6 +47,8 @@ export function pinAbs(part, pinName) {
   return [part.x + rx, part.y + ry];
 }
 
+/** Photoresistor model: about 10 kOhm at 100 lux, falling as light rises (gamma 0.8). */
+export const ldrOhms = (lux) => Math.min(2e6, Math.max(100, 10000 * Math.pow(100 / Math.max(+lux || 0.1, 0.1), 0.8)));
 const SW_ON = 0.01, SW_OFF = 1e9;
 export const MODELS = {
   uno: {},
@@ -62,6 +66,8 @@ export const MODELS = {
     const R = +p.props.ohms || 10000, pos = Math.min(1, Math.max(0, +p.props.pos));
     return [{ k: 'r', a: 'GND', b: 'SIG', ohms: Math.max(R * pos, 1) }, { k: 'r', a: 'SIG', b: 'VCC', ohms: Math.max(R * (1 - pos), 1) }];
   } },
+  ldr: { elements: (p) => [{ k: 'r', a: '1', b: '2', ohms: ldrOhms(p.props.lux) }] },
+  lcd1602: { elements: () => [] },
   buzzer: { elements: () => [{ k: 'r', a: '1', b: '2', ohms: 1000 }] },
   servo: { elements: () => [{ k: 'r', a: 'V+', b: 'GND', ohms: 100 }] },
   seg7: { elements: () => ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'].map((s) => ({ k: 'd', a: s, c: 'COM', vf: VF.red, name: s })) },

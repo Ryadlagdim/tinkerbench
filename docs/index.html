@@ -13,6 +13,10 @@
   <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#00a98f"/><path d="M5 12h4l2-5 3 10 2-5h3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Tinkerbench</b></div>
   <select id="examples" title="Load an example" aria-label="Examples"></select>
   <div class="grp">
+    <button id="undo" title="Undo circuit change (Ctrl+Z)" aria-label="Undo" disabled>&#8630;</button>
+    <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>&#8631;</button>
+  </div>
+  <div class="grp">
     <button id="run" class="primary" title="Start simulation (Ctrl+Enter)">&#9654; Run</button>
     <button id="stop" title="Stop">&#9632; Stop</button>
     <button id="reset" title="Restart from scratch">&#8635; Reset</button>
@@ -21,12 +25,16 @@
     <option value="sketch">Engine: Sketch (interpreted)</option>
     <option value="avr">Engine: AVR (hex, real ATmega328P)</option>
   </select>
+  <select id="speed" title="Simulation speed" aria-label="Simulation speed">
+    <option value="0.25">Speed 0.25x</option><option value="0.5">Speed 0.5x</option><option value="1" selected>Speed 1x</option><option value="2">Speed 2x</option><option value="4">Speed 4x</option>
+  </select>
   <button id="sound" title="Buzzer sound">&#128263; Sound off</button>
   <div class="grp menu">
     <button id="newBtn">New</button>
     <button id="saveBtn">Save</button>
     <button id="openBtn">Open</button>
     <button id="exportBtn">Export</button>
+    <button id="shareBtn" title="Copy a link that contains this project">Share</button>
     <button id="importBtn">Import</button>
     <input type="file" id="importFile" accept=".json,.hex,.ino,.txt,.cpp" hidden>
   </div>
@@ -42,7 +50,7 @@
     <div class="phead"><span id="fileLabel">sketch.ino</span><span id="hexLabel" class="muted"></span></div>
     <div class="editor">
       <pre id="gutter" aria-hidden="true">1</pre>
-      <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Arduino sketch"></textarea>
+      <div class="codewrap"><pre id="hl" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Arduino sketch"></textarea></div>
     </div>
     <div id="errors" role="alert"></div>
   </section>

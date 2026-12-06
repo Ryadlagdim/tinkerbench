@@ -8,7 +8,7 @@ export class CompileError extends Error {
 
 // ---------------------------------------------------------------- tokenizer
 const KEYWORD_TYPES = new Set(['void', 'int', 'long', 'short', 'byte', 'bool', 'boolean', 'char', 'float', 'double',
-  'String', 'unsigned', 'signed', 'uint8_t', 'uint16_t', 'uint32_t', 'int8_t', 'int16_t', 'int32_t', 'size_t', 'Servo', 'word']);
+  'String', 'unsigned', 'signed', 'uint8_t', 'uint16_t', 'uint32_t', 'int8_t', 'int16_t', 'int32_t', 'size_t', 'Servo', 'LiquidCrystal', 'word']);
 const QUALS = new Set(['const', 'static', 'volatile', 'extern', 'register']);
 
 function tokenize(src) {
@@ -238,6 +238,7 @@ class Compiler {
       case 'float': case 'double': t = 'float'; break;
       case 'String': t = 'String'; break;
       case 'Servo': t = 'Servo'; break;
+      case 'LiquidCrystal': t = 'LiquidCrystal'; break;
       default: t = 'int';
     }
     if (this.isOp('*')) { // char* / const char* -> String
@@ -289,7 +290,7 @@ class Compiler {
     const startTok = this.tok;
     const type = this.parseType();
     const name = this.ident();
-    if (this.isOp('(')) return this.funcDef(type, name);
+    if (this.isOp('(') && type !== 'LiquidCrystal') return this.funcDef(type, name);
     this.p -= 1; // back to name
     return this.varDecl(type, true, startTok);
   }
@@ -362,6 +363,11 @@ class Compiler {
           init = type === 'String' ? (e.type === 'String' || e.type === 'cstr' ? e.code : `rt.str(${e.code},'${e.type}')`) : coerce(e.code, e.type, type);
           initT = e.type;
         }
+      } else if (type === 'LiquidCrystal' && this.eat('(')) {
+        const a = []; if (!this.isOp(')')) do { a.push(this.assign().code); } while (this.eat(','));
+        this.expect(')');
+        if (a.length !== 6) this.err('LiquidCrystal needs 6 pins: LiquidCrystal(rs, en, d4, d5, d6, d7)');
+        init = `new rt.LiquidCrystal(${a.join(',')})`;
       } else if (type === 'Servo' && this.isOp('(')) { this.err('Unexpected ('); }
       const zero = type === 'String' ? "''" : type === 'Servo' ? 'new rt.Servo()' : '0';
       if (isArr) {
@@ -631,6 +637,13 @@ class Compiler {
         default: this.err(`Serial.${name}() is not supported`);
       }
     }
+    if (obj.type === 'LiquidCrystal') {
+      const a = this.args();
+      const known = ['begin', 'clear', 'home', 'setCursor', 'print', 'println', 'write', 'display', 'noDisplay', 'cursor', 'noCursor', 'blink', 'noBlink', 'scrollDisplayLeft', 'scrollDisplayRight', 'createChar', 'leftToRight', 'rightToLeft'];
+      if (!known.includes(name)) this.err(`lcd.${name}() is not supported`);
+      if (name === 'print' || name === 'println') return { code: `${obj.code}.print(${a.length ? `rt.str(${a[0].code},'${a[0].type}')` : "''"})`, type: 'void' };
+      return { code: `${obj.code}.${name}(${a.map((x) => x.code).join(',')})`, type: 'void' };
+    }
     if (obj.type === 'Servo') {
       const a = this.args();
       const known = ['attach', 'detach', 'write', 'writeMicroseconds', 'read', 'attached'];
@@ -763,6 +776,33 @@ export class Runtime {
     this.seed = 12345;
     this.running = false;
     const self = this;
+    this.LiquidCrystal = class {
+      constructor(rs, en, d4, d5, d6, d7) { this.p = [rs, en, d4, d5, d6, d7]; this.cols = 16; this.rows = 2; this.col = 0; this.row = 0; this.ctl = 4; this.mode = 2; this.ready = false; }
+      _w(pin, v) { self.io.pinMode(pin, 1); self.io.digitalWrite(pin, v); }
+      _nib(rs, n) { const [R, E, a, b, c, d] = this.p; this._w(R, rs); this._w(a, n & 1); this._w(b, (n >> 1) & 1); this._w(c, (n >> 2) & 1); this._w(d, (n >> 3) & 1); this._w(E, 1); this._w(E, 0); }
+      _send(rs, v) { this._nib(rs, v >> 4); this._nib(rs, v & 15); }
+      begin(cols, rows) {
+        this.cols = cols; this.rows = rows;
+        this._nib(0, 3); this._nib(0, 3); this._nib(0, 3); this._nib(0, 2);
+        this._send(0, 0x20 | (rows > 1 ? 8 : 0)); this.ctl = 4; this._send(0, 8 | this.ctl); this.mode = 2; this._send(0, 4 | this.mode); this.clear(); this.ready = true;
+      }
+      clear() { this._send(0, 1); this.col = 0; this.row = 0; }
+      home() { this._send(0, 2); this.col = 0; this.row = 0; }
+      setCursor(c, r) { this.col = c; this.row = r; this._send(0, 0x80 | ((r ? 0x40 : 0) + c)); }
+      print(str) { for (const ch of String(str)) this._send(1, ch.charCodeAt(0) & 255); }
+      write(v) { this._send(1, v & 255); }
+      display() { this.ctl |= 4; this._send(0, 8 | this.ctl); }
+      noDisplay() { this.ctl &= ~4; this._send(0, 8 | this.ctl); }
+      cursor() { this.ctl |= 2; this._send(0, 8 | this.ctl); }
+      noCursor() { this.ctl &= ~2; this._send(0, 8 | this.ctl); }
+      blink() { this.ctl |= 1; this._send(0, 8 | this.ctl); }
+      noBlink() { this.ctl &= ~1; this._send(0, 8 | this.ctl); }
+      scrollDisplayLeft() { this._send(0, 0x18); }
+      scrollDisplayRight() { this._send(0, 0x1c); }
+      leftToRight() { this.mode |= 2; this._send(0, 4 | this.mode); }
+      rightToLeft() { this.mode &= ~2; this._send(0, 4 | this.mode); }
+      createChar(n, arr) { this._send(0, 0x40 | ((n & 7) << 3)); for (let i = 0; i < 8; i++) this._send(1, arr[i] || 0); this._send(0, 0x80); }
+    };
     this.Servo = class {
       constructor() { this.pin = -1; this.angle = 90; }
       attach(pin) { this.pin = pin; self.io.servoPulse(pin, this.us()); }

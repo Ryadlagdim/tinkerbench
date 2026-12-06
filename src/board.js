@@ -18,7 +18,14 @@ export class Board {
     this.duty = new Array(20).fill(0);      // 0..1 average drive level when OUTPUT
     this.freq = new Array(20).fill(0);      // Hz, tone / fast toggling
     this.pulseUs = new Array(20).fill(0);   // last high pulse width, for servos
+    this.level = new Array(20).fill(0);     // last digital level written, for edge listeners
     this.dirty = true;
+  }
+  writeLevel(p, v) {
+    v = v ? 1 : 0;
+    if (this.level[p] === v) return;
+    this.level[p] = v;
+    if (this.onEdge) this.onEdge(p, v);
   }
   setMode(p, m) { if (this.mode[p] !== m) { this.mode[p] = m; this.dirty = true; } }
   setDuty(p, d) { if (this.duty[p] !== d) { this.duty[p] = d; this.dirty = true; } }
