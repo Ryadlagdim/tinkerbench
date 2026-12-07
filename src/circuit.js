@@ -144,6 +144,21 @@ export class Circuit {
       if ((p.type === 'dht22' || p.type === 'dht11') && p.state && p.state.line) srcs.push([node(p.id + '.DATA'), 0, 100]);
       if (p.type === 'tmp36' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), Math.min(3, Math.max(0, ((+p.props.temp || 0) + 50) * 0.01)), 0.01]);
       if (p.type === 'pir' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), p.props.motion ? 3.3 : 0, 0.01]);
+      if (p.type === 'mq2' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), 0.5 + (Math.min(100, Math.max(0, +p.props.gas || 0)) / 100) * 3.5, 0.01]);
+      if (p.type === 'sound' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), (Math.min(100, Math.max(0, +p.props.level || 0)) / 100) * 5, 0.01]);
+      if (p.type === 'soil' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), 4.5 - (Math.min(100, Math.max(0, +p.props.wet || 0)) / 100) * 3.5, 0.01]);
+      if (p.type === 'rain' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), 4.5 - (Math.min(100, Math.max(0, +p.props.rain || 0)) / 100) * 3.5, 0.01]);
+      if (p.type === 'water' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), (Math.min(100, Math.max(0, +p.props.level || 0)) / 100) * 4, 0.01]);
+      if (p.type === 'hall' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), 2.5 + (Math.min(100, Math.max(-100, +p.props.field || 0)) / 100) * 2, 0.01]);
+      if (p.type === 'flame' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), p.props.flame ? 0 : 5, 0.01]);
+      if (p.type === 'irtrack' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), p.props.object ? 0 : 5, 0.01]);
+      if (p.type === 'touch' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), p.state && p.state.pressed ? 3.3 : 0, 0.01]);
+      if (p.type === 'encoder' && this.poweredNets(p)) {
+        const es = p.state || {};
+        srcs.push([node(p.id + '.CLK'), es.clkLow ? 0 : 5, es.clkLow ? 0.01 : 1e-4]);
+        srcs.push([node(p.id + '.DT'), es.dtLow ? 0 : 5, es.dtLow ? 0.01 : 1e-4]);
+        srcs.push([node(p.id + '.SW'), 5, 1e-4]);
+      }
       if (p.type === 'sr595' && this.srDriven(p, board, duty)) {
         const st = p.state || {}, q = st.q || 0;
         for (let i = 0; i < 8; i++) srcs.push([node(p.id + '.Q' + i), (q >> i) & 1 ? 5 : 0, 1 / 60]);

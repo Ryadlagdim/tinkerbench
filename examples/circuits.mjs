@@ -98,6 +98,18 @@ export const circuits = {
     parts: [{ id: 'uno', type: 'nano', x: 300, y: 260, rot: 0, props: {} }, P('pot1', 'pot', 520, 420, { ohms: 10000, pos: 0.5 })],
     wires: [W('pot1.SIG', 'uno.A6', '#f39c12'), W('pot1.VCC', 'uno.5V', '#e74c3c'), W('pot1.GND', 'uno.GND.2', '#222')],
   },
+  gas: {
+    parts: [UNO, P('g1', 'mq2', 560, 520, { gas: 20 }), P('b1', 'buzzer', 440, 520)],
+    wires: [W('g1.VCC', 'uno.5V', '#e74c3c'), W('g1.GND', 'uno.GND.3', '#222'), W('g1.OUT', 'uno.A0', '#f39c12'), W('uno.D8', 'b1.1', '#2e86de'), W('b1.2', 'uno.GND.1', '#222')],
+  },
+  flame: {
+    parts: [UNO, P('f1', 'flame', 560, 520, { flame: false })],
+    wires: [W('f1.VCC', 'uno.5V', '#e74c3c'), W('f1.GND', 'uno.GND.3', '#222'), W('f1.OUT', 'uno.D2', '#f39c12')],
+  },
+  encoder: {
+    parts: [UNO, P('e1', 'encoder', 560, 500, { pos: 0 })],
+    wires: [W('e1.VCC', 'uno.5V', '#e74c3c'), W('e1.GND', 'uno.GND.3', '#222'), W('e1.CLK', 'uno.D2', '#f39c12'), W('e1.DT', 'uno.D3', '#2e86de'), W('e1.SW', 'uno.D4', '#8e44ad')],
+  },
   tmp36: {
     parts: [UNO, P('t1', 'tmp36', 560, 520, { temp: 25 })],
     wires: [W('t1.VCC', 'uno.5V', '#e74c3c'), W('t1.GND', 'uno.GND.3', '#222'), W('t1.OUT', 'uno.A0', '#f39c12')],

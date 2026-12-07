@@ -250,6 +250,9 @@ function updateLive() {
       case 'ledbar': for (let i = 1; i <= 10; i++) q('.lbw' + i).setAttribute('fill', barFill(sim.ledLevel(p.id, 'L' + i))); break;
       case 'joystick': { const st = q('.stick'); if (st) st.setAttribute('transform', `translate(${((p.props.x == null ? 0.5 : +p.props.x) - 0.5) * 12} ${((p.props.y == null ? 0.5 : +p.props.y) - 0.5) * 12})`); break; }
       case 'pir': { const l = q('.pled'); if (l) l.setAttribute('opacity', p.props.motion ? 1 : 0.15); break; }
+      case 'flame': { const l = q('.fled'); if (l) l.setAttribute('opacity', p.props.flame ? 1 : 0.15); break; }
+      case 'irtrack': { const l = q('.iled'); if (l) l.setAttribute('opacity', p.props.object ? 1 : 0.15); break; }
+      case 'touch': { const l = q('.tled'); if (l) l.setAttribute('opacity', p.state && p.state.pressed ? 1 : 0.15); break; }
       case 'ntc': case 'tmp36': break;
     }
   }
@@ -324,6 +327,28 @@ function renderProps() {
     lab.querySelector('input').addEventListener('change', () => { const g = partEls.get(p.id); if (g) { g.innerHTML = drawPart(p); updateLive(); } });
   }
   if (p.type === 'pir') ctl(`<label><input type="checkbox" ${p.props.motion ? 'checked' : ''}> Motion detected</label>`, (i) => { p.props.motion = i.checked; sim.touch(); schedule(); const g = partEls.get(p.id); if (g) { g.innerHTML = drawPart(p); updateLive(); } });
+  const sensorSlider = (key, label, min, max, step, unit) => {
+    const lab = add(`<label>${label} <input type="range" min="${min}" max="${max}" step="${step}" value="${p.props[key]}"></label> <span class="muted tv">${p.props[key]}${unit}</span>`);
+    lab.querySelector('input').addEventListener('input', (e) => { p.props[key] = +e.target.value; lab.querySelector('.tv').textContent = p.props[key] + unit; sim.touch(); schedule(); });
+  };
+  const sensorCheck = (key, label) => ctl(`<label><input type="checkbox" ${p.props[key] ? 'checked' : ''}> ${label}</label>`, (i) => { p.props[key] = i.checked; sim.touch(); schedule(); const g = partEls.get(p.id); if (g) { g.innerHTML = drawPart(p); updateLive(); } });
+  if (p.type === 'mq2') { sensorSlider('gas', 'Smoke/gas', 0, 100, 1, '%'); add(`<span class="muted">Analog out on AO: 0.5 V clean air to 4 V full scale.</span>`); }
+  if (p.type === 'sound') { sensorSlider('level', 'Sound level', 0, 100, 1, '%'); add(`<span class="muted">Analog out on AO.</span>`); }
+  if (p.type === 'soil') { sensorSlider('wet', 'Soil wetness', 0, 100, 1, '%'); add(`<span class="muted">Analog out on AO: dry soil reads high, wet soil reads low.</span>`); }
+  if (p.type === 'rain') { sensorSlider('rain', 'Rain', 0, 100, 1, '%'); add(`<span class="muted">Analog out on AO: dry reads high, wet reads low.</span>`); }
+  if (p.type === 'water') { sensorSlider('level', 'Water level', 0, 100, 1, '%'); add(`<span class="muted">Analog out on S.</span>`); }
+  if (p.type === 'hall') { sensorSlider('field', 'Magnetic field', -100, 100, 1, ''); add(`<span class="muted">Analog out: 2.5 V with no field, +/- 2 V with poles.</span>`); }
+  if (p.type === 'flame') { sensorCheck('flame', 'Flame in view'); add(`<span class="muted">Digital out on DO, LOW when flame detected (like the real module).</span>`); }
+  if (p.type === 'irtrack') { sensorCheck('object', 'Object / black line'); add(`<span class="muted">Digital out on DO, LOW when it sees something (like the real module).</span>`); }
+  if (p.type === 'reed') sensorCheck('magnet', 'Magnet near');
+  if (p.type === 'tilt') sensorCheck('tilted', 'Tilted');
+  if (p.type === 'touch') add(`<span class="muted">Press and hold the pad: SIG goes HIGH while touched.</span>`);
+  if (p.type === 'encoder') {
+    const btn = (t, fn) => { const b = add(`<button>${t}</button>`); b.addEventListener('click', fn); };
+    add(`<span class="muted">Turn the knob or step it: CLK/DT emit quadrature. SW is a push button (hold the knob).</span>`);
+    btn('-1 detent (CCW)', () => { p.props.pos--; sim.encSteps(p, -1); const g = partEls.get(p.id); if (g) g.querySelector('.pk').setAttribute('transform', `rotate(${(p.props.pos % 20) * 18})`); });
+    btn('+1 detent (CW)', () => { p.props.pos++; sim.encSteps(p, 1); const g = partEls.get(p.id); if (g) g.querySelector('.pk').setAttribute('transform', `rotate(${(p.props.pos % 20) * 18})`); });
+  }
   if (p.type === 'joystick') {
     const lab = add(`<label>X <input type="range" min="0" max="1" step="0.01" value="${p.props.x}"></label> <label>Y <input type="range" min="0" max="1" step="0.01" value="${p.props.y}"></label> <span class="muted">Click and hold the red knob for the push button (SW).</span>`);
     const [xi, yi] = lab.querySelectorAll('input');
@@ -469,6 +494,8 @@ const PAL = [
   ['lcd1602', 'LCD 1602', 'Display'], ['oled', 'OLED SSD1306', 'Display'],
   ['resistor', 'Resistor', 'Passive'], ['diode', 'Diode', 'Passive'],
   ['ldr', 'Photoresistor', 'Sensor'], ['ntc', 'Thermistor', 'Sensor'], ['tmp36', 'TMP36 temp', 'Sensor'], ['hcsr04', 'HC-SR04', 'Sensor'], ['dht22', 'DHT22', 'Sensor'], ['dht11', 'DHT11', 'Sensor'], ['pir', 'PIR motion', 'Sensor'],
+  ['mq2', 'MQ-2 smoke/gas', 'Sensor'], ['flame', 'Flame', 'Sensor'], ['sound', 'Sound', 'Sensor'], ['soil', 'Soil moisture', 'Sensor'], ['rain', 'Rain', 'Sensor'], ['water', 'Water level', 'Sensor'], ['hall', 'Hall', 'Sensor'], ['irtrack', 'IR line', 'Sensor'], ['reed', 'Reed switch', 'Sensor'], ['tilt', 'Tilt switch', 'Sensor'],
+  ['touch', 'Touch pad', 'Input'], ['encoder', 'Rotary encoder', 'Input'],
   ['button', 'Button', 'Input'], ['switch', 'Switch', 'Input'], ['pot', 'Potentiometer', 'Input'], ['keypad', 'Keypad 4x4', 'Input'], ['joystick', 'Joystick', 'Input'],
   ['buzzer', 'Buzzer', 'Output'], ['servo', 'Servo', 'Output'], ['stepper', 'Stepper', 'Output'], ['dcmotor', 'DC motor', 'Output'], ['relay', 'Relay', 'Output'],
   ['sr595', '74HC595', 'Logic'],
@@ -584,8 +611,17 @@ svg.addEventListener('pointermove', (e) => {
     }
   } else if (drag.kind === 'turn') {
     const dv = ((e.clientX - drag.x0) - (e.clientY - drag.y0)) / 160;
-    setPot(drag.p, drag.v0 + dv);
-    const inp = $('props').querySelector('input[type=range]'); if (inp) inp.value = drag.p.props.pos;
+    if (drag.p.type === 'encoder') {
+      const steps = Math.round(drag.v0 + dv * 24) - drag.p.props.pos;
+      if (steps) {
+        drag.p.props.pos += steps;
+        sim.encSteps(drag.p, steps);
+        const g = partEls.get(drag.p.id); if (g) g.querySelector('.pk').setAttribute('transform', `rotate(${(drag.p.props.pos % 20) * 18})`);
+      }
+    } else {
+      setPot(drag.p, drag.v0 + dv);
+      const inp = $('props').querySelector('input[type=range]'); if (inp) inp.value = drag.p.props.pos;
+    }
     updateLive();
   } else if (drag.kind === 'pan') {
     const r = svg.getBoundingClientRect();

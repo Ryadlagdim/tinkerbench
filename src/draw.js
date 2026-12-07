@@ -428,6 +428,111 @@ export function drawPart(p) {
         <text x="0" y="36" fill="#cfe0f0" font-size="7" text-anchor="middle" pointer-events="none">SSD1306 128x64 I2C 0x${(+props.addr || 60).toString(16).toUpperCase()}</text>
         <text x="0" y="-40" fill="#cfe0f0" font-size="4" text-anchor="middle" pointer-events="none" opacity="0"></text>
         <text class="partname" y="-58">${p.id}</text>`;
+    case 'mq2':
+      return `${leg(-12, 18, 34)}${leg(0, 18, 34)}${leg(12, 18, 34)}
+        <g data-drag="1"><rect x="-26" y="-18" width="52" height="36" rx="3" fill="url(#gPcb)" stroke="#0f3826" filter="url(#fTex)"/>
+        <circle cx="-2" cy="-2" r="13" fill="url(#gCan)" stroke="#5f676e" stroke-width="1.2"/>
+        <circle cx="-2" cy="-2" r="9.5" fill="#3a4046"/>
+        <g stroke="#565e66" stroke-width=".7">${[-7, -4.5, -2, 0.5, 3, 5.5].map((d) => `<line x1="${-2 + d}" y1="${-2 - Math.sqrt(Math.max(0, 90 - d * d))}" x2="${-2 + d}" y2="${-2 + Math.sqrt(Math.max(0, 90 - d * d))}"/><line x1="${-2 - Math.sqrt(Math.max(0, 90 - d * d))}" y1="${-2 + d}" x2="${-2 + Math.sqrt(Math.max(0, 90 - d * d))}" y2="${-2 + d}"/>`).join('')}</g>
+        <path d="M-11 -11 A13 13 0 0 1 1 -14.5" stroke="#f4f7f9" stroke-width="1.4" fill="none" opacity=".8"/>
+        <rect x="14" y="-14" width="8" height="10" rx="1" fill="#e07b28" stroke="#9a4f12" stroke-width=".7"/>
+        <circle cx="18" cy="8" r="2.2" fill="#ff3b3b" opacity=".85"/>
+        <text x="-2" y="15" fill="#cfe4d4" font-size="5" text-anchor="middle">MQ-2</text></g>
+        <text class="partname" y="-24">${p.id} ${props.gas}%</text>`;
+    case 'flame':
+      return `${leg(-12, 18, 34)}${leg(0, 18, 34)}${leg(12, 18, 34)}
+        <g data-drag="1"><rect x="-26" y="-18" width="52" height="36" rx="3" fill="url(#gPcb)" stroke="#0f3826" filter="url(#fTex)"/>
+        <line x1="-2" y1="-16" x2="-2" y2="-24" stroke="#c9ced3" stroke-width="2"/><line x1="6" y1="-16" x2="6" y2="-24" stroke="#c9ced3" stroke-width="2"/>
+        <path d="M-8 -24 L-8 -34 A6 6 0 1 1 4 -34 L4 -24 Z" fill="#17191d" stroke="#000" stroke-width=".8"/>
+        <path d="M-5 -27 L-4 -33 L0 -33 L-1 -27 Z" fill="#3c434c"/>
+        <circle class="fled" cx="16" cy="-10" r="2.5" fill="#ff3b3b" opacity="${props.flame ? 1 : 0.15}"/>
+        <rect x="10" y="6" width="8" height="10" rx="1" fill="#e07b28" stroke="#9a4f12" stroke-width=".7"/>
+        <text x="-8" y="12" fill="#cfe4d4" font-size="5" text-anchor="middle">FLAME</text></g>
+        <text class="partname" y="-24">${p.id}</text>`;
+    case 'sound':
+      return `${leg(-12, 18, 34)}${leg(0, 18, 34)}${leg(12, 18, 34)}
+        <g data-drag="1"><rect x="-26" y="-18" width="52" height="36" rx="3" fill="url(#gPcb)" stroke="#0f3826" filter="url(#fTex)"/>
+        <rect x="-14" y="-12" width="16" height="16" rx="2" fill="url(#gMetal)" stroke="#6b7178"/>
+        <rect x="-11" y="-9" width="10" height="10" rx="1" fill="#20242a"/>
+        ${[-8, -6, -4].map((x) => `<line x1="${x}" y1="-9" x2="${x}" y2="1" stroke="#3c434c" stroke-width=".7"/>`).join('')}
+        <rect x="10" y="-12" width="8" height="10" rx="1" fill="#e07b28" stroke="#9a4f12" stroke-width=".7"/>
+        <rect x="8" y="4" width="10" height="6" rx="1" fill="url(#gChip)" stroke="#000" stroke-width=".5"/>
+        <text x="-2" y="15" fill="#cfe4d4" font-size="5" text-anchor="middle">SOUND</text></g>
+        <text class="partname" y="-24">${p.id} ${props.level}%</text>`;
+    case 'soil':
+      return `${leg(-12, 18, 34)}${leg(0, 18, 34)}${leg(12, 18, 34)}
+        <g data-drag="1"><rect x="-26" y="-18" width="52" height="36" rx="3" fill="url(#gPcb)" stroke="#0f3826" filter="url(#fTex)"/>
+        <rect x="-3" y="-22" width="6" height="8" fill="#20242a"/>
+        <path d="M-12 -22 L-12 -52 L-4 -52 L-4 -22 Z M4 -22 L4 -52 L12 -52 L12 -22 Z" fill="url(#gMetal)" stroke="#6b7178" stroke-width=".8"/>
+        <path d="M-12 -40 L-4 -40 M4 -40 L12 -40" stroke="#8a6a3c" stroke-width="1"/>
+        <rect x="12" y="-10" width="8" height="10" rx="1" fill="#e07b28" stroke="#9a4f12" stroke-width=".7"/>
+        <text x="0" y="12" fill="#cfe4d4" font-size="5" text-anchor="middle">SOIL</text></g>
+        <text class="partname" y="-58">${p.id} ${props.wet}%</text>`;
+    case 'rain':
+      return `${leg(-12, 18, 34)}${leg(0, 18, 34)}${leg(12, 18, 34)}
+        <g data-drag="1"><rect x="-26" y="-18" width="52" height="36" rx="3" fill="url(#gPcb)" stroke="#0f3826" filter="url(#fTex)"/>
+        <rect x="-30" y="-56" width="60" height="34" rx="2" fill="url(#gPcb)" stroke="#0f3826"/>
+        ${Array.from({ length: 7 }, (_, i) => `<path d="M${-26 + i * 9} -53 L${-26 + i * 9} -28 M${-22 + i * 9} -53 L${-22 + i * 9} -40 M${-22 + i * 9} -34 L${-22 + i * 9} -28" stroke="#c9b037" stroke-width="1.6" fill="none"/>`).join('')}
+        <rect x="-30" y="-24" width="60" height="4" fill="#20242a"/>
+        <text x="0" y="12" fill="#cfe4d4" font-size="5" text-anchor="middle">RAIN</text></g>
+        <text class="partname" y="-62">${p.id} ${props.rain}%</text>`;
+    case 'water':
+      return `${leg(-12, 18, 34)}${leg(0, 18, 34)}${leg(12, 18, 34)}
+        <g data-drag="1"><rect x="-24" y="-52" width="48" height="70" rx="3" fill="url(#gPcbBlue)" stroke="#0d2c4e" filter="url(#fTex)"/>
+        ${[-16, -8, 0, 8, 16].map((x, i) => `<line x1="${x}" y1="-48" x2="${x}" y2="${-6 - (i % 2) * 10}" stroke="#c9b037" stroke-width="2.4"/>`).join('')}
+        <text x="0" y="12" fill="#dcebfb" font-size="5" text-anchor="middle">WATER LEVEL</text></g>
+        <text class="partname" y="-58">${p.id} ${props.level}%</text>`;
+    case 'hall':
+      return `${leg(-12, 18, 34)}${leg(0, 18, 34)}${leg(12, 18, 34)}
+        <g data-drag="1"><rect x="-26" y="-18" width="52" height="36" rx="3" fill="url(#gPcb)" stroke="#0f3826" filter="url(#fTex)"/>
+        <path d="M-8 -6 L-8 -14 A6 6 0 0 1 4 -14 L4 -6 Z" fill="url(#gBlack)" stroke="#0c0e11"/>
+        <rect x="-8" y="-8" width="12" height="3" fill="#101317"/>
+        <text x="-2" y="-10" fill="#8a929b" font-size="4" text-anchor="middle">49E</text>
+        <rect x="10" y="-12" width="8" height="10" rx="1" fill="#e07b28" stroke="#9a4f12" stroke-width=".7"/>
+        <text x="0" y="12" fill="#cfe4d4" font-size="5" text-anchor="middle">HALL</text></g>
+        <text class="partname" y="-24">${p.id} ${props.field}</text>`;
+    case 'irtrack':
+      return `${leg(-12, 18, 34)}${leg(0, 18, 34)}${leg(12, 18, 34)}
+        <g data-drag="1"><rect x="-26" y="-18" width="52" height="36" rx="3" fill="url(#gPcb)" stroke="#0f3826" filter="url(#fTex)"/>
+        <rect x="-14" y="-30" width="20" height="14" rx="2" fill="#17191d" stroke="#000"/>
+        <circle cx="-7" cy="-23" r="4.5" fill="#2c3138" stroke="#0c0e11"/><circle cx="-7" cy="-23" r="2" fill="#454c55"/>
+        <circle cx="2" cy="-23" r="4.5" fill="#3c2a4a" stroke="#0c0e11"/><circle cx="2" cy="-23" r="2" fill="#5a4470"/>
+        <circle class="iled" cx="16" cy="-10" r="2.5" fill="#ff3b3b" opacity="${props.object ? 1 : 0.15}"/>
+        <rect x="10" y="6" width="8" height="10" rx="1" fill="#e07b28" stroke="#9a4f12" stroke-width=".7"/>
+        <text x="-6" y="12" fill="#cfe4d4" font-size="5" text-anchor="middle">TCRT5000</text></g>
+        <text class="partname" y="-36">${p.id}</text>`;
+    case 'touch':
+      return `${leg(-12, 18, 34)}${leg(0, 18, 34)}${leg(12, 18, 34)}
+        <g data-drag="1"><rect x="-26" y="-18" width="52" height="36" rx="3" fill="url(#gPcb)" stroke="#0f3826" filter="url(#fTex)"/>
+        <circle cx="0" cy="0" r="12" fill="none" stroke="#c9b037" stroke-width="1.2" opacity=".9"/>
+        <circle cx="0" cy="0" r="8" fill="none" stroke="#c9b037" stroke-width="1.2" opacity=".9"/>
+        <circle cx="0" cy="0" r="4" fill="none" stroke="#c9b037" stroke-width="1.2" opacity=".9"/>
+        <circle r="14" fill="#fff" opacity="0" data-act="press" style="cursor:pointer"/>
+        <circle class="tled" cx="19" cy="-12" r="2.5" fill="#ff3b3b" opacity="${p.state && p.state.pressed ? 1 : 0.15}"/></g>
+        <text class="partname" y="-24">${p.id}</text>`;
+    case 'reed':
+      return `<line x1="-36" y1="0" x2="-16" y2="0" stroke="#b9bfc6" stroke-width="1.8"/><line x1="16" y1="0" x2="36" y2="0" stroke="#b9bfc6" stroke-width="1.8"/>
+        <g data-drag="1"><rect x="-16" y="-4.5" width="32" height="9" rx="4.5" fill="#d8e4e8" opacity=".55" stroke="#9fb2b8" stroke-width=".8"/>
+        <line x1="-14" y1="0" x2="2" y2="0" stroke="#c9a24a" stroke-width="2.4"/><line x1="4" y1="-2" x2="14" y2="-2" stroke="#c9a24a" stroke-width="2.4"/>
+        ${props.magnet ? '<line x1="2" y1="0" x2="5" y2="-1.4" stroke="#c9a24a" stroke-width="2.4"/>' : ''}
+        <rect x="-14" y="-4" width="28" height="2.4" rx="1.2" fill="#fff" opacity=".4"/></g>
+        ${frame(-18, -7, 36, 14)}<text class="partname" y="-12">${p.id}</text>`;
+    case 'tilt':
+      return `<line x1="-36" y1="0" x2="-14" y2="0" stroke="#b9bfc6" stroke-width="1.8"/><line x1="14" y1="0" x2="36" y2="0" stroke="#b9bfc6" stroke-width="1.8"/>
+        <g data-drag="1"><rect x="-14" y="-6" width="28" height="12" rx="6" fill="url(#gMetal)" stroke="#6b7178" stroke-width=".8"/>
+        <rect x="-14" y="-6" width="28" height="3.4" rx="1.7" fill="#fff" opacity=".4"/>
+        <rect x="-16" y="-4" width="3" height="8" rx="1" fill="#8a939b"/><rect x="13" y="-4" width="3" height="8" rx="1" fill="#8a939b"/>
+        <circle cx="${props.tilted ? 8 : -8}" cy="2.5" r="3" fill="#3c434c"/></g>
+        ${frame(-18, -8, 36, 16)}<text class="partname" y="-12">${p.id}</text>`;
+    case 'encoder':
+      return `${PART_TYPES.encoder.pins.map((q) => `<rect x="${q.x - 1.2}" y="34" width="2.4" height="12" fill="url(#gGold)" stroke="#8a6a2c" stroke-width=".4"/>`).join('')}
+        <g data-drag="1"><rect x="-34" y="-28" width="68" height="62" rx="4" fill="url(#gPcb)" stroke="#0f3826" filter="url(#fTex)"/>
+        <circle cx="0" cy="0" r="15" fill="url(#gMetal)" stroke="#6b7178" stroke-width="1.2"/>
+        ${[0, 60, 120, 180, 240, 300].map((a2) => `<circle cx="${16.5 * Math.cos(a2 * Math.PI / 180)}" cy="${16.5 * Math.sin(a2 * Math.PI / 180)}" r="1.1" fill="#5f686f"/>`).join('')}</g>
+        <g><circle cx="0" cy="0" r="11" fill="#2c3138" stroke="#14171b" stroke-width="1" data-act="press" style="cursor:pointer"/>
+        <circle cx="0" cy="0" r="11" fill="url(#gGlass)" opacity=".3" pointer-events="none"/>
+        <line class="pk" x1="0" y1="0" x2="0" y2="-8" stroke="#e8e8e8" stroke-width="2.5" stroke-linecap="round" data-act="turn" style="cursor:grab" transform="rotate(${((props.pos || 0) % 20) * 18})"/></g>
+        <text class="partname" y="-34">${p.id}</text>`;
     case 'gnd':
       return `<line x1="0" y1="0" x2="0" y2="8" stroke="#ccc" stroke-width="2"/><line x1="-10" y1="8" x2="10" y2="8" stroke="#ccc" stroke-width="2"/><line x1="-6" y1="12" x2="6" y2="12" stroke="#ccc" stroke-width="2"/><line x1="-2" y1="16" x2="2" y2="16" stroke="#ccc" stroke-width="2"/>${frame(-12, 0, 24, 18)}`;
     case 'vcc':

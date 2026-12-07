@@ -37,7 +37,7 @@ Then use **Import** in Tinkerbench. The engine switches to AVR.
 ## New in version 0.5
 
 - **Realistic part icons**: every part is drawn to look like the real component, with textured solder mask, machined-metal pins, black pin headers with gold contacts, laser-marked chips (ATMEGA328P-PU, 74HC595, SRD-05VDC), silkscreen labels, and domed translucent LEDs: the Uno and Nano get a proper PCB look (USB and DC connectors, crystal, pin headers, mounting holes), LEDs get domed epoxy bodies with a reflector cup, the resistor keeps its real colour bands, the servo is an SG90 with labelled case and horn, the ultrasonic cans get a mesh, and so on. All drawn as inline SVG, no images or vendor assets.
-- **Part search and categories**: the palette has a search box and a category filter (Light, Display, Passive, Sensor, Input, Output, Logic, Board, Power). 31 parts in total.
+- **Part search and categories**: the palette has a search box and a category filter (Light, Display, Passive, Sensor, Input, Output, Logic, Board, Power). 43 parts in total.
 - **9 new parts**:
   - **Diode (1N4148)**: conducts anode to cathode with a 0.7 V drop, blocks the other way.
   - **Thermistor (NTC 10k, beta 3950)** with a temperature slider: a real resistor in the solver, so dividers and analogRead work.
@@ -48,8 +48,19 @@ Then use **Import** in Tinkerbench. The engine switches to AVR.
   - **LED bar graph**: ten LEDs with a common cathode (COM), one anode each.
   - **DC motor**: spins when a pin drives one terminal (analogWrite for speed, reverse the polarity to reverse). The shaft marker turns with the speed.
   - **4-digit 7-segment display** (multiplexed, common cathode): shared segment pins a to dp, digit selects D1 to D4 active low. Drive one digit at a time.
+- **12 more well-known kit sensors and inputs**:
+  - **MQ-2 smoke/gas sensor**: analog out tracks the smoke/gas slider.
+  - **Flame sensor**: DO goes LOW when it sees a flame, like the real module.
+  - **Sound sensor**: analog out tracks the sound-level slider.
+  - **Soil moisture** and **rain sensors**: analog out reads high when dry, low when wet.
+  - **Water level sensor**: analog out rises with the water.
+  - **Hall sensor (49E)**: analog out idles at 2.5 V and swings with the field slider.
+  - **IR line/obstacle sensor (TCRT5000)**: DO goes LOW when it sees an object or a black line.
+  - **Touch pad (TTP223)**: hold the pad, SIG goes HIGH while touched.
+  - **Reed switch** and **tilt switch**: plain 2-pin contacts that close with a magnet or a tilt.
+  - **Rotary encoder (KY-040)**: real quadrature on CLK/DT as you turn the knob (drag it or use the detent buttons), plus a push button on SW.
 - **Parts spawn in a free spot** instead of stacking on top of each other when you add several in a row.
-- 8 new examples (TMP36 thermometer, thermistor heat warning, PIR alarm, relay switch, DC motor ramp, LED bar meter, 4-digit counter, joystick reader), 29 in total. The new examples run in the Sketch engine only (no precompiled hex). Tests: 90 unit tests and the Chrome UI suite, which now covers the palette search and the new parts.
+- 11 new examples (TMP36 thermometer, thermistor heat warning, PIR alarm, relay switch, DC motor ramp, LED bar meter, 4-digit counter, joystick reader, smoke/gas alarm, flame alarm, rotary encoder counter), 32 in total. The new examples run in the Sketch engine only (no precompiled hex). Tests: 101 unit tests and the Chrome UI suite, which covers the palette search, the new parts and the sensors through the sketch engine.
 
 Honest notes for the new parts: the relay coil draws almost nothing (a 1 kOhm input, like a real module's transistor stage) and contact bounce is not modelled. The DC motor is a plain resistive load: no back-EMF, no stall current, no driver board (no L298N yet), so you can wire it straight to a pin here even though you must not on real gear. The PIR has no warm-up or retrigger timing, and the TMP36 is ideal (no self-heating, exact 10 mV/C).
 
@@ -90,7 +101,7 @@ Not done in this round, on purpose: OLED (needs an I2C and SSD1306 emulation), o
 ## What is in version 0.1
 
 - Arduino Uno with on-board pin 13 LED, 14 digital and 6 analog pins.
-- Parts (31): LED (5 colours), RGB LED, resistor (any value, colour bands drawn), diode, thermistor, pushbutton, slide switch, potentiometer, joystick, buzzer (real sound through WebAudio), servo, stepper, DC motor, relay, 7-segment display, 4-digit 7-segment, LED bar graph, LCD 1602, OLED SSD1306, NeoPixel strip, LDR, TMP36, PIR, HC-SR04, DHT11 and DHT22, keypad 4x4, 74HC595, breadboard, GND and 5V symbols. Search the palette or pick a category to find them.
+- Parts (43): LED (5 colours), RGB LED, resistor (any value, colour bands drawn), diode, thermistor, pushbutton, slide switch, potentiometer, joystick, rotary encoder, touch pad, buzzer (real sound through WebAudio), servo, stepper, DC motor, relay, 7-segment display, 4-digit 7-segment, LED bar graph, LCD 1602, OLED SSD1306, NeoPixel strip, LDR, TMP36, PIR, HC-SR04, DHT11 and DHT22, MQ-2 smoke/gas, flame, sound, soil moisture, rain, water level, hall, IR line, reed switch, tilt switch, keypad 4x4, 74HC595, breadboard, GND and 5V symbols. Search the palette or pick a category to find them.
 - Circuit editor: add parts, drag them, rotate, duplicate, delete. Drag from pin to pin to wire, or tap one pin then another (works on phones). Wire colours. Pan, zoom (wheel, pinch, buttons).
 - A small DC circuit solver (nodal analysis). It handles series resistors, LED forward voltage, pull-ups, voltage dividers, shared resistors, PWM averaging, and LEDs wired backwards or without a resistor. Brightness comes from the computed current.
 - Code editor with line numbers and error lines. Compile errors name the line.

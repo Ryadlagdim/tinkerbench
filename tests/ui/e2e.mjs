@@ -395,7 +395,7 @@ await check('round 5: palette search and category filter narrow the part list', 
   await r4.$eval('#palq', (e) => { e.value = ''; e.dispatchEvent(new Event('input')); }); await sleep(100);
   await r4.select('#palcat', 'Sensor'); await sleep(100);
   const sensors = await r4.$$eval('#palette button', (bs) => bs.map((b) => b.textContent));
-  assert.ok(sensors.length >= 6 && sensors.every((s) => /Photoresistor|Thermistor|TMP36|HC-SR04|DHT|PIR/.test(s)), JSON.stringify(sensors));
+  assert.ok(sensors.length >= 15 && ['+ PIR motion', '+ MQ-2 smoke/gas', '+ Reed switch', '+ HC-SR04'].every((n) => sensors.includes(n)), JSON.stringify(sensors));
   await r4.select('#palcat', 'All'); await sleep(100);
   assert.equal((await r4.$$('#palette button')).length, total);
   await r4.type('#palq', 'xyzzy'); await sleep(100);
@@ -411,6 +411,28 @@ await check('round 5: new parts can be added from the palette', async () => {
   }
   await r4.click('#zfit'); await sleep(200);
   await r4.screenshot({ path: out + '/desktop-newparts.png' });
+});
+await check('round 6: new sensors can be added from the palette', async () => {
+  for (const label of ['MQ-2', 'Flame', 'Sound', 'Soil', 'Rain', 'Water level', 'Hall', 'IR line', 'Touch pad', 'Reed', 'Tilt', 'Rotary encoder']) {
+    const n = (await r4.$$('[data-part]')).length;
+    const b = await palBtn(r4, label);
+    assert.ok(b, label + ' in palette');
+    await b.click(); await sleep(120);
+    assert.equal((await r4.$$('[data-part]')).length, n + 1, label);
+  }
+});
+await check('round 6: MQ-2 drives analogRead through the sketch engine', async () => {
+  await r4.evaluate(() => {
+    const tb = window.tinkerbench;
+    tb.state.parts = [{ id: 'uno', type: 'uno', x: 300, y: 260, rot: 0, props: {}, state: {} }, { id: 'g1', type: 'mq2', x: 560, y: 120, rot: 0, props: { gas: 100 }, state: {} }];
+    tb.state.wires = [{ id: 'w1', a: 'g1.VCC', b: 'uno.5V', color: '#e74c3c' }, { id: 'w2', a: 'g1.GND', b: 'uno.GND.1', color: '#222' }, { id: 'w3', a: 'g1.OUT', b: 'uno.A0', color: '#f39c12' }];
+    tb.loadProject({ name: 't', code: 'void setup(){ Serial.begin(9600); } void loop(){ Serial.println(analogRead(A0)); delay(200); }', parts: tb.state.parts, wires: tb.state.wires });
+  });
+  await sleep(200);
+  await r4.click('#run'); await sleep(1400);
+  const txt = await r4.$eval('#serialOut', (e) => e.textContent);
+  assert.ok(/8\d\d|7\d\d/.test(txt), 'analogRead near 820: ' + txt.slice(-80));
+  await r4.click('#stop'); await sleep(200);
 });
 await check('round 5: TMP36 drives analogRead through the sketch engine', async () => {
   await r4.evaluate(() => {

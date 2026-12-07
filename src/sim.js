@@ -87,7 +87,7 @@ export class Sim {
   /** Create the models for LCD, NeoPixel, HC-SR04 and DHT22 parts and route pin edges to them. */
   attachDevices() {
     this.lcds = new Map(); this.neos = new Map(); this.sonars = []; this.dhts = []; this.oleds = new Map(); this.srs = []; this.steppers = new Map();
-    this.relays = []; this.motors = [];
+    this.relays = []; this.motors = []; this.encoders = [];
     const links = [];
     const dec = {};
     for (const part of this.parts) {
@@ -120,6 +120,9 @@ export class Sim {
       } else if (part.type === 'dcmotor') {
         part.state = part.state || {}; part.state.speed = 0;
         this.motors.push(part);
+      } else if (part.type === 'encoder') {
+        part.state = part.state || {}; part.state.clkLow = false; part.state.dtLow = false;
+        this.encoders.push(part);
       }
     }
     this.board.neoDec = Object.keys(dec).length ? dec : null;
@@ -240,7 +243,29 @@ export class Sim {
       const v = this.voltage(p.id + '.1') - this.voltage(p.id + '.2');
       p.state.speed = Math.max(-1, Math.min(1, v / 5));
     }
+    for (const p of this.encoders) {
+      const st = p.state;
+      if (st.seq && st.seq.length) {
+        st.stepT = (st.stepT || 0) - dtMs;
+        while (st.stepT <= 0 && st.seq.length) {
+          const [clk, dt] = st.seq.shift();
+          st.clkLow = clk; st.dtLow = dt;
+          st.stepT += 8; this.board.dirty = true;
+        }
+      }
+    }
     this.time += dtMs;
+  }
+
+  /** Queue quadrature pulses for a rotary encoder: dir > 0 is a CW detent, dir < 0 CCW. */
+  encSteps(part, dir) {
+    const st = part.state;
+    const cw = [[1, 0], [1, 1], [0, 1], [0, 0]];
+    const ccw = [[0, 1], [1, 1], [1, 0], [0, 0]];
+    st.seq = st.seq || [];
+    for (let i = 0; i < Math.abs(dir); i++) st.seq.push(...(dir > 0 ? cw : ccw));
+    st.stepT = 0;
+    this.board.dirty = true;
   }
 
   // ---- derived readings for the UI
