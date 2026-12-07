@@ -36,7 +36,7 @@ Then use **Import** in Tinkerbench. The engine switches to AVR.
 
 ## New in version 0.5
 
-- **Realistic part icons**: every part is redrawn with gradients, shadows and detail: the Uno and Nano get a proper PCB look (USB and DC connectors, crystal, pin headers, mounting holes), LEDs get domed epoxy bodies with a reflector cup, the resistor keeps its real colour bands, the servo is an SG90 with labelled case and horn, the ultrasonic cans get a mesh, and so on. All drawn as inline SVG, no images or vendor assets.
+- **Realistic part icons**: every part is drawn to look like the real component, with textured solder mask, machined-metal pins, black pin headers with gold contacts, laser-marked chips (ATMEGA328P-PU, 74HC595, SRD-05VDC), silkscreen labels, and domed translucent LEDs: the Uno and Nano get a proper PCB look (USB and DC connectors, crystal, pin headers, mounting holes), LEDs get domed epoxy bodies with a reflector cup, the resistor keeps its real colour bands, the servo is an SG90 with labelled case and horn, the ultrasonic cans get a mesh, and so on. All drawn as inline SVG, no images or vendor assets.
 - **Part search and categories**: the palette has a search box and a category filter (Light, Display, Passive, Sensor, Input, Output, Logic, Board, Power). 31 parts in total.
 - **9 new parts**:
   - **Diode (1N4148)**: conducts anode to cathode with a 0.7 V drop, blocks the other way.
