@@ -98,4 +98,43 @@ export const circuits = {
     parts: [{ id: 'uno', type: 'nano', x: 300, y: 260, rot: 0, props: {} }, P('pot1', 'pot', 520, 420, { ohms: 10000, pos: 0.5 })],
     wires: [W('pot1.SIG', 'uno.A6', '#f39c12'), W('pot1.VCC', 'uno.5V', '#e74c3c'), W('pot1.GND', 'uno.GND.2', '#222')],
   },
+  tmp36: {
+    parts: [UNO, P('t1', 'tmp36', 560, 520, { temp: 25 })],
+    wires: [W('t1.VCC', 'uno.5V', '#e74c3c'), W('t1.GND', 'uno.GND.3', '#222'), W('t1.OUT', 'uno.A0', '#f39c12')],
+  },
+  therm: {
+    parts: [UNO, P('n1', 'ntc', 560, 520, { temp: 25 }), P('r1', 'resistor', 440, 510, { ohms: 10000 }), P('r2', 'resistor', 440, 170, { ohms: 220 }), P('led1', 'led', 400, 80, { color: 'red' })],
+    wires: [W('n1.1', 'uno.5V', '#e74c3c'), W('n1.2', 'uno.A0', '#f39c12'), W('r1.1', 'uno.A0', '#f39c12'), W('r1.2', 'uno.GND.3', '#222'), W('uno.D8', 'r2.1', '#2e86de'), W('r2.2', 'led1.A', '#2e86de'), W('led1.C', 'uno.GND.1', '#222')],
+  },
+  pir: {
+    parts: [UNO, P('p1', 'pir', 560, 120, { motion: true }), P('r1', 'resistor', 440, 170, { ohms: 220 }), P('led1', 'led', 400, 80, { color: 'red' })],
+    wires: [W('p1.VCC', 'uno.5V', '#e74c3c'), W('p1.GND', 'uno.GND.1', '#222'), W('p1.OUT', 'uno.D2', '#f39c12'), W('uno.D8', 'r1.1', '#2e86de'), W('r1.2', 'led1.A', '#2e86de'), W('led1.C', 'uno.GND.2', '#222')],
+  },
+  relay: {
+    parts: [UNO, P('rl1', 'relay', 560, 140), P('r1', 'resistor', 440, 60, { ohms: 220 }), P('led1', 'led', 400, -20, { color: 'yellow' })],
+    wires: [W('uno.D8', 'rl1.IN', '#2e86de'), W('rl1.VCC', 'uno.5V', '#e74c3c'), W('rl1.GND', 'uno.GND.1', '#222'), W('rl1.COM', 'uno.5V', '#e74c3c'), W('rl1.NO', 'r1.1', '#f39c12'), W('r1.2', 'led1.A', '#f39c12'), W('led1.C', 'uno.GND.2', '#222')],
+  },
+  dcmotor: {
+    parts: [UNO, P('m1', 'dcmotor', 520, 120)],
+    wires: [W('uno.D9', 'm1.1', '#2e86de'), W('m1.2', 'uno.GND.1', '#222')],
+  },
+  ledbar: (() => {
+    const parts = [UNO, P('lb1', 'ledbar', 560, 80), P('pot1', 'pot', 560, 520, { ohms: 10000, pos: 0.5 })];
+    const wires = [W('lb1.COM', 'uno.GND.1', '#222'), W('pot1.SIG', 'uno.A0', '#f39c12'), W('pot1.VCC', 'uno.5V', '#e74c3c'), W('pot1.GND', 'uno.GND.3', '#222')];
+    const cols = ['#e74c3c', '#e67e22', '#f1c40f', '#27ae60', '#2e86de', '#8e44ad', '#ecf0f1', '#95a5a6', '#e74c3c', '#2e86de'];
+    for (let i = 0; i < 10; i++) wires.push(W('uno.D' + (i + 2), 'lb1.L' + (i + 1), cols[i]));
+    return { parts, wires };
+  })(),
+  seg4: (() => {
+    const parts = [UNO, P('s4', 'seg4', 560, 80)];
+    const cols = ['#e74c3c', '#e67e22', '#f1c40f', '#27ae60', '#2e86de', '#8e44ad', '#ecf0f1', '#95a5a6'];
+    const segs = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'];
+    const wires = segs.map((s, i) => W('uno.D' + (i + 2), 's4.' + s, cols[i]));
+    for (let j = 0; j < 4; j++) wires.push(W('uno.D' + (10 + j), 's4.D' + (j + 1), '#222'));
+    return { parts, wires };
+  })(),
+  joystick: {
+    parts: [UNO, P('j1', 'joystick', 560, 520, { x: 0.5, y: 0.5 })],
+    wires: [W('j1.VCC', 'uno.5V', '#e74c3c'), W('j1.GND', 'uno.GND.3', '#222'), W('j1.VRX', 'uno.A0', '#f39c12'), W('j1.VRY', 'uno.A1', '#27ae60'), W('j1.SW', 'uno.D2', '#2e86de')],
+  },
 };

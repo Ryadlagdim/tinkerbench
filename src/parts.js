@@ -60,6 +60,15 @@ export const PART_TYPES = {
   keypad: { name: 'Keypad 4x4', pins: [...[1, 2, 3, 4].map((i) => ({ n: 'R' + i, x: -42 + (i - 1) * 12, y: 74, label: 'R' + i })), ...[1, 2, 3, 4].map((i) => ({ n: 'C' + i, x: 6 + (i - 1) * 12, y: 74, label: 'C' + i }))], defaults: {} },
   stepper: { name: 'Stepper 28BYJ-48 + ULN2003', pins: ['IN1', 'IN2', 'IN3', 'IN4', 'GND', 'VCC'].map((n, i) => ({ n, x: -30 + i * 12, y: 50, label: n })), defaults: {} },
   oled: { name: 'OLED SSD1306 (I2C)', pins: ['GND', 'VCC', 'SCL', 'SDA'].map((n, i) => ({ n, x: -18 + i * 12, y: 58, label: n })), defaults: { addr: 60 } },
+  diode: { name: 'Diode 1N4148', pins: [{ n: 'A', x: -36, y: 0, label: 'A' }, { n: 'C', x: 36, y: 0, label: 'K' }], defaults: {} },
+  ntc: { name: 'Thermistor (NTC 10k)', pins: [{ n: '1', x: -36, y: 0 }, { n: '2', x: 36, y: 0 }], defaults: { temp: 25 } },
+  tmp36: { name: 'TMP36 temperature', pins: [{ n: 'VCC', x: -12, y: 34, label: '+VS' }, { n: 'OUT', x: 0, y: 34, label: 'OUT' }, { n: 'GND', x: 12, y: 34, label: 'GND' }], defaults: { temp: 25 } },
+  pir: { name: 'PIR motion sensor', pins: [{ n: 'VCC', x: -12, y: 42, label: 'VCC' }, { n: 'OUT', x: 0, y: 42, label: 'OUT' }, { n: 'GND', x: 12, y: 42, label: 'GND' }], defaults: { motion: false } },
+  joystick: { name: 'Joystick module', pins: [{ n: 'GND', x: -24, y: 46, label: 'GND' }, { n: 'VCC', x: -12, y: 46, label: '+5V' }, { n: 'VRX', x: 0, y: 46, label: 'VRx' }, { n: 'VRY', x: 12, y: 46, label: 'VRy' }, { n: 'SW', x: 24, y: 46, label: 'SW' }], defaults: { x: 0.5, y: 0.5 } },
+  relay: { name: 'Relay module', pins: [{ n: 'VCC', x: -36, y: 32, label: 'VCC' }, { n: 'IN', x: -24, y: 32, label: 'IN' }, { n: 'GND', x: -12, y: 32, label: 'GND' }, { n: 'NC', x: 12, y: 32, label: 'NC' }, { n: 'COM', x: 24, y: 32, label: 'COM' }, { n: 'NO', x: 36, y: 32, label: 'NO' }], defaults: {} },
+  ledbar: { name: 'LED bar graph', pins: [...Array.from({ length: 10 }, (_, i) => ({ n: 'L' + (i + 1), x: -54 + i * 12, y: 30, label: '' + (i + 1) })), { n: 'COM', x: 66, y: 30, label: '-' }], defaults: {} },
+  dcmotor: { name: 'DC motor', pins: [{ n: '1', x: -18, y: 26, label: '+' }, { n: '2', x: 18, y: 26, label: '-' }], defaults: {} },
+  seg4: { name: '7-segment x4 (mux)', pins: [...['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'].map((n, i) => ({ n, x: -42 + i * 12, y: 52, label: n })), ...['D1', 'D2', 'D3', 'D4'].map((n, i) => ({ n, x: 54 + i * 12, y: 52, label: n }))], defaults: {} },
   gnd: { name: 'GND', pins: [{ n: 'P', x: 0, y: 0 }], defaults: {} },
   vcc: { name: '5V', pins: [{ n: 'P', x: 0, y: 0 }], defaults: {} },
 };
@@ -98,6 +107,8 @@ export function pinAbs(part, pinName) {
 
 /** Photoresistor model: about 10 kOhm at 100 lux, falling as light rises (gamma 0.8). */
 export const ldrOhms = (lux) => Math.min(2e6, Math.max(100, 10000 * Math.pow(100 / Math.max(+lux || 0.1, 0.1), 0.8)));
+/** NTC thermistor: 10 kOhm at 25 C, beta 3950 (Steinhart-Hart simplified). */
+export const ntcOhms = (tC) => Math.min(1e7, Math.max(10, 10000 * Math.exp(3950 * (1 / (+tC + 273.15) - 1 / 298.15))));
 const SW_ON = 0.01, SW_OFF = 1e9;
 export const MODELS = {
   uno: {},
@@ -131,6 +142,29 @@ export const MODELS = {
     return [{ k: 'r', a: 'GND', b: 'SIG', ohms: Math.max(R * pos, 1) }, { k: 'r', a: 'SIG', b: 'VCC', ohms: Math.max(R * (1 - pos), 1) }];
   } },
   ldr: { elements: (p) => [{ k: 'r', a: '1', b: '2', ohms: ldrOhms(p.props.lux) }] },
+  diode: { elements: () => [{ k: 'd', a: 'A', c: 'C', vf: 0.7, name: '' }] },
+  ntc: { elements: (p) => [{ k: 'r', a: '1', b: '2', ohms: ntcOhms(p.props.temp) }] },
+  tmp36: { elements: () => [{ k: 'r', a: 'VCC', b: 'GND', ohms: 50000 }] },
+  pir: { elements: () => [{ k: 'r', a: 'VCC', b: 'GND', ohms: 5000 }] },
+  joystick: { elements: (p) => {
+    const R = 10000, x = Math.min(1, Math.max(0, p.props.x == null ? 0.5 : +p.props.x)), y = Math.min(1, Math.max(0, p.props.y == null ? 0.5 : +p.props.y));
+    const out = [{ k: 'r', a: 'VCC', b: 'VRX', ohms: Math.max(R * (1 - x), 1) }, { k: 'r', a: 'VRX', b: 'GND', ohms: Math.max(R * x, 1) },
+      { k: 'r', a: 'VCC', b: 'VRY', ohms: Math.max(R * (1 - y), 1) }, { k: 'r', a: 'VRY', b: 'GND', ohms: Math.max(R * y, 1) }];
+    out.push({ k: 'r', a: 'SW', b: 'GND', ohms: p.state && p.state.pressed ? SW_ON : SW_OFF });
+    return out;
+  } },
+  relay: { elements: (p) => {
+    const on = !!(p.state && p.state.on);
+    return [{ k: 'r', a: 'VCC', b: 'GND', ohms: 10000 }, { k: 'r', a: 'IN', b: 'GND', ohms: 1000 },
+      { k: 'r', a: 'COM', b: 'NO', ohms: on ? SW_ON : SW_OFF }, { k: 'r', a: 'COM', b: 'NC', ohms: on ? SW_OFF : SW_ON }];
+  } },
+  ledbar: { elements: () => Array.from({ length: 10 }, (_, i) => ({ k: 'd', a: 'L' + (i + 1), c: 'COM', vf: VF.red, name: 'L' + (i + 1) })) },
+  dcmotor: { elements: () => [{ k: 'r', a: '1', b: '2', ohms: 12 }] },
+  seg4: { elements: () => {
+    const out = [];
+    for (let j = 1; j <= 4; j++) for (const s of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp']) out.push({ k: 'd', a: s, c: 'D' + j, vf: VF.red, name: s + j });
+    return out;
+  } },
   lcd1602: { elements: () => [] },
   buzzer: { elements: () => [{ k: 'r', a: '1', b: '2', ohms: 1000 }] },
   servo: { elements: () => [{ k: 'r', a: 'V+', b: 'GND', ohms: 100 }] },

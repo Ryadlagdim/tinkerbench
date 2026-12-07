@@ -1,6 +1,6 @@
 import { Sim } from './sim.js';
 import { PART_TYPES, pinAbs, autoLinks, isBoard } from './parts.js';
-import { drawPart, ledColor } from './draw.js';
+import { drawPart, ledColor, SVG_DEFS } from './draw.js';
 import { EXAMPLES } from './examples.js';
 import { parseHex } from './avr.js';
 import { OUTPUT } from './board.js';
@@ -95,7 +95,7 @@ function fit() {
   for (const p of state.parts) {
     const bb = p.type === 'bb';
     const nano = p.type === 'nano', brd = isBoard(p);
-    const w = p.type === 'uno' ? 270 : nano ? 250 : bb ? 400 : p.type === 'lcd1602' ? 230 : 130, h = p.type === 'uno' ? 180 : nano ? 80 : bb ? 230 : 60;
+    const w = p.type === 'uno' ? 270 : nano ? 250 : bb ? 400 : p.type === 'lcd1602' || p.type === 'seg4' ? 230 : p.type === 'ledbar' ? 170 : 130, h = p.type === 'uno' ? 180 : nano ? 80 : bb ? 230 : 60;
     const ox = brd ? 0 : bb ? -200 : -w / 2 - 10, oy = brd ? 0 : bb ? -100 : -50;
     x0 = Math.min(x0, p.x + ox - 10); y0 = Math.min(y0, p.y + oy - 10); x1 = Math.max(x1, p.x + ox + w + 30); y1 = Math.max(y1, p.y + oy + h + 80);
   }
@@ -140,7 +140,7 @@ function el(tag, attrs = {}, parent) {
 }
 
 function render() {
-  svg.innerHTML = '';
+  svg.innerHTML = SVG_DEFS;
   layers = { hits: el('g', {}, svg), parts: el('g', {}, svg), wires: el('g', {}, svg), pins: el('g', {}, svg), over: el('g', {}, svg) };
   partEls = new Map();
   for (const p of drawOrder()) {
@@ -233,6 +233,24 @@ function updateLive() {
       case 'sr595': { const st = p.state || {}; const t = q('.srq'); if (t) t.textContent = 'Q ' + ((st.q || 0).toString(2).padStart(8, '0')); break; }
       case 'oled': oledPaint(p, q('.oimg')); break;
       case 'buzzer': { const f = sim.running ? sim.freqOn(p.id + '.1') : 0; q('.bw').setAttribute('opacity', f > 20 ? 0.9 : 0); p.state.freq = f; break; }
+      case 'relay': {
+        const on = sim.running && p.state && p.state.on;
+        const arm = q('.arm'); if (arm) { arm.setAttribute('x2', on ? 4 : -4); arm.setAttribute('y2', on ? 4 : -10); }
+        const led = q('.rled'); if (led) led.setAttribute('opacity', on ? 1 : 0.15);
+        const nm = q('.partname'); if (nm) { const t = p.id + (sim.running ? (on ? ' on' : ' off') : ''); if (nm.textContent !== t) nm.textContent = t; }
+        break;
+      }
+      case 'dcmotor': {
+        const sp = sim.running ? +(p.state.speed || 0) : 0;
+        p.state.angle = ((p.state.angle || 0) + sp * 14 + 360) % 360;
+        const rot = q('.mrot'); if (rot) rot.setAttribute('transform', `rotate(${p.state.angle})`);
+        break;
+      }
+      case 'seg4': for (let j = 1; j <= 4; j++) { for (const s of 'abcdefg') q('.sg-' + s + j).setAttribute('fill', segFill(sim.ledLevel(p.id, s + j))); q('.sg-dp' + j).setAttribute('fill', segFill(sim.ledLevel(p.id, 'dp' + j))); } break;
+      case 'ledbar': for (let i = 1; i <= 10; i++) q('.lbw' + i).setAttribute('fill', barFill(sim.ledLevel(p.id, 'L' + i))); break;
+      case 'joystick': { const st = q('.stick'); if (st) st.setAttribute('transform', `translate(${((p.props.x == null ? 0.5 : +p.props.x) - 0.5) * 12} ${((p.props.y == null ? 0.5 : +p.props.y) - 0.5) * 12})`); break; }
+      case 'pir': { const l = q('.pled'); if (l) l.setAttribute('opacity', p.props.motion ? 1 : 0.15); break; }
+      case 'ntc': case 'tmp36': break;
     }
   }
   updateSound();
@@ -251,6 +269,7 @@ function oledPaint(p, img) {
   img.setAttribute('href', oledCanvas.toDataURL());
 }
 const segFill = (v) => (v < 0.02 ? '#3a1717' : `rgb(${Math.round(58 + 197 * v)},${Math.round(23 + 40 * v)},${Math.round(23 + 40 * v)})`);
+const barFill = (v) => (v < 0.02 ? '#33151a' : `rgb(${Math.round(51 + 204 * v)},${Math.round(21 + 50 * v)},${Math.round(26 + 40 * v)})`);
 function updateSound() {
   let f = 0;
   if (soundOn && sim.running) for (const p of state.parts) if (p.type === 'buzzer' && p.state.freq > f) f = p.state.freq;
@@ -294,6 +313,23 @@ function renderProps() {
     const lab = add(`<label>Light <input type="range" min="0" max="1" step="0.01" value="${((Math.log10(+p.props.lux || 1) + 1) / 4).toFixed(2)}"></label> <span class="muted lux">${p.props.lux} lux</span>`);
     lab.querySelector('input').addEventListener('input', (e) => { p.props.lux = Math.round(Math.pow(10, +e.target.value * 4 - 1) * 10) / 10; lab.querySelector('.lux').textContent = p.props.lux + ' lux'; sim.touch(); schedule(); });
   }
+  if (p.type === 'ntc') {
+    const lab = add(`<label>Temperature <input type="range" min="-20" max="120" step="1" value="${p.props.temp}"></label> <span class="muted tv">${p.props.temp} &deg;C</span>`);
+    lab.querySelector('input').addEventListener('input', (e) => { p.props.temp = +e.target.value; lab.querySelector('.tv').innerHTML = p.props.temp + ' &deg;C'; sim.touch(); schedule(); });
+    lab.querySelector('input').addEventListener('change', () => { const g = partEls.get(p.id); if (g) { g.innerHTML = drawPart(p); updateLive(); } });
+  }
+  if (p.type === 'tmp36') {
+    const lab = add(`<label>Temperature <input type="range" min="-40" max="125" step="0.5" value="${p.props.temp}"></label> <span class="muted tv">${p.props.temp} &deg;C</span>`);
+    lab.querySelector('input').addEventListener('input', (e) => { p.props.temp = +e.target.value; lab.querySelector('.tv').innerHTML = p.props.temp + ' &deg;C'; sim.touch(); schedule(); });
+    lab.querySelector('input').addEventListener('change', () => { const g = partEls.get(p.id); if (g) { g.innerHTML = drawPart(p); updateLive(); } });
+  }
+  if (p.type === 'pir') ctl(`<label><input type="checkbox" ${p.props.motion ? 'checked' : ''}> Motion detected</label>`, (i) => { p.props.motion = i.checked; sim.touch(); schedule(); const g = partEls.get(p.id); if (g) { g.innerHTML = drawPart(p); updateLive(); } });
+  if (p.type === 'joystick') {
+    const lab = add(`<label>X <input type="range" min="0" max="1" step="0.01" value="${p.props.x}"></label> <label>Y <input type="range" min="0" max="1" step="0.01" value="${p.props.y}"></label> <span class="muted">Click and hold the red knob for the push button (SW).</span>`);
+    const [xi, yi] = lab.querySelectorAll('input');
+    xi.addEventListener('input', () => { p.props.x = +xi.value; sim.touch(); schedule(); updateLive(); });
+    yi.addEventListener('input', () => { p.props.y = +yi.value; sim.touch(); schedule(); updateLive(); });
+  }
   if (p.type === 'hcsr04') {
     const lab = add(`<label>Distance <input type="range" min="2" max="450" step="1" value="${p.props.cm}"></label> <span class="muted cmv">${+p.props.cm > 400 ? 'out of range' : p.props.cm + ' cm'}</span>`);
     lab.querySelector('input').addEventListener('input', (e) => { p.props.cm = +e.target.value; lab.querySelector('.cmv').textContent = p.props.cm > 400 ? 'out of range' : p.props.cm + ' cm'; schedule(); });
@@ -317,6 +353,11 @@ function renderProps() {
   if (p.type === 'sr595') add('<span class="muted">Data on DS, shift on SHCP, latch on STCP. OE low enables the outputs. MR counts as low only when tied to GND or driven low. Q7S chains to a second chip.</span>');
   if (p.type === 'switch') ctl(`<label><input type="checkbox" ${p.props.on ? 'checked' : ''}> On</label>`, (i) => { p.props.on = i.checked; sim.touch(); render(); schedule(); });
   if (p.type === 'button') add('<span class="muted">Click and hold the red cap in the circuit.</span>');
+  if (p.type === 'diode') add('<span class="muted">1N4148. Current flows from A (anode) to K (cathode, the banded end) with a 0.7 V drop. Wired the other way it blocks.</span>');
+  if (p.type === 'relay') add('<span class="muted">Drive IN high (with VCC and GND wired) to energize the coil: COM then connects to NO instead of NC.</span>');
+  if (p.type === 'dcmotor') add('<span class="muted">Spins when a pin drives one terminal (PWM for speed). Swap the polarity to reverse. For real gear use a driver; this model draws little current.</span>');
+  if (p.type === 'ledbar') add('<span class="muted">Ten LEDs with a common cathode (COM). Wire each anode L1 to L10 through a resistor.</span>');
+  if (p.type === 'seg4') add('<span class="muted">Multiplexed 4 digit display: the segment pins a to dp are shared, D1 to D4 pick the digit (common cathode). Drive one digit at a time, fast.</span>');
   if (!isBoard(p)) {
     const r = document.createElement('button'); r.textContent = 'Rotate'; r.onclick = () => rotateSelected(); P.appendChild(r);
     const dup = document.createElement('button'); dup.textContent = 'Duplicate'; dup.onclick = duplicateSelected; P.appendChild(dup);
@@ -386,8 +427,22 @@ function snapToHoles(p, nx, ny) {
 }
 function addPart(type) {
   const cx = view.x + view.w / 2, cy = view.y + view.h / 2;
-  const n = state.parts.length;
-  const p = { id: nextId(type), type, x: Math.round((cx + (n % 5) * 14 - 28) / 10) * 10, y: Math.round((cy - 120 + (n % 4) * 14) / 10) * 10, rot: 0, props: clone(PART_TYPES[type].defaults), state: {} };
+  // spawn in a free spot: scan an expanding grid around the center until nothing overlaps
+  const busy = (nx, ny) => state.parts.some((q) => {
+    if (isBoard(q)) return nx > q.x - 80 && nx < q.x + (q.type === 'uno' ? 280 : 260) && ny > q.y - 80 && ny < q.y + (q.type === 'uno' ? 190 : 86);
+    if (q.type === 'bb') return Math.abs(q.x - nx) < 320 && Math.abs(q.y - ny) < 200;
+    return Math.abs(q.x - nx) < 120 && Math.abs(q.y - ny) < 100;
+  });
+  let bx = Math.round(cx / 10) * 10, by = Math.round((cy - 60) / 10) * 10;
+  outer: for (let ring = 0; ring < 10; ring++) {
+    const r = ring * 130;
+    const spots = ring === 0 ? [[0, 0]] : [[-r, -r], [0, -r], [r, -r], [-r, 0], [r, 0], [-r, r], [0, r], [r, r]];
+    for (const [dx, dy] of spots) {
+      const nx = Math.round((cx + dx) / 10) * 10, ny = Math.round((cy - 60 + dy) / 10) * 10;
+      if (!busy(nx, ny)) { bx = nx; by = ny; break outer; }
+    }
+  }
+  const p = { id: nextId(type), type, x: bx, y: by, rot: 0, props: clone(PART_TYPES[type].defaults), state: {} };
   state.parts.push(p); selected = { kind: 'part', id: p.id };
   syncSim(); render(); schedule();
 }
@@ -408,9 +463,50 @@ function addWire(a, b) {
   syncSim(); renderWires(); schedule();
 }
 
-// palette
-const PAL = [['led', 'LED'], ['rgb', 'RGB LED'], ['resistor', 'Resistor'], ['button', 'Button'], ['switch', 'Switch'], ['pot', 'Potentiometer'], ['buzzer', 'Buzzer'], ['servo', 'Servo'], ['seg7', '7-segment'], ['lcd1602', 'LCD 1602'], ['ldr', 'Photoresistor'], ['neo', 'NeoPixel strip'], ['hcsr04', 'HC-SR04'], ['dht22', 'DHT22'], ['dht11', 'DHT11'], ['oled', 'OLED SSD1306'], ['sr595', '74HC595'], ['keypad', 'Keypad 4x4'], ['stepper', 'Stepper'], ['bb', 'Breadboard'], ['gnd', 'GND'], ['vcc', '5V']];
-for (const [t, label] of PAL) { const b = document.createElement('button'); b.textContent = '+ ' + label; b.onclick = () => addPart(t); $('palette').appendChild(b); }
+// palette: [type, label, category]
+const PAL = [
+  ['led', 'LED', 'Light'], ['rgb', 'RGB LED', 'Light'], ['seg7', '7-segment', 'Light'], ['seg4', '7-segment x4', 'Light'], ['ledbar', 'LED bar graph', 'Light'], ['neo', 'NeoPixel strip', 'Light'],
+  ['lcd1602', 'LCD 1602', 'Display'], ['oled', 'OLED SSD1306', 'Display'],
+  ['resistor', 'Resistor', 'Passive'], ['diode', 'Diode', 'Passive'],
+  ['ldr', 'Photoresistor', 'Sensor'], ['ntc', 'Thermistor', 'Sensor'], ['tmp36', 'TMP36 temp', 'Sensor'], ['hcsr04', 'HC-SR04', 'Sensor'], ['dht22', 'DHT22', 'Sensor'], ['dht11', 'DHT11', 'Sensor'], ['pir', 'PIR motion', 'Sensor'],
+  ['button', 'Button', 'Input'], ['switch', 'Switch', 'Input'], ['pot', 'Potentiometer', 'Input'], ['keypad', 'Keypad 4x4', 'Input'], ['joystick', 'Joystick', 'Input'],
+  ['buzzer', 'Buzzer', 'Output'], ['servo', 'Servo', 'Output'], ['stepper', 'Stepper', 'Output'], ['dcmotor', 'DC motor', 'Output'], ['relay', 'Relay', 'Output'],
+  ['sr595', '74HC595', 'Logic'],
+  ['bb', 'Breadboard', 'Board'], ['gnd', 'GND', 'Power'], ['vcc', '5V', 'Power'],
+];
+const PAL_CATS = ['All', ...new Set(PAL.map((e) => e[2]))];
+function renderPalette() {
+  const pal = $('palette');
+  pal.innerHTML = '';
+  const tools = document.createElement('span');
+  tools.className = 'paltools';
+  tools.innerHTML = '<input id="palq" type="search" placeholder="Search parts..." aria-label="Search parts"><select id="palcat" aria-label="Part category"></select>';
+  pal.appendChild(tools);
+  const cat = tools.querySelector('#palcat');
+  for (const c of PAL_CATS) { const o = document.createElement('option'); o.value = c; o.textContent = c; cat.appendChild(o); }
+  const holder = document.createElement('span');
+  holder.id = 'palbtns';
+  pal.appendChild(holder);
+  const fill = () => {
+    const q = tools.querySelector('#palq').value.trim().toLowerCase(), c = cat.value;
+    holder.innerHTML = '';
+    let n = 0;
+    for (const [t, label, k] of PAL) {
+      if (c !== 'All' && k !== c) continue;
+      if (q && !(label + ' ' + PART_TYPES[t].name).toLowerCase().includes(q)) continue;
+      const b = document.createElement('button');
+      b.textContent = '+ ' + label;
+      b.onclick = () => addPart(t);
+      holder.appendChild(b);
+      n++;
+    }
+    if (!n) { const s = document.createElement('span'); s.className = 'muted'; s.textContent = 'No parts match'; holder.appendChild(s); }
+  };
+  tools.querySelector('#palq').addEventListener('input', fill);
+  cat.addEventListener('input', fill);
+  fill();
+}
+renderPalette();
 
 // ------------------------------------------------------------ pointer interaction
 function toWorld(e) {
@@ -744,5 +840,5 @@ window.addEventListener('resize', () => { if (document.documentElement.clientWid
       loadProject(d); setStatus('Loaded shared project "' + state.name + '"');
     }).catch((e) => dialog('<h3>Could not open the link</h3><p>' + String(e.message).replace(/</g, '&lt;') + '</p>'));
   }
-  window.tinkerbench = { sim, get state() { return state; }, run, stop };
+  window.tinkerbench = { sim, get state() { return state; }, run, stop, loadProject };
 })();

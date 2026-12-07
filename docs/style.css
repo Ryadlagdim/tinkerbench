@@ -82,3 +82,7 @@ dialog .row span{flex:1}
 
 .pin.bbpin{fill:transparent;stroke:none}
 .pin.bbpin:hover,.pin.bbpin.hot{fill:#fff;stroke:var(--accent);stroke-width:1.5}
+.paltools{display:flex;gap:4px;flex:none}
+.paltools input{width:140px;min-height:30px;padding:3px 8px;font-size:12px}
+.paltools select{min-height:30px;padding:3px 6px;font-size:12px}
+#palbtns{display:contents}

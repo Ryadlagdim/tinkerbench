@@ -75,6 +75,13 @@ export class Circuit {
     return out;
   }
 
+  /** True when a part's VCC sits on a supply net and its GND on ground (pre-solve net check). */
+  poweredNets(p) {
+    const uf = this.uf, f = (n) => uf.find(p.id + '.' + n);
+    if (f('GND') !== uf.find('GND')) return false;
+    return f('VCC') === uf.find('VCC5') || f('VCC') === uf.find('uno.3V3');
+  }
+
   /** A 74HC595 drives its outputs when VCC is on a supply net, GND on ground and OE is not held high. */
   srDriven(p, board, duty) {
     const uf = this.uf, f = (n) => uf.find(p.id + '.' + n);
@@ -135,6 +142,8 @@ export class Circuit {
     for (const p of this.parts) {
       if (p.type === 'hcsr04' && p.state && p.state.echo) srcs.push([node(p.id + '.ECHO'), 5, 100]);
       if ((p.type === 'dht22' || p.type === 'dht11') && p.state && p.state.line) srcs.push([node(p.id + '.DATA'), 0, 100]);
+      if (p.type === 'tmp36' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), Math.min(3, Math.max(0, ((+p.props.temp || 0) + 50) * 0.01)), 0.01]);
+      if (p.type === 'pir' && this.poweredNets(p)) srcs.push([node(p.id + '.OUT'), p.props.motion ? 3.3 : 0, 0.01]);
       if (p.type === 'sr595' && this.srDriven(p, board, duty)) {
         const st = p.state || {}, q = st.q || 0;
         for (let i = 0; i < 8; i++) srcs.push([node(p.id + '.Q' + i), (q >> i) & 1 ? 5 : 0, 1 / 60]);

@@ -8,9 +8,11 @@ A Wokwi-style Arduino Uno simulator that runs entirely in your browser. No serve
 
 <img src="assets/mobile.png" width="260" alt="Phone layout">
 
+![New parts in 0.5](assets/parts05.png)
+
 ![OLED example](assets/oled.png)
 
-This is version 0.4, the fourth round (0.1 to 0.3 came before). It is useful today, and it is not Wokwi. The honest list of what works and what does not is below.
+This is version 0.5, the fifth round (0.1 to 0.4 came before). It is useful today, and it is not Wokwi. The honest list of what works and what does not is below.
 
 ## How code runs (the important part)
 
@@ -32,7 +34,28 @@ tools/compile.sh path/to/MySketch        # writes build/MySketch.ino.hex
 
 Then use **Import** in Tinkerbench. The engine switches to AVR.
 
-## New in version 0.4
+## New in version 0.5
+
+- **Realistic part icons**: every part is redrawn with gradients, shadows and detail: the Uno and Nano get a proper PCB look (USB and DC connectors, crystal, pin headers, mounting holes), LEDs get domed epoxy bodies with a reflector cup, the resistor keeps its real colour bands, the servo is an SG90 with labelled case and horn, the ultrasonic cans get a mesh, and so on. All drawn as inline SVG, no images or vendor assets.
+- **Part search and categories**: the palette has a search box and a category filter (Light, Display, Passive, Sensor, Input, Output, Logic, Board, Power). 31 parts in total.
+- **9 new parts**:
+  - **Diode (1N4148)**: conducts anode to cathode with a 0.7 V drop, blocks the other way.
+  - **Thermistor (NTC 10k, beta 3950)** with a temperature slider: a real resistor in the solver, so dividers and analogRead work.
+  - **TMP36 temperature sensor**: outputs (temp + 50) x 10 mV on OUT when powered (VCC and GND wired), so `analogRead` sees the temperature.
+  - **PIR motion sensor**: OUT goes high (3.3 V) while the Motion box is ticked. Needs power wired.
+  - **Joystick module**: two 10k pots (VRx on A0, VRy on A1 style) with X and Y sliders, and a push button (SW) you press by holding the red knob.
+  - **Relay module**: drive IN high (with VCC and GND wired) and COM switches from NC to NO. The armature and the indicator LED follow the coil.
+  - **LED bar graph**: ten LEDs with a common cathode (COM), one anode each.
+  - **DC motor**: spins when a pin drives one terminal (analogWrite for speed, reverse the polarity to reverse). The shaft marker turns with the speed.
+  - **4-digit 7-segment display** (multiplexed, common cathode): shared segment pins a to dp, digit selects D1 to D4 active low. Drive one digit at a time.
+- **Parts spawn in a free spot** instead of stacking on top of each other when you add several in a row.
+- 8 new examples (TMP36 thermometer, thermistor heat warning, PIR alarm, relay switch, DC motor ramp, LED bar meter, 4-digit counter, joystick reader), 29 in total. The new examples run in the Sketch engine only (no precompiled hex). Tests: 90 unit tests and the Chrome UI suite, which now covers the palette search and the new parts.
+
+Honest notes for the new parts: the relay coil draws almost nothing (a 1 kOhm input, like a real module's transistor stage) and contact bounce is not modelled. The DC motor is a plain resistive load: no back-EMF, no stall current, no driver board (no L298N yet), so you can wire it straight to a pin here even though you must not on real gear. The PIR has no warm-up or retrigger timing, and the TMP36 is ideal (no self-heating, exact 10 mV/C).
+
+Not done in this round: capacitors and transistors (the solver is DC), motor driver boards, rotary encoder, more I2C and SPI parts. See the list below.
+
+## What was new in version 0.4
 
 - **OLED SSD1306, 128x64, I2C** (SDA to A4, SCL to A5, VCC, GND, address 0x3C or 0x3D). In AVR mode the real `Adafruit_SSD1306` and `Adafruit_GFX` code runs on the emulated chip's TWI (I2C) peripheral, and a controller model decodes the command and data bytes (horizontal, vertical and page addressing, contrast, invert, display on/off, all-on, segment remap and COM direction). In Sketch mode `Adafruit_SSD1306 display(w, h, &Wire, -1)` supports `begin clearDisplay display setTextSize setTextColor setCursor print println write drawPixel drawLine drawFastHLine drawFastVLine drawRect fillRect drawCircle fillCircle drawTriangle fillTriangle fillScreen invertDisplay setTextWrap setRotation width height`, with the real Adafruit 5x7 font. A test checks that the first frame of the example is pixel-identical in both engines. An unwired or unpowered display stays dark, and (like the real library) `begin()` does not notice.
 - **74HC595 shift register**: shift on SHCP, latch on STCP, OE (high disables the outputs), MR (counts as low only when tied to GND or driven low; floating counts as high), Q0 to Q7 drive LEDs through the circuit solver, and **Q7S chains** a second chip. `shiftOut` and `shiftIn` work in Sketch mode. Power (VCC and GND) must be wired.
@@ -67,7 +90,7 @@ Not done in this round, on purpose: OLED (needs an I2C and SSD1306 emulation), o
 ## What is in version 0.1
 
 - Arduino Uno with on-board pin 13 LED, 14 digital and 6 analog pins.
-- Parts: LED (5 colours), RGB LED, resistor (any value, colour bands drawn), pushbutton, slide switch, potentiometer, buzzer (real sound through WebAudio), servo, 7-segment display, GND and 5V symbols.
+- Parts (31): LED (5 colours), RGB LED, resistor (any value, colour bands drawn), diode, thermistor, pushbutton, slide switch, potentiometer, joystick, buzzer (real sound through WebAudio), servo, stepper, DC motor, relay, 7-segment display, 4-digit 7-segment, LED bar graph, LCD 1602, OLED SSD1306, NeoPixel strip, LDR, TMP36, PIR, HC-SR04, DHT11 and DHT22, keypad 4x4, 74HC595, breadboard, GND and 5V symbols. Search the palette or pick a category to find them.
 - Circuit editor: add parts, drag them, rotate, duplicate, delete. Drag from pin to pin to wire, or tap one pin then another (works on phones). Wire colours. Pan, zoom (wheel, pinch, buttons).
 - A small DC circuit solver (nodal analysis). It handles series resistors, LED forward voltage, pull-ups, voltage dividers, shared resistors, PWM averaging, and LEDs wired backwards or without a resistor. Brightness comes from the computed current.
 - Code editor with line numbers and error lines. Compile errors name the line.
@@ -84,7 +107,7 @@ Not done in this round, on purpose: OLED (needs an I2C and SSD1306 emulation), o
 
 - Sketch mode: raw `Wire` reads and writes (only `Wire.begin` and `setClock` are accepted, for the OLED), the `Keypad` library, `AccelStepper`, classes, structs, pointers (except `char*` strings), 2-D arrays, `#include` of libraries other than Servo, LiquidCrystal, Adafruit_NeoPixel, DHT, Stepper, Adafruit_SSD1306 and Wire (the line is accepted, the library is not), function-like macros, interrupts, `pulseIn` on anything except the HC-SR04, EEPROM, `PROGMEM`. These give a clear error or are ignored. Use AVR mode with a hex for them.
 - AVR mode: USART0, ADC, timers, GPIO and I2C (TWI) are emulated; SPI is not. The only I2C device is the SSD1306 OLED. Servo works because it is just pulse timing.
-- Parts: no I2C LCD, relay, SPI devices, motor drivers other than the ULN2003 stepper board, or other shift registers (74HC165 and so on) yet. Only one OLED works in Sketch mode (the first one). A 74HC595 has no daisy-chain timing beyond Q7S, and the stepper's motor current is not modelled. Wires go pin to pin or pin to breadboard hole. The breadboard is one size (half), parts do not bend legs to span between strips, and the LED and other parts must be dropped so legs land exactly in holes (they snap within 10 px). other DHT libraries that send a different start handshake than the Adafruit one may not work. NeoPixel pixels are not chained (one strip per pin, no DOUT). The LCD has no backlight, contrast or R/W modelling, and 8-bit mode is not supported.
+- Parts: no I2C LCD, SPI devices, motor drivers (the DC motor wires straight to a pin here), or other shift registers (74HC165 and so on) yet. Only one OLED works in Sketch mode (the first one). A 74HC595 has no daisy-chain timing beyond Q7S, and the stepper's motor current is not modelled. The relay has no contact bounce or flyback diode, and the DC motor has no back-EMF or stall current. Wires go pin to pin or pin to breadboard hole. The breadboard is one size (half), parts do not bend legs to span between strips, and the LED and other parts must be dropped so legs land exactly in holes (they snap within 10 px). other DHT libraries that send a different start handshake than the Adafruit one may not work. NeoPixel pixels are not chained (one strip per pin, no DOUT). The LCD has no backlight, contrast or R/W modelling, and 8-bit mode is not supported.
 - Electronics: DC only. No capacitors, transistors or inductors. Pins are modelled as 5 V sources with 25 ohm output resistance. Power draw limits are not enforced.
 - Boards: Uno and Nano (same ATmega328P). No Mega, ESP32 or Pico. On the Nano, A6 and A7 are analog-only, there is no USB-serial chip model, and the 'Nano' hex target is the same as the Uno's (the examples are compiled for the Uno). No logic analyser, no debugger, no library manager, no real-time collaboration.
 - Very heavy sketches on slow phones can fall behind real time. Share links are for the circuit and code only (no hex, no serial history). Undo covers the circuit, not the code text or running state.

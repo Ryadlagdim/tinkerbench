@@ -26,6 +26,8 @@ export class Sim {
     this.oleds = new Map();  // part id -> { part, dev }
     this.srs = [];
     this.steppers = new Map();
+    this.relays = [];
+    this.motors = [];
   }
   setCircuit(parts, wires) {
     this.parts = parts; this.wires = wires;
@@ -85,6 +87,7 @@ export class Sim {
   /** Create the models for LCD, NeoPixel, HC-SR04 and DHT22 parts and route pin edges to them. */
   attachDevices() {
     this.lcds = new Map(); this.neos = new Map(); this.sonars = []; this.dhts = []; this.oleds = new Map(); this.srs = []; this.steppers = new Map();
+    this.relays = []; this.motors = [];
     const links = [];
     const dec = {};
     for (const part of this.parts) {
@@ -111,6 +114,12 @@ export class Sim {
         this.srs.push({ part, chip: new Shift595(), ds: pn('DS'), shcp: pn('SHCP'), stcp: pn('STCP'), mr: pn('MR'), dsNet: this.circuit.netOf(part.id + '.DS') });
       } else if (part.type === 'stepper') {
         this.steppers.set(part.id, { part, dec: new StepperDecoder(), pins: [1, 2, 3, 4].map((i) => this.circuit.unoPinsOn(part.id + '.IN' + i)) });
+      } else if (part.type === 'relay') {
+        part.state = part.state || {}; part.state.on = false;
+        this.relays.push(part);
+      } else if (part.type === 'dcmotor') {
+        part.state = part.state || {}; part.state.speed = 0;
+        this.motors.push(part);
       }
     }
     this.board.neoDec = Object.keys(dec).length ? dec : null;
@@ -221,6 +230,16 @@ export class Sim {
     this.board.dirty = true;
     if (this.avr) this.avr.step(dtMs);
     else if (this.rt) { await this.rt.advance(dtMs); if (this.rt && !this.rt.running) this.running = false; }
+    // Relay coils and DC motors read the circuit back and feed state into the next solve.
+    for (const p of this.relays) {
+      const v = this.voltage(p.id + '.IN') - this.voltage(p.id + '.GND');
+      const on = v > 2.4;
+      if (!!p.state.on !== on) { p.state.on = on; this.board.dirty = true; }
+    }
+    for (const p of this.motors) {
+      const v = this.voltage(p.id + '.1') - this.voltage(p.id + '.2');
+      p.state.speed = Math.max(-1, Math.min(1, v / 5));
+    }
     this.time += dtMs;
   }
 

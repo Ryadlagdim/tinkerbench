@@ -21,6 +21,7 @@ const errors = [];
 let failed = 0;
 const check = async (name, fn) => { try { await fn(); console.log('ok   ' + name); } catch (e) { failed++; console.log('FAIL ' + name + ': ' + e.message); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const palBtn = async (pg, label) => (await pg.evaluateHandle((l) => [...document.querySelectorAll('#palette button')].find((b) => b.textContent.includes(l)), label)).asElement();
 
 async function newPage(w, h, mobile = false) {
   const page = await browser.newPage();
@@ -107,7 +108,7 @@ await check('serial monitor input reaches the sketch', async () => {
 });
 await check('drag from pin to pin creates a wire; delete removes it', async () => {
   await page.select('#examples', 'melody'); await sleep(200);
-  await page.click('#palette button:nth-child(1)'); // add LED
+  await (await palBtn(page, '+ LED')).click(); // add LED
   await sleep(200);
   const before = (await page.$$('.wire')).length;
   const pos = (key) => page.$eval(`.pin[data-pin="${key}"]`, (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
@@ -237,8 +238,8 @@ await check('undo and redo restore circuit changes (buttons and Ctrl+Z)', async 
   const count = () => page.evaluate(() => window.tinkerbench.state.parts.length);
   const n0 = await count();
   assert.ok(await page.$eval('#undo', (e) => e.disabled), 'undo disabled on a fresh project');
-  await page.click('#palette button:nth-child(1)'); await sleep(600);
-  await page.click('#palette button:nth-child(2)'); await sleep(600);
+  await (await palBtn(page, '+ LED')).click(); await sleep(600);
+  await (await palBtn(page, '+ RGB LED')).click(); await sleep(600);
   assert.equal(await count(), n0 + 2);
   await page.click('#undo'); await sleep(150);
   assert.equal(await count(), n0 + 1);
@@ -251,7 +252,7 @@ await check('undo and redo restore circuit changes (buttons and Ctrl+Z)', async 
   assert.equal(await count(), n0);
   await page.keyboard.down('Control'); await page.keyboard.down('Shift'); await page.keyboard.press('z'); await page.keyboard.up('Shift'); await page.keyboard.up('Control'); await sleep(150);
   assert.equal(await count(), n0 + 1);
-  await page.click('#palette button:nth-child(3)'); await sleep(600);
+  await (await palBtn(page, '+ Resistor')).click(); await sleep(600);
   assert.ok(await page.$eval('#redo', (e) => e.disabled), 'a new change clears redo');
 });
 await check('syntax highlighting overlay matches the code and follows edits', async () => {
@@ -381,10 +382,49 @@ await check('round 4: switching the board to Nano keeps working wires and runs',
 await check('round 4: DHT11, OLED and keypad can be added from the palette', async () => {
   for (const label of ['DHT11', 'OLED SSD1306', '74HC595', 'Keypad 4x4', 'Stepper']) {
     const n = (await r4.$$('[data-part]')).length;
-    const btn = await r4.evaluateHandle((l) => [...document.querySelectorAll('#palette button')].find((b) => b.textContent.includes(l)), label);
-    await btn.asElement().click(); await sleep(150);
+    await (await palBtn(r4, label)).click(); await sleep(150);
     assert.equal((await r4.$$('[data-part]')).length, n + 1, label);
   }
+});
+await check('round 5: palette search and category filter narrow the part list', async () => {
+  const total = (await r4.$$('#palette button')).length;
+  assert.ok(total >= 25, 'total=' + total);
+  await r4.type('#palq', 'servo'); await sleep(100);
+  const names = await r4.$$eval('#palette button', (bs) => bs.map((b) => b.textContent));
+  assert.deepEqual(names, ['+ Servo']);
+  await r4.$eval('#palq', (e) => { e.value = ''; e.dispatchEvent(new Event('input')); }); await sleep(100);
+  await r4.select('#palcat', 'Sensor'); await sleep(100);
+  const sensors = await r4.$$eval('#palette button', (bs) => bs.map((b) => b.textContent));
+  assert.ok(sensors.length >= 6 && sensors.every((s) => /Photoresistor|Thermistor|TMP36|HC-SR04|DHT|PIR/.test(s)), JSON.stringify(sensors));
+  await r4.select('#palcat', 'All'); await sleep(100);
+  assert.equal((await r4.$$('#palette button')).length, total);
+  await r4.type('#palq', 'xyzzy'); await sleep(100);
+  assert.equal((await r4.$$('#palette button')).length, 0);
+  assert.ok(await r4.$eval('#palbtns', (e) => e.textContent.includes('No parts match')));
+  await r4.$eval('#palq', (e) => { e.value = ''; e.dispatchEvent(new Event('input')); }); await sleep(100);
+});
+await check('round 5: new parts can be added from the palette', async () => {
+  for (const label of ['Diode', 'Thermistor', 'TMP36', 'PIR motion', 'Joystick', 'Relay', 'LED bar graph', 'DC motor', '7-segment x4']) {
+    const n = (await r4.$$('[data-part]')).length;
+    await (await palBtn(r4, label)).click(); await sleep(150);
+    assert.equal((await r4.$$('[data-part]')).length, n + 1, label);
+  }
+  await r4.click('#zfit'); await sleep(200);
+  await r4.screenshot({ path: out + '/desktop-newparts.png' });
+});
+await check('round 5: TMP36 drives analogRead through the sketch engine', async () => {
+  await r4.evaluate(() => {
+    const tb = window.tinkerbench;
+    tb.state.parts = [{ id: 'uno', type: 'uno', x: 300, y: 260, rot: 0, props: {}, state: {} }, { id: 't1', type: 'tmp36', x: 560, y: 120, rot: 0, props: { temp: 40 }, state: {} }];
+    tb.state.wires = [{ id: 'w1', a: 't1.VCC', b: 'uno.5V', color: '#e74c3c' }, { id: 'w2', a: 't1.GND', b: 'uno.GND.1', color: '#222' }, { id: 'w3', a: 't1.OUT', b: 'uno.A0', color: '#f39c12' }];
+    document.getElementById('src').value = 'void setup(){ Serial.begin(9600); } void loop(){ int mv = analogRead(A0) * 5; Serial.print("mV: "); Serial.println(mv); delay(200); }';
+    document.getElementById('src').dispatchEvent(new Event('input'));
+  });
+  await sleep(300);
+  await r4.select('#engine', 'sketch');
+  await r4.click('#run'); await sleep(1200);
+  assert.match(await r4.$eval('#serialOut', (e) => e.textContent), /mV: 9\d\d/);
+  await r4.click('#stop');
 });
 await check('no console or page errors', async () => { assert.deepEqual(errors, []); });
 await browser.close(); server.close();
